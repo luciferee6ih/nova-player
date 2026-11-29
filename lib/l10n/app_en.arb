@@ -2510,5 +2510,107 @@
   "weeklyStarUnavailable": "Weekly stars are unavailable right now.",
   "@weeklyStarUnavailable": {
     "description": "Shown when the stars server refused the app or is down"
+  },
+  "clientSourceYtm": "YouTube Music",
+  "@clientSourceYtm": {
+    "description": "NOVA v2"
+  },
+  "clientSearchHint": "Search songs and artists",
+  "@clientSearchHint": {
+    "description": "NOVA v2"
+  },
+  "clientSeeAll": "See all",
+  "@clientSeeAll": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingTitle": "Trending",
+  "@clientTrendingTitle": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingIran": "Iran",
+  "@clientTrendingIran": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingGlobal": "Global",
+  "@clientTrendingGlobal": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingRemix": "Remix",
+  "@clientTrendingRemix": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingNotReady": "Trending list isn't ready yet. Check back later.",
+  "@clientTrendingNotReady": {
+    "description": "NOVA v2"
+  },
+  "clientResultsFor": "Results for “{query}”",
+  "@clientResultsFor": {
+    "description": "NOVA v2",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "clientNotPlayable": "Couldn't find a stream for {title}",
+  "@clientNotPlayable": {
+    "description": "NOVA v2",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "clientSpotifyConnectDesc": "Sign in to bring your playlists and liked songs here. Songs play through YouTube Music.",
+  "@clientSpotifyConnectDesc": {
+    "description": "NOVA v2"
+  },
+  "clientSpotifyLiked": "Liked songs",
+  "@clientSpotifyLiked": {
+    "description": "NOVA v2"
+  },
+  "clientOnYourPhone": "On your phone",
+  "@clientOnYourPhone": {
+    "description": "NOVA v2"
+  },
+  "clientForYouEmpty": "Search for a song or pick a mood to start.",
+  "@clientForYouEmpty": {
+    "description": "NOVA v2"
+  },
+  "homeClientCardBadge": "New in v2",
+  "@homeClientCardBadge": {
+    "description": "NOVA v2"
+  },
+  "homeClientCardDesc": "Stream from YouTube Music and Spotify, and see what NOVA listeners starred this week.",
+  "@homeClientCardDesc": {
+    "description": "NOVA v2"
+  },
+  "homeClientCardOpen": "Open Client",
+  "@homeClientCardOpen": {
+    "description": "NOVA v2"
+  },
+  "navbarPill": "NOVA pill",
+  "@navbarPill": {
+    "description": "NOVA v2"
+  },
+  "navbarStyleV2Desc": "A dark pill with a round Search button, floating glass, or the classic bar",
+  "@navbarStyleV2Desc": {
+    "description": "NOVA v2"
+  },
+  "navbarGlassReduced": "Glass is off while Reduce effects is on",
+  "@navbarGlassReduced": {
+    "description": "NOVA v2"
+  },
+  "playerDesignDesc": "The Now Playing screen. Classic keeps the v1 player and its styles.",
+  "@playerDesignDesc": {
+    "description": "NOVA v2"
+  },
+  "playerMore": "More",
+  "@playerMore": {
+    "description": "NOVA v2"
+  },
+  "playerLiveStream": "Online",
+  "@playerLiveStream": {
+    "description": "NOVA v2"
   }
 }
