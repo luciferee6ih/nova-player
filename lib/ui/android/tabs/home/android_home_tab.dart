@@ -1,4 +1,5 @@
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
+import 'package:nova_player/features/client/presentation/home_client_card.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
 import 'dart:async';
@@ -767,6 +768,8 @@ class _AndroidHomeTabState extends ConsumerState<AndroidHomeTab>
               : header,
         ),
       ),
+      // v2: the Client tab and Top of the week, right under the hero.
+      if (!_reordering) const SliverToBoxAdapter(child: HomeClientCard()),
       SliverFadeTransition(
         opacity: CurvedAnimation(parent: _modeFade, curve: Curves.easeOutCubic),
         sliver: _reordering
