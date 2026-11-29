@@ -341,9 +341,9 @@ class _Artwork extends StatelessWidget {
           borderRadius: BorderRadius.circular(UiUtils.artCorner(14)),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x80000000),
-              blurRadius: 28,
-              offset: Offset(0, 14),
+              color: Color(0x59000000),
+              blurRadius: 32,
+              offset: Offset(0, 10),
             ),
           ],
         ),
@@ -887,95 +887,99 @@ class V2MoreSheet extends ConsumerWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  const SizedBox(width: 8),
-                  OptimizedImage(
-                    imagePath: network ? null : art,
-                    imageUrl: network ? art : null,
-                    width: 52,
-                    height: 52,
-                    cacheWidth: (52 * dpr).round(),
-                    cacheHeight: (52 * dpr).round(),
-                    borderRadius: BorderRadius.circular(UiUtils.artCorner(8)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          song.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.jostStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          song.artist ?? l10n.unknownArtist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.jostStyle(
-                            color: Colors.white60,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
+      // Transparent Material so the rows' ink shows on the frosted fill.
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  WeeklyStarButton(track: v2StarTrackFor(song)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
-              const SizedBox(height: 6),
-              for (final (action, icon, label) in items)
-                ListTile(
-                  key: ValueKey('v2_more_${action.name}'),
-                  dense: true,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  leading: Icon(icon, color: Colors.white, size: 21),
-                  title: Text(
-                    label,
-                    style: AppFonts.jostStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  onTap: () {
-                    AppHaptics.light();
-                    if (action == V2MoreAction.share) {
-                      ref.read(playbackProvider.notifier).shareSong(song);
-                    }
-                    onAction(action);
-                  },
                 ),
-            ],
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    const SizedBox(width: 8),
+                    OptimizedImage(
+                      imagePath: network ? null : art,
+                      imageUrl: network ? art : null,
+                      width: 52,
+                      height: 52,
+                      cacheWidth: (52 * dpr).round(),
+                      cacheHeight: (52 * dpr).round(),
+                      borderRadius: BorderRadius.circular(UiUtils.artCorner(8)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            song.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.jostStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            song.artist ?? l10n.unknownArtist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.jostStyle(
+                              color: Colors.white60,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    WeeklyStarButton(track: v2StarTrackFor(song)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                const SizedBox(height: 6),
+                for (final (action, icon, label) in items)
+                  ListTile(
+                    key: ValueKey('v2_more_${action.name}'),
+                    dense: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    leading: Icon(icon, color: Colors.white, size: 21),
+                    title: Text(
+                      label,
+                      style: AppFonts.jostStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    onTap: () {
+                      AppHaptics.light();
+                      if (action == V2MoreAction.share) {
+                        ref.read(playbackProvider.notifier).shareSong(song);
+                      }
+                      onAction(action);
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
       ),

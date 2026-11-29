@@ -182,7 +182,7 @@ class _PillSurface extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: kPillSurface.withValues(alpha: 0.97),
+        color: kPillSurface,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: child,
