@@ -1,5 +1,7 @@
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'floating_glass_navbar.dart';
+import 'pill_navbar.dart';
+import 'package:nova_player/features/client/presentation/client_home_tab.dart';
 import 'package:nova_player/core/utils/motion.dart';
 import 'package:nova_player/ui/welcome/setup_exit_transition.dart';
 
@@ -60,32 +62,33 @@ part 'nav_depth_observer.dart';
 GlobalKey<NavigatorState> androidNavigatorKey(Ref ref) =>
     GlobalKey<NavigatorState>();
 
-/// The bottom-nav "root" tab (Home/Songs/Library) currently active, derived
+/// The bottom-nav "root" tab (Home/Songs/Library/Client) currently active, derived
 /// by walking back through navigation history when a pushed sub-view (a
 /// collection, settings, search, ...) is on top. Used via `.select()` so
 /// screens only rebuild when this actually changes value, not on every
 /// NavigationState field (isPlayerExpanded, collectionSongs, ...).
 NavItem _rootNavItem(NavigationState nav) {
   final active = nav.activeItem;
-  if (active == NavItem.home ||
-      active == NavItem.songs ||
-      active == NavItem.library) {
-    return active;
-  }
+  if (_isRootTab(active)) return active;
   for (final histState in nav.history.reversed) {
     final histActive = histState.activeItem;
-    if (histActive == NavItem.home ||
-        histActive == NavItem.songs ||
-        histActive == NavItem.library) {
-      return histActive;
-    }
+    if (_isRootTab(histActive)) return histActive;
   }
   return NavItem.home;
 }
 
-int _navItemTabIndex(NavItem item) {
-  return item == NavItem.home ? 0 : (item == NavItem.songs ? 1 : 2);
-}
+bool _isRootTab(NavItem item) =>
+    item == NavItem.home ||
+    item == NavItem.songs ||
+    item == NavItem.library ||
+    item == NavItem.client;
+
+int _navItemTabIndex(NavItem item) => switch (item) {
+  NavItem.songs => 1,
+  NavItem.library => 2,
+  NavItem.client => 3,
+  _ => 0,
+};
 
 class AndroidMainScreen extends ConsumerStatefulWidget {
   const AndroidMainScreen({super.key});
@@ -113,6 +116,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     const AndroidHomeTab(),
     const AndroidSongsTab(),
     const AndroidLibraryTab(),
+    const ClientHomeTab(),
   ];
 
   // The three root tabs stay mounted permanently (see _buildTabStack) so
@@ -351,7 +355,8 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
         navigatorKey.currentState?.popUntil((route) => route.isFirst);
       } else if (next.activeItem == NavItem.songs) {
         navigatorKey.currentState?.popUntil((route) => route.isFirst);
-      } else if (next.activeItem == NavItem.library) {
+      } else if (next.activeItem == NavItem.library ||
+          next.activeItem == NavItem.client) {
         navigatorKey.currentState?.popUntil((route) => route.isFirst);
       } else if (isForward && next.activeItem == NavItem.playlists) {
         navigatorKey.currentState?.push(
@@ -477,42 +482,63 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     // phone) window, so the mini player's resting offset and the navbar's
     // off-screen slide distance both still match its real height exactly.
     final bool isShortWindow = Responsive.isShort(MediaQuery.sizeOf(context));
+    // Glass is replaced by the pill while effects are reduced.
     final NavbarStyle navbarStyle = ref.watch(
-      novaFeatureSettingsProvider.select((s) => s.navbarStyle),
+      novaFeatureSettingsProvider.select((s) => s.effectiveNavbarStyle),
+    );
+    final bool reduceEffects = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.reduceEffectsActive),
     );
     final bool glassNavbar = navbarStyle == NavbarStyle.floatingGlass;
+    final bool pillNavbar = navbarStyle == NavbarStyle.pill;
+    // Both floating bars leave the page visible around them.
+    final bool floatingNavbar = glassNavbar || pillNavbar;
     final double navbarHeight = glassNavbar
         ? FloatingGlassNavbarMetrics.totalHeight(
             compact: isShortWindow,
             systemBottom: MediaQuery.of(context).padding.bottom,
           )
+        : pillNavbar
+        ? PillNavbarMetrics.totalHeight(
+            compact: isShortWindow,
+            systemBottom: MediaQuery.of(context).padding.bottom,
+          )
         : (isShortWindow ? 56.0 + 10.0 : 72.0 + 18.0) +
               MediaQuery.of(context).padding.bottom;
-    final int navIndex = rootItem == NavItem.home
-        ? 0
-        : (rootItem == NavItem.songs ? 1 : 2);
+    final int navIndex = _navItemTabIndex(rootItem);
     void onNavTap(int index) {
       final NavItem target = switch (index) {
         1 => NavItem.songs,
         2 => NavItem.library,
+        3 => NavItem.client,
         _ => NavItem.home,
       };
       ref.read(appNavigationProvider.notifier).setItem(target);
     }
 
-    // Built once per real change; the slots below only move/fade it.
-    final Widget navbar = glassNavbar
+    void onSearch() =>
+        ref.read(appNavigationProvider.notifier).setItem(NavItem.search);
+
+    // Built once per real change; the slots below only move/fade it. The
+    // classic bar has no Client tab: it maps Client back onto Home.
+    final Widget navbar = pillNavbar
+        ? PillNavbar(
+            key: const ValueKey('pill_navbar'),
+            currentIndex: navIndex,
+            onTap: onNavTap,
+            onSearch: onSearch,
+            reduceEffects: reduceEffects,
+          )
+        : glassNavbar
         ? FloatingGlassNavbar(
             key: const ValueKey('glass_navbar'),
             currentIndex: navIndex,
             onTap: onNavTap,
-            onSearch: () => ref
-                .read(appNavigationProvider.notifier)
-                .setItem(NavItem.search),
+            onSearch: onSearch,
           )
         : PremiumNavbar(
             key: const ValueKey('classic_navbar'),
-            currentIndex: navIndex,
+            currentIndex: navIndex > 2 ? 0 : navIndex,
             onTap: onNavTap,
           );
 
@@ -758,12 +784,12 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                         // The glass bar shows the content through itself,
                         // so its scrim is lighter and shorter.
                         child: Container(
-                          height: glassNavbar ? 120 : 180,
+                          height: floatingNavbar ? 120 : 180,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: glassNavbar
+                              colors: floatingNavbar
                                   ? [
                                       Colors.transparent,
                                       Colors.black.withValues(alpha: 0.18),
@@ -775,7 +801,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                                       Colors.black.withValues(alpha: 0.8),
                                       Colors.black,
                                     ],
-                              stops: glassNavbar
+                              stops: floatingNavbar
                                   ? const [0.0, 0.5, 1.0]
                                   : const [0.0, 0.35, 0.7, 1.0],
                             ),

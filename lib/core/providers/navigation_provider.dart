@@ -26,6 +26,9 @@ enum NavItem {
   analyze,
   settingsCategory,
   account,
+
+  /// The online Client tab (v2): YouTube Music / Spotify, Top of the week.
+  client,
 }
 
 class NavigationState {

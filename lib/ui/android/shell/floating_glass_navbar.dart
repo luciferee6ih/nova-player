@@ -148,8 +148,8 @@ double glassCapsuleOffset({
   return p * slotWidth;
 }
 
-/// The phone's floating liquid-glass navigation: a pill with the three
-/// main tabs, the selected one in a raised glass capsule that springs
+/// The phone's floating liquid-glass navigation: a pill with the four
+/// main tabs (Home, Songs, Library, Client), the selected one in a raised glass capsule that springs
 /// between them, and a round glass Search button beside it.
 ///
 /// Built to cost no more than the classic bar:
@@ -171,7 +171,7 @@ class FloatingGlassNavbar extends ConsumerStatefulWidget {
     required this.onSearch,
   });
 
-  static const int tabCount = 3;
+  static const int tabCount = 4;
 
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -249,10 +249,11 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
     );
     final double systemBottom = MediaQuery.paddingOf(context).bottom;
 
-    final tabs = <({String icon, String label})>[
-      (icon: AppIcons.home, label: l10n.home),
-      (icon: AppIcons.songs, label: l10n.songs),
-      (icon: AppIcons.library, label: l10n.library),
+    final tabs = <({String? icon, IconData? glyph, String label})>[
+      (icon: AppIcons.home, glyph: null, label: l10n.home),
+      (icon: AppIcons.songs, glyph: null, label: l10n.songs),
+      (icon: AppIcons.library, glyph: null, label: l10n.library),
+      (icon: null, glyph: LucideIcons.radioTower, label: l10n.navClient),
     ];
 
     return Padding(
@@ -453,7 +454,7 @@ class _TabStrip extends StatelessWidget {
   });
 
   final AnimationController position;
-  final List<({String icon, String label})> tabs;
+  final List<({String? icon, IconData? glyph, String label})> tabs;
   final int currentIndex;
   final GlassPalette palette;
   final bool compact;
@@ -514,6 +515,7 @@ class _TabStrip extends StatelessWidget {
                     child: _GlassTab(
                       key: ValueKey('glass_nav_tab_$i'),
                       icon: tabs[i].icon,
+                      glyph: tabs[i].glyph,
                       label: tabs[i].label,
                       selected: i == currentIndex,
                       palette: palette,
@@ -577,6 +579,7 @@ class _GlassTab extends StatelessWidget {
   const _GlassTab({
     super.key,
     required this.icon,
+    this.glyph,
     required this.label,
     required this.selected,
     required this.palette,
@@ -584,7 +587,8 @@ class _GlassTab extends StatelessWidget {
     required this.onTap,
   });
 
-  final String icon;
+  final String? icon;
+  final IconData? glyph;
   final String label;
   final bool selected;
   final GlassPalette palette;
@@ -608,12 +612,15 @@ class _GlassTab extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset(
-              icon,
-              width: iconSize,
-              height: iconSize,
-              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-            ),
+            if (icon != null)
+              SvgPicture.asset(
+                icon!,
+                width: iconSize,
+                height: iconSize,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+              )
+            else
+              Icon(glyph, size: iconSize, color: color),
             if (!compact) const SizedBox(height: 3),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
