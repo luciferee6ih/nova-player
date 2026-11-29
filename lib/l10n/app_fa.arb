@@ -1395,5 +1395,336 @@
   "appIconDesc": "آیکون صفحهٔ اصلی گوشی را انتخاب کنید. ممکن است لانچر چند لحظه طول بکشد تا به‌روز شود.",
   "appIconBlack": "مشکی",
   "appIconWhite": "سفید",
-  "appIconAurora": "رنگی"
+  "appIconAurora": "رنگی",
+  "navHome": "خانه",
+  "@navHome": {
+    "description": "تب خانه در نوار پیمایش پایین"
+  },
+  "navReplay": "بازپخش",
+  "@navReplay": {
+    "description": "تب بازپخش در نوار پیمایش پایین"
+  },
+  "navLibrary": "کتابخانه",
+  "@navLibrary": {
+    "description": "تب کتابخانه در نوار پیمایش پایین"
+  },
+  "navClient": "کلاینت",
+  "@navClient": {
+    "description": "تب ورود به بخش آنلاین در نوار پایین"
+  },
+  "navExplore": "کاوش",
+  "@navExplore": {
+    "description": "تب کاوش در نوار پایین بخش آنلاین"
+  },
+  "navRadio": "رادیو",
+  "@navRadio": {
+    "description": "تب رادیو در نوار پایین بخش آنلاین"
+  },
+  "navSearch": "جستجو",
+  "@navSearch": {
+    "description": "دکمه یا تب جستجو"
+  },
+  "navBackToOffline": "بازگشت به حالت آفلاین",
+  "@navBackToOffline": {
+    "description": "دکمه خروج از بخش آنلاین و بازگشت به بخش آفلاین"
+  },
+  "clientTitle": "کلاینت",
+  "@clientTitle": {
+    "description": "عنوان سربرگ بخش آنلاین"
+  },
+  "sourceAll": "همه",
+  "@sourceAll": {
+    "description": "فیلتر نمایش هم‌زمان نتایج یوتیوب موزیک و اسپاتیفای"
+  },
+  "sourceYouTube": "یوتیوب",
+  "@sourceYouTube": {
+    "description": "فیلتر نمایش نتایج یوتیوب موزیک"
+  },
+  "sourceSpotify": "اسپاتیفای",
+  "@sourceSpotify": {
+    "description": "فیلتر نمایش نتایج اسپاتیفای"
+  },
+  "moodRelax": "آرامش",
+  "@moodRelax": {
+    "description": "برچسب حال‌وهوای موسیقی آرامش‌بخش"
+  },
+  "moodEnergize": "پرانرژی",
+  "@moodEnergize": {
+    "description": "برچسب حال‌وهوای موسیقی پرانرژی"
+  },
+  "moodWorkout": "ورزشی",
+  "@moodWorkout": {
+    "description": "برچسب حال‌وهوای موسیقی تمرین و ورزش"
+  },
+  "moodFocus": "تمرکز",
+  "@moodFocus": {
+    "description": "برچسب حال‌وهوای موسیقی مناسب مطالعه و تمرکز"
+  },
+  "moodSleep": "خواب",
+  "@moodSleep": {
+    "description": "برچسب حال‌وهوای موسیقی مناسب خواب"
+  },
+  "moodSad": "غمگین",
+  "@moodSad": {
+    "description": "برچسب حال‌وهوای موسیقی احساسی و غمگین"
+  },
+  "playerMenuShare": "اشتراک‌گذاری",
+  "@playerMenuShare": {
+    "description": "گزینه اشتراک‌گذاری قطعه در منوی پخش‌کننده"
+  },
+  "playerMenuUpgradeQuality": "ارتقای کیفیت پخش",
+  "@playerMenuUpgradeQuality": {
+    "description": "گزینه تغییر کیفیت استریم به بالاترین سطح"
+  },
+  "playerMenuStartRadio": "شروع رادیو",
+  "@playerMenuStartRadio": {
+    "description": "گزینه ساخت رادیو بر اساس قطعه فعلی"
+  },
+  "playerMenuPlayNext": "پخش بعدی",
+  "@playerMenuPlayNext": {
+    "description": "گزینه قرار دادن قطعه بلافاصله پس از قطعه فعلی"
+  },
+  "playerMenuAddToQueue": "افزودن به صف پخش",
+  "@playerMenuAddToQueue": {
+    "description": "گزینه افزودن قطعه به انتهای صف"
+  },
+  "playerMenuDownload": "دانلود",
+  "@playerMenuDownload": {
+    "description": "گزینه دانلود قطعه برای پخش آفلاین"
+  },
+  "playerMenuRemoveFromCache": "حذف از حافظه پنهان",
+  "@playerMenuRemoveFromCache": {
+    "description": "گزینه پاک کردن فایل استریم از کش"
+  },
+  "playerMenuOpenAlbum": "مشاهده آلبوم",
+  "@playerMenuOpenAlbum": {
+    "description": "گزینه باز کردن صفحه آلبوم قطعه"
+  },
+  "playerMenuOpenArtist": "مشاهده هنرمند",
+  "@playerMenuOpenArtist": {
+    "description": "گزینه باز کردن صفحه هنرمند قطعه"
+  },
+  "playerMenuSongInfo": "اطلاعات قطعه",
+  "@playerMenuSongInfo": {
+    "description": "گزینه نمایش مشخصات فنی و کدک فایل"
+  },
+  "playerMenuSleepTimer": "زمان‌سنج خواب",
+  "@playerMenuSleepTimer": {
+    "description": "گزینه باز کردن تنظیمات زمان‌سنج خواب"
+  },
+  "playerMenuLyricsOffset": "تنظیم زمان‌بندی متن",
+  "@playerMenuLyricsOffset": {
+    "description": "گزینه جلو یا عقب بردن همگام‌سازی متن آهنگ"
+  },
+  "playerPlayingFrom": "در حال پخش از {source}",
+  "@playerPlayingFrom": {
+    "description": "متن بالای صفحه پخش‌کننده که منبع پخش را نشان می‌دهد",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsGlassBar": "نوار شیشه‌ای",
+  "@settingsGlassBar": {
+    "description": "تنظیم فعال‌سازی پس‌زمینه مات و شیشه‌ای برای نوارها"
+  },
+  "settingsShowLabels": "نمایش عنوان تب‌ها",
+  "@settingsShowLabels": {
+    "description": "تنظیم نمایش یا مخفی‌سازی متن زیر آیکون‌های نوار پایین"
+  },
+  "settingsBlurStrength": "میزان تاری",
+  "@settingsBlurStrength": {
+    "description": "اسلایدر تنظیم شدت افکت تاری پس‌زمینه"
+  },
+  "settingsTintOpacity": "شفافیت رنگ‌مایه",
+  "@settingsTintOpacity": {
+    "description": "اسلایدر تنظیم میزان غلظت رنگ پس‌زمینه نوار"
+  },
+  "settingsCornerRadius": "گردی گوشه‌ها",
+  "@settingsCornerRadius": {
+    "description": "اسلایدر تنظیم میزان انحنای گوشه‌های نوار"
+  },
+  "settingsTabOrder": "ترتیب تب‌ها",
+  "@settingsTabOrder": {
+    "description": "بخش تغییر چیدمان تب‌های نوار آفلاین"
+  },
+  "settingsPlayerStyle": "نمای پخش‌کننده",
+  "@settingsPlayerStyle": {
+    "description": "تنظیم انتخاب ظاهر صفحه در حال پخش"
+  },
+  "settingsPlayerStyleClassic": "کلاسیک",
+  "@settingsPlayerStyleClassic": {
+    "description": "نمای پیش‌فرض پخش‌کننده نوا"
+  },
+  "settingsPlayerStyleBitChord": "سبک BitChord",
+  "@settingsPlayerStyleBitChord": {
+    "description": "نمای تمام‌صفحه با پس‌زمینه کاور مات به سبک BitChord"
+  },
+  "settingsAudioQualityWifi": "کیفیت صدا در وای‌فای",
+  "@settingsAudioQualityWifi": {
+    "description": "تنظیم حداکثر کیفیت استریم هنگام اتصال به وای‌فای"
+  },
+  "settingsAudioQualityMobile": "کیفیت صدا در اینترنت همراه",
+  "@settingsAudioQualityMobile": {
+    "description": "تنظیم حداکثر کیفیت استریم هنگام استفاده از داده موبایل"
+  },
+  "qualityLow": "کم",
+  "@qualityLow": {
+    "description": "گزینه کیفیت پایین صدا"
+  },
+  "qualityNormal": "معمولی",
+  "@qualityNormal": {
+    "description": "گزینه کیفیت معمولی صدا"
+  },
+  "audioQualityHigh": "بالا",
+  "@audioQualityHigh": {
+    "description": "گزینه کیفیت بالای صدا"
+  },
+  "authSignInGoogle": "ورود با حساب گوگل",
+  "@authSignInGoogle": {
+    "description": "دکمه اتصال حساب گوگل و یوتیوب موزیک"
+  },
+  "authSignInSpotify": "ورود با اسپاتیفای",
+  "@authSignInSpotify": {
+    "description": "دکمه اتصال حساب اسپاتیفای"
+  },
+  "authSignOut": "خروج از حساب",
+  "@authSignOut": {
+    "description": "دکمه قطع اتصال حساب کاربری"
+  },
+  "offlineNoInternet": "عدم اتصال به اینترنت",
+  "@offlineNoInternet": {
+    "description": "تیتر وضعیت قطع اینترنت در بخش آنلاین"
+  },
+  "offlineClientNeedsConnection": "بخش آنلاین برای بارگذاری به اینترنت نیاز دارد",
+  "@offlineClientNeedsConnection": {
+    "description": "توضیح نیاز بخش کلاینت به اتصال شبکه"
+  },
+  "actionRetry": "تلاش مجدد",
+  "@actionRetry": {
+    "description": "دکمه تلاش دوباره برای اتصال به شبکه"
+  },
+  "sleepTimerTitle": "زمان‌سنج خواب",
+  "@sleepTimerTitle": {
+    "description": "عنوان پنجره زمان‌سنج خواب"
+  },
+  "sleepTimerMinutes": "{minutes} دقیقه",
+  "@sleepTimerMinutes": {
+    "description": "گزینه مدت زمان پیش‌فرض بر حسب دقیقه",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerEndOfTrack": "پایان همین قطعه",
+  "@sleepTimerEndOfTrack": {
+    "description": "گزینه توقف پخش پس از اتمام آهنگ فعلی"
+  },
+  "sleepTimerCustom": "زمان دلخواه",
+  "@sleepTimerCustom": {
+    "description": "گزینه وارد کردن دقیقه دلخواه برای زمان‌سنج خواب"
+  },
+  "sleepTimerCancel": "لغو زمان‌سنج",
+  "@sleepTimerCancel": {
+    "description": "دکمه غیرفعال کردن زمان‌سنج فعال"
+  },
+  "sleepTimerSet": "تایید",
+  "@sleepTimerSet": {
+    "description": "دکمه ثبت مدت زمان دلخواه"
+  },
+  "lyricsOffsetTitle": "تنظیم زمان‌بندی متن",
+  "@lyricsOffsetTitle": {
+    "description": "عنوان پنجره تغییر تاخیر یا تقدم متن آهنگ"
+  },
+  "lyricsOffsetSeconds": "{seconds} ثانیه",
+  "@lyricsOffsetSeconds": {
+    "description": "نمایش مقدار اختلاف زمانی متن بر حسب ثانیه",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsOffsetReset": "بازنشانی",
+  "@lyricsOffsetReset": {
+    "description": "دکمه بازگرداندن زمان‌بندی متن به صفر"
+  },
+  "spotifyConnectTitle": "اتصال اسپاتیفای",
+  "@spotifyConnectTitle": {
+    "description": "Title of the screen that links a Spotify account to NOVA Client"
+  },
+  "spotifyConnectIntro": "با حساب اسپاتیفای خودتان وارد شوید تا پلی‌لیست‌ها و آهنگ‌های پسندیده‌تان به NOVA Client بیایند.",
+  "@spotifyConnectIntro": {
+    "description": "Intro text on the Connect Spotify screen"
+  },
+  "spotifyConnectSetupTitle": "راه‌اندازی یک‌باره",
+  "@spotifyConnectSetupTitle": {
+    "description": "Section title above the three setup steps"
+  },
+  "spotifyConnectStep1Title": "یک اپ رایگان بسازید",
+  "@spotifyConnectStep1Title": {
+    "description": "Setup step 1 title"
+  },
+  "spotifyConnectStep1Desc": "developer.spotify.com را باز کنید، به داشبورد بروید و یک اپ بسازید.",
+  "@spotifyConnectStep1Desc": {
+    "description": "Setup step 1 description"
+  },
+  "spotifyConnectStep2Title": "آدرس بازگشت را اضافه کنید",
+  "@spotifyConnectStep2Title": {
+    "description": "Setup step 2 title"
+  },
+  "spotifyConnectStep2Desc": "در تنظیمات اپ، این را به‌عنوان Redirect URI اضافه و ذخیره کنید.",
+  "@spotifyConnectStep2Desc": {
+    "description": "Setup step 2 description"
+  },
+  "spotifyConnectStep3Title": "Client ID را جای‌گذاری کنید",
+  "@spotifyConnectStep3Title": {
+    "description": "Setup step 3 title"
+  },
+  "spotifyConnectStep3Desc": "Client ID را از صفحهٔ اپ کپی کنید و اینجا بگذارید.",
+  "@spotifyConnectStep3Desc": {
+    "description": "Setup step 3 description"
+  },
+  "spotifyConnectClientIdHint": "Client ID",
+  "@spotifyConnectClientIdHint": {
+    "description": "Hint of the Client ID text field"
+  },
+  "spotifyConnectPaste": "جای‌گذاری",
+  "@spotifyConnectPaste": {
+    "description": "Button that pastes the Client ID from the clipboard"
+  },
+  "spotifyConnectCopy": "کپی",
+  "@spotifyConnectCopy": {
+    "description": "Button that copies the redirect URI"
+  },
+  "spotifyConnectCopied": "کپی شد",
+  "@spotifyConnectCopied": {
+    "description": "Shown briefly after the redirect URI was copied"
+  },
+  "spotifyConnectOpenSite": "باز کردن developer.spotify.com",
+  "@spotifyConnectOpenSite": {
+    "description": "Tooltip of the button that opens the Spotify developer site"
+  },
+  "spotifyConnectPrivacy": "ورود در صفحهٔ خود اسپاتیفای انجام می‌شود. NOVA هرگز رمز عبور شما را نمی‌بیند.",
+  "@spotifyConnectPrivacy": {
+    "description": "Privacy note under the sign-in button"
+  },
+  "spotifyConnectLater": "بعداً",
+  "@spotifyConnectLater": {
+    "description": "Text button that closes the Connect Spotify screen without signing in"
+  },
+  "spotifyConnectConnected": "متصل",
+  "@spotifyConnectConnected": {
+    "description": "Status shown under the Spotify display name once signed in"
+  },
+  "spotifyConnectConnectedDesc": "پلی‌لیست‌ها و آهنگ‌های پسندیده‌تان در NOVA Client هستند.",
+  "@spotifyConnectConnectedDesc": {
+    "description": "Text shown once a Spotify account is connected"
+  },
+  "spotifyConnectDisconnect": "قطع اتصال",
+  "@spotifyConnectDisconnect": {
+    "description": "Button that removes the connected Spotify account"
+  }
 }

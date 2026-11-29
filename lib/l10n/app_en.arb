@@ -2048,13 +2048,354 @@
     }
   },
   "appIcon": "App icon",
-  "@appIcon": {"description": "Settings tile title: choose the launcher icon."},
+  "@appIcon": {
+    "description": "Settings tile title: choose the launcher icon."
+  },
   "appIconDesc": "Choose the icon on your home screen. Your launcher may take a moment to update.",
-  "@appIconDesc": {"description": "Subtitle of the app icon setting."},
+  "@appIconDesc": {
+    "description": "Subtitle of the app icon setting."
+  },
   "appIconBlack": "Black",
-  "@appIconBlack": {"description": "App icon option."},
+  "@appIconBlack": {
+    "description": "App icon option."
+  },
   "appIconWhite": "White",
-  "@appIconWhite": {"description": "App icon option."},
+  "@appIconWhite": {
+    "description": "App icon option."
+  },
   "appIconAurora": "Colorful",
-  "@appIconAurora": {"description": "App icon option."}
+  "@appIconAurora": {
+    "description": "App icon option."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation bar tab for Home"
+  },
+  "navReplay": "Replay",
+  "@navReplay": {
+    "description": "Bottom navigation bar tab for Replay"
+  },
+  "navLibrary": "Library",
+  "@navLibrary": {
+    "description": "Bottom navigation bar tab for Library"
+  },
+  "navClient": "Client",
+  "@navClient": {
+    "description": "Bottom navigation bar tab to switch to online Client mode"
+  },
+  "navExplore": "Explore",
+  "@navExplore": {
+    "description": "Client bottom bar tab for Explore"
+  },
+  "navRadio": "Radio",
+  "@navRadio": {
+    "description": "Client bottom bar tab for Radio"
+  },
+  "navSearch": "Search",
+  "@navSearch": {
+    "description": "Navigation button or tab for Search"
+  },
+  "navBackToOffline": "Back to offline",
+  "@navBackToOffline": {
+    "description": "Button label to exit Client mode and return to offline mode"
+  },
+  "clientTitle": "Client",
+  "@clientTitle": {
+    "description": "Header title for the online Client section"
+  },
+  "sourceAll": "All",
+  "@sourceAll": {
+    "description": "Filter segment showing both YouTube Music and Spotify results"
+  },
+  "sourceYouTube": "YouTube",
+  "@sourceYouTube": {
+    "description": "Filter segment showing YouTube Music results"
+  },
+  "sourceSpotify": "Spotify",
+  "@sourceSpotify": {
+    "description": "Filter segment showing Spotify results"
+  },
+  "moodRelax": "Relax",
+  "@moodRelax": {
+    "description": "Mood filter chip for relaxing music"
+  },
+  "moodEnergize": "Energize",
+  "@moodEnergize": {
+    "description": "Mood filter chip for energetic music"
+  },
+  "moodWorkout": "Workout",
+  "@moodWorkout": {
+    "description": "Mood filter chip for workout music"
+  },
+  "moodFocus": "Focus",
+  "@moodFocus": {
+    "description": "Mood filter chip for focus music"
+  },
+  "moodSleep": "Sleep",
+  "@moodSleep": {
+    "description": "Mood filter chip for sleep music"
+  },
+  "moodSad": "Sad",
+  "@moodSad": {
+    "description": "Mood filter chip for sad music"
+  },
+  "playerMenuShare": "Share",
+  "@playerMenuShare": {
+    "description": "Player overflow menu action to share track"
+  },
+  "playerMenuUpgradeQuality": "Upgrade quality",
+  "@playerMenuUpgradeQuality": {
+    "description": "Player overflow menu action to switch stream to highest quality"
+  },
+  "playerMenuStartRadio": "Start radio",
+  "@playerMenuStartRadio": {
+    "description": "Player overflow menu action to start track radio"
+  },
+  "playerMenuPlayNext": "Play next",
+  "@playerMenuPlayNext": {
+    "description": "Player overflow menu action to queue track immediately after current"
+  },
+  "playerMenuAddToQueue": "Add to queue",
+  "@playerMenuAddToQueue": {
+    "description": "Player overflow menu action to append track to queue"
+  },
+  "playerMenuDownload": "Download",
+  "@playerMenuDownload": {
+    "description": "Player overflow menu action to download track for offline playback"
+  },
+  "playerMenuRemoveFromCache": "Remove from cache",
+  "@playerMenuRemoveFromCache": {
+    "description": "Player overflow menu action to evict track from stream cache"
+  },
+  "playerMenuOpenAlbum": "Open album",
+  "@playerMenuOpenAlbum": {
+    "description": "Player overflow menu action to navigate to track album"
+  },
+  "playerMenuOpenArtist": "Open artist",
+  "@playerMenuOpenArtist": {
+    "description": "Player overflow menu action to navigate to track artist"
+  },
+  "playerMenuSongInfo": "Song info",
+  "@playerMenuSongInfo": {
+    "description": "Player overflow menu action to inspect codec and metadata"
+  },
+  "playerMenuSleepTimer": "Sleep timer",
+  "@playerMenuSleepTimer": {
+    "description": "Player overflow menu action to open sleep timer sheet"
+  },
+  "playerMenuLyricsOffset": "Lyrics offset",
+  "@playerMenuLyricsOffset": {
+    "description": "Player overflow menu action to open lyrics sync offset sheet"
+  },
+  "playerPlayingFrom": "Playing from {source}",
+  "@playerPlayingFrom": {
+    "description": "Header label in player showing playback source or playlist",
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsGlassBar": "Glass bar",
+  "@settingsGlassBar": {
+    "description": "Setting toggle for translucent blurred navigation bars"
+  },
+  "settingsShowLabels": "Show labels",
+  "@settingsShowLabels": {
+    "description": "Setting toggle for displaying text labels below bottom bar icons"
+  },
+  "settingsBlurStrength": "Blur strength",
+  "@settingsBlurStrength": {
+    "description": "Setting slider label for backdrop blur sigma"
+  },
+  "settingsTintOpacity": "Tint opacity",
+  "@settingsTintOpacity": {
+    "description": "Setting slider label for navigation surface tint alpha"
+  },
+  "settingsCornerRadius": "Corner radius",
+  "@settingsCornerRadius": {
+    "description": "Setting slider label for navigation pill border radius"
+  },
+  "settingsTabOrder": "Tab order",
+  "@settingsTabOrder": {
+    "description": "Setting section label for reordering offline bottom bar tabs"
+  },
+  "settingsPlayerStyle": "Player style",
+  "@settingsPlayerStyle": {
+    "description": "Setting label for choosing now-playing screen layout"
+  },
+  "settingsPlayerStyleClassic": "Classic",
+  "@settingsPlayerStyleClassic": {
+    "description": "Option label for NOVA's default player style"
+  },
+  "settingsPlayerStyleBitChord": "BitChord style",
+  "@settingsPlayerStyleBitChord": {
+    "description": "Option label for BitChord-inspired full-screen blurred player"
+  },
+  "settingsAudioQualityWifi": "Audio quality on Wi-Fi",
+  "@settingsAudioQualityWifi": {
+    "description": "Setting label for streaming bitrate ceiling on Wi-Fi"
+  },
+  "settingsAudioQualityMobile": "Audio quality on mobile data",
+  "@settingsAudioQualityMobile": {
+    "description": "Setting label for streaming bitrate ceiling on cellular data"
+  },
+  "qualityLow": "Low",
+  "@qualityLow": {
+    "description": "Low audio streaming quality option"
+  },
+  "qualityNormal": "Normal",
+  "@qualityNormal": {
+    "description": "Normal audio streaming quality option"
+  },
+  "audioQualityHigh": "High",
+  "@audioQualityHigh": {
+    "description": "High audio streaming quality option"
+  },
+  "authSignInGoogle": "Sign in with Google",
+  "@authSignInGoogle": {
+    "description": "Button to connect Google / YouTube Music account"
+  },
+  "authSignInSpotify": "Sign in with Spotify",
+  "@authSignInSpotify": {
+    "description": "Button to connect Spotify account"
+  },
+  "authSignOut": "Sign out",
+  "@authSignOut": {
+    "description": "Button to disconnect an online account"
+  },
+  "offlineNoInternet": "No internet",
+  "@offlineNoInternet": {
+    "description": "Headline shown in Client mode when network is unavailable"
+  },
+  "offlineClientNeedsConnection": "Client needs a connection",
+  "@offlineClientNeedsConnection": {
+    "description": "Subtitle explaining online features require internet access"
+  },
+  "actionRetry": "Retry",
+  "@actionRetry": {
+    "description": "Button to retry failed network request"
+  },
+  "sleepTimerTitle": "Sleep timer",
+  "@sleepTimerTitle": {
+    "description": "Title of the sleep timer bottom sheet"
+  },
+  "sleepTimerMinutes": "{minutes} min",
+  "@sleepTimerMinutes": {
+    "description": "Preset duration option in minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerEndOfTrack": "End of track",
+  "@sleepTimerEndOfTrack": {
+    "description": "Option to stop playback after current track finishes"
+  },
+  "sleepTimerCustom": "Custom",
+  "@sleepTimerCustom": {
+    "description": "Option to set a custom sleep timer duration"
+  },
+  "sleepTimerCancel": "Cancel timer",
+  "@sleepTimerCancel": {
+    "description": "Button to clear an active sleep timer"
+  },
+  "sleepTimerSet": "Set",
+  "@sleepTimerSet": {
+    "description": "Confirm button for custom sleep timer duration"
+  },
+  "lyricsOffsetTitle": "Lyrics offset",
+  "@lyricsOffsetTitle": {
+    "description": "Title of the lyrics synchronization offset bottom sheet"
+  },
+  "lyricsOffsetSeconds": "{seconds} s",
+  "@lyricsOffsetSeconds": {
+    "description": "Formatted lyrics offset value in seconds",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "lyricsOffsetReset": "Reset",
+  "@lyricsOffsetReset": {
+    "description": "Button to reset lyrics offset back to 0.0 seconds"
+  },
+  "spotifyConnectTitle": "Connect Spotify",
+  "@spotifyConnectTitle": {
+    "description": "Title of the screen that links a Spotify account to NOVA Client"
+  },
+  "spotifyConnectIntro": "Sign in with your own Spotify account. Your playlists and liked songs come into NOVA Client.",
+  "@spotifyConnectIntro": {
+    "description": "Intro text on the Connect Spotify screen"
+  },
+  "spotifyConnectSetupTitle": "One-time setup",
+  "@spotifyConnectSetupTitle": {
+    "description": "Section title above the three setup steps"
+  },
+  "spotifyConnectStep1Title": "Create a free app",
+  "@spotifyConnectStep1Title": {
+    "description": "Setup step 1 title"
+  },
+  "spotifyConnectStep1Desc": "Open developer.spotify.com, go to Dashboard and create an app.",
+  "@spotifyConnectStep1Desc": {
+    "description": "Setup step 1 description"
+  },
+  "spotifyConnectStep2Title": "Add the redirect URI",
+  "@spotifyConnectStep2Title": {
+    "description": "Setup step 2 title"
+  },
+  "spotifyConnectStep2Desc": "In the app's settings, add this as a Redirect URI and save.",
+  "@spotifyConnectStep2Desc": {
+    "description": "Setup step 2 description"
+  },
+  "spotifyConnectStep3Title": "Paste your Client ID",
+  "@spotifyConnectStep3Title": {
+    "description": "Setup step 3 title"
+  },
+  "spotifyConnectStep3Desc": "Copy the Client ID from your app's page and paste it here.",
+  "@spotifyConnectStep3Desc": {
+    "description": "Setup step 3 description"
+  },
+  "spotifyConnectClientIdHint": "Client ID",
+  "@spotifyConnectClientIdHint": {
+    "description": "Hint of the Client ID text field"
+  },
+  "spotifyConnectPaste": "Paste",
+  "@spotifyConnectPaste": {
+    "description": "Button that pastes the Client ID from the clipboard"
+  },
+  "spotifyConnectCopy": "Copy",
+  "@spotifyConnectCopy": {
+    "description": "Button that copies the redirect URI"
+  },
+  "spotifyConnectCopied": "Copied",
+  "@spotifyConnectCopied": {
+    "description": "Shown briefly after the redirect URI was copied"
+  },
+  "spotifyConnectOpenSite": "Open developer.spotify.com",
+  "@spotifyConnectOpenSite": {
+    "description": "Tooltip of the button that opens the Spotify developer site"
+  },
+  "spotifyConnectPrivacy": "You sign in on Spotify's own page. NOVA never sees your password.",
+  "@spotifyConnectPrivacy": {
+    "description": "Privacy note under the sign-in button"
+  },
+  "spotifyConnectLater": "Later",
+  "@spotifyConnectLater": {
+    "description": "Text button that closes the Connect Spotify screen without signing in"
+  },
+  "spotifyConnectConnected": "Connected",
+  "@spotifyConnectConnected": {
+    "description": "Status shown under the Spotify display name once signed in"
+  },
+  "spotifyConnectConnectedDesc": "Your playlists and liked songs are in NOVA Client.",
+  "@spotifyConnectConnectedDesc": {
+    "description": "Text shown once a Spotify account is connected"
+  },
+  "spotifyConnectDisconnect": "Disconnect",
+  "@spotifyConnectDisconnect": {
+    "description": "Button that removes the connected Spotify account"
+  }
 }
