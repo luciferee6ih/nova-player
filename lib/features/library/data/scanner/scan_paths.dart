@@ -52,14 +52,15 @@ bool isIgnoredScanPath(
     return true;
   }
 
-  // WhatsApp & Messaging Voice Notes / Audio
+  // WhatsApp & Messaging Voice Notes / Audio. "Telegram Audio" is NOT here:
+  // it is where Telegram saves music files people download from channels
+  // (voice messages go to "Telegram Voice"), so it belongs in the library.
   if (segments.any(
     (segment) =>
         segment == 'whatsapp' ||
         segment == 'whatsapp business' ||
         segment == 'whatsapp voice notes' ||
         segment == 'whatsapp audio' ||
-        segment == 'telegram audio' ||
         segment == 'telegram voice',
   )) {
     return true;

@@ -286,7 +286,7 @@
   "reorderDashboardSections": "Reorder Dashboard Sections",
   "reorderDashboardSectionsDesc": "Drag and drop to set preferred dashboard order",
   "includeOtherDeviceAudioTitle": "Include other device audio",
-  "includeOtherDeviceAudioDesc": "Scan ringtones, notifications, alarms, WhatsApp and Telegram audio",
+  "includeOtherDeviceAudioDesc": "Scan ringtones, notifications, alarms, WhatsApp audio and Telegram voice messages",
   "rescanLibrary": "Rescan Library",
   "rescanStorage": "RESCAN STORAGE",
   "reset": "Reset",

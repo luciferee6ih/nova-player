@@ -266,7 +266,7 @@
   "reorderDashboardSections": "مرتب‌سازی بخش‌های داشبورد",
   "reorderDashboardSectionsDesc": "با کشیدن و رها کردن ترتیب دلخواه داشبورد را تعیین کنید",
   "includeOtherDeviceAudioTitle": "شامل صداهای دیگر دستگاه",
-  "includeOtherDeviceAudioDesc": "اسکن زنگ‌ها، اعلان‌ها، هشدارها و صداهای واتس‌اپ و تلگرام",
+  "includeOtherDeviceAudioDesc": "اسکن زنگ‌ها، اعلان‌ها، هشدارها، صداهای واتس‌اپ و پیام‌های صوتی تلگرام",
   "rescanLibrary": "اسکن دوبارهٔ کتابخانه",
   "rescanStorage": "اسکن دوبارهٔ حافظه",
   "reset": "بازنشانی",

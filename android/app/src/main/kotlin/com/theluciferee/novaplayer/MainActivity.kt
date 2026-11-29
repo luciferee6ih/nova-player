@@ -1255,7 +1255,9 @@ class MainActivity : FlutterActivity() {
                             it == "alarms" || it == "alarm" ||
                             it == "whatsapp" || it == "whatsapp business" ||
                             it == "whatsapp voice notes" || it == "whatsapp audio" ||
-                            it == "telegram audio" || it == "telegram voice"
+                            // Not "telegram audio": Telegram saves downloaded
+                            // music there (voice messages go to "Telegram Voice").
+                            it == "telegram voice"
                     } ||
                         lowerPath.contains("/system/media/audio/") ||
                         fileName.startsWith("ptt-") ||
