@@ -1,3 +1,4 @@
+import 'package:nova_player/core/services/audio/online_stream_hook.dart';
 import 'package:nova_player/features/library/data/scanner/windows_tag_reader.dart';
 import 'package:nova_player/features/library/data/scanner/linux_tag_reader.dart';
 import 'package:nova_player/core/utils/desktop_paths.dart';
@@ -205,6 +206,7 @@ class Playback extends _$Playback {
     _subscriptions.add(
       p.stream.error.listen((err) {
         LoggerHelper.write('Mpv Player Error: $err');
+        _recoverOnlineStream();
       }),
     );
 
@@ -966,6 +968,18 @@ class Playback extends _$Playback {
       }
     }
 
+    // Online (Client) songs: make sure the signed stream URL is still
+    // valid - it is re-resolved when it expired or was never resolved.
+    if (OnlineStreamHook.isOnline(song)) {
+      if (!await OnlineStreamHook.ensureFresh(song)) {
+        _showErrorSnackBar(
+          'Playback failed: Unable to load or play "${song.title}".',
+          (l10n) => l10n.playbackFailedCorrupted(song.title),
+        );
+        return;
+      }
+    }
+
     final isUrl =
         song.path.startsWith('http://') || song.path.startsWith('https://');
     if (!isUrl) {
@@ -995,6 +1009,10 @@ class Playback extends _$Playback {
       );
     } catch (e) {
       if (loadId == _loadGeneration) {
+        // A dead online URL: fetch a fresh one before the retry.
+        if (OnlineStreamHook.isOnline(song)) {
+          await OnlineStreamHook.ensureFresh(song, force: true);
+        }
         try {
           await _playDirect(
             song,
@@ -1143,51 +1161,63 @@ class Playback extends _$Playback {
       );
     }
 
-    await DbService.isar.writeTxn(() async {
-      final dbSong = await DbService.isar.songs
-          .filter()
-          .pathEqualTo(song.path)
-          .findFirst();
+    // Online songs are never written to the library database: their path
+    // is a short-lived stream URL.
+    final bool online = OnlineStreamHook.isOnline(song);
+    if (online) {
+      _activePlayEventId = null;
+      _activeListenSongPath = null;
+    }
+    if (!online) {
+      await DbService.isar.writeTxn(() async {
+        final dbSong = await DbService.isar.songs
+            .filter()
+            .pathEqualTo(song.path)
+            .findFirst();
 
-      final songToUpdate = dbSong ?? song;
-      if (play) {
-        songToUpdate.lastPlayed = DateTime.now();
-        if (sourcePlaylistId != null) {
-          final playlist = await DbService.isar.playlists.get(sourcePlaylistId);
-          if (playlist != null) {
-            playlist.lastPlayed = songToUpdate.lastPlayed;
-            await DbService.isar.playlists.put(playlist);
+        final songToUpdate = dbSong ?? song;
+        if (play) {
+          songToUpdate.lastPlayed = DateTime.now();
+          if (sourcePlaylistId != null) {
+            final playlist = await DbService.isar.playlists.get(
+              sourcePlaylistId,
+            );
+            if (playlist != null) {
+              playlist.lastPlayed = songToUpdate.lastPlayed;
+              await DbService.isar.playlists.put(playlist);
+            }
           }
+          songToUpdate.playCount++;
+          _activePlayEventId = await _logPlayEvent(songToUpdate);
+        } else {
+          // Loaded but not actually starting playback (e.g. a paused restore)
+          // - nothing "played" yet, so no play-event row to top up.
+          _activePlayEventId = null;
         }
-        songToUpdate.playCount++;
-        _activePlayEventId = await _logPlayEvent(songToUpdate);
-      } else {
-        // Loaded but not actually starting playback (e.g. a paused restore)
-        // - nothing "played" yet, so no play-event row to top up.
-        _activePlayEventId = null;
-      }
-      // Real listening time now attributes to this song regardless of
-      // `play`, so a later manual resume of a paused restore still counts
-      // toward its Song.totalListenedMs even without a fresh play event.
-      _activeListenSongPath = songToUpdate.path;
-      _pendingListenedMs = 0;
-      _lastListenCheckpoint = DateTime.now();
+        // Real listening time now attributes to this song regardless of
+        // `play`, so a later manual resume of a paused restore still counts
+        // toward its Song.totalListenedMs even without a fresh play event.
+        _activeListenSongPath = songToUpdate.path;
+        _pendingListenedMs = 0;
+        _lastListenCheckpoint = DateTime.now();
 
-      if (dbSong != null) {
-        song.id = dbSong.id;
-        song.isFavorite = dbSong.isFavorite;
-        song.playCount = dbSong.playCount;
-        song.lastPlayed = dbSong.lastPlayed;
-      } else {
-        song.id = songToUpdate.id;
-      }
+        if (dbSong != null) {
+          song.id = dbSong.id;
+          song.isFavorite = dbSong.isFavorite;
+          song.playCount = dbSong.playCount;
+          song.lastPlayed = dbSong.lastPlayed;
+        } else {
+          song.id = songToUpdate.id;
+        }
 
-      await DbService.isar.songs.put(songToUpdate);
-    });
+        await DbService.isar.songs.put(songToUpdate);
+      });
+    }
 
-    if (settings.persistQueue) {
+    if (settings.persistQueue && !online) {
       await ref.read(settingsProvider.notifier).updateLastPlayedSong(song.id);
     }
+    _onlineRecoveredFor = null;
 
     final idx = _playlist.indexWhere((s) => s.path == song.path);
     if (idx != -1) {
@@ -1250,6 +1280,35 @@ class Playback extends _$Playback {
         await seek(target);
       }
     }
+  }
+
+  // The online song a stream error already re-resolved once (one retry per
+  // load, so a song YouTube refuses can't loop).
+  Song? _onlineRecoveredFor;
+
+  /// An mpv error on an online song is usually its signed URL expiring
+  /// (403/410): fetch a fresh URL once and resume at the same position.
+  void _recoverOnlineStream() {
+    final song = state.currentSong;
+    if (!OnlineStreamHook.isOnline(song) ||
+        identical(_onlineRecoveredFor, song)) {
+      return;
+    }
+    _onlineRecoveredFor = song;
+    final position = state.position;
+    final wasPlaying = state.isPlaying;
+    unawaited(() async {
+      if (!await OnlineStreamHook.ensureFresh(song!, force: true)) return;
+      if (!identical(state.currentSong, song)) return;
+      await play(
+        song,
+        play: wasPlaying,
+        initialPosition: position > Duration.zero ? position : null,
+      );
+      // play() clears the marker on success; keep it for this song so a
+      // second failure does not retry again.
+      _onlineRecoveredFor = song;
+    }());
   }
 
   void addToQueue(Song song) {
