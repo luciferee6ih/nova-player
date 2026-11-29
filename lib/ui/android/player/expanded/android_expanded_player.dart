@@ -47,6 +47,7 @@ import 'gesture_artwork.dart';
 import 'player_backgrounds.dart';
 import 'sleep_timer_clock.dart';
 import 'styled_player_layout.dart';
+import 'v2_player_layout.dart';
 import 'favorite_button.dart';
 import 'player_style_picker.dart';
 import 'package:nova_player/core/utils/l10n.dart';
@@ -250,9 +251,20 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
     // Beat Glass replaces the classic portrait background (the styled and
     // landscape layouts paint their own over it). Never in the style
     // picker's previews.
+    // NOVA v2 player (default): replaces the portrait body, never in the
+    // style picker's previews.
+    final bool v2Player =
+        widget.previewStyle == null &&
+        !landscape &&
+        ref.watch(
+          novaFeatureSettingsProvider.select(
+            (s) => s.playerDesign == PlayerDesign.v2,
+          ),
+        );
     final bool beatGlass =
         widget.previewStyle == null &&
         !landscape &&
+        !v2Player &&
         layoutStyle == PlayerLayoutStyle.classic &&
         ref.watch(novaFeatureSettingsProvider.select((s) => s.beatGlass));
     // Portrait only: at a low display density the top bar and controls are
@@ -1294,6 +1306,31 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                 song: song,
                 enableSlide: enableSlide,
                 fadeWithSlide: fadeWithSlide,
+                onShowLyrics: () => _showLyrics(context),
+                onShowOptions: () => _showMoreOptionsBottomSheet(context, ref),
+                onShowQueue: () => showModalBottomSheet(
+                  context: context,
+                  useRootNavigator: true,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const QueueBottomSheet(),
+                ),
+              ),
+            )
+          else if (v2Player)
+            Positioned.fill(
+              child: V2PlayerLayout(
+                song: song,
+                playerRootKey: _playerRootKey,
+                enableSlide: enableSlide,
+                fadeWithSlide: fadeWithSlide,
+                onCollapse: () {
+                  if (enableSlide) {
+                    ref.read(playerCollapseTriggerProvider.notifier).bump();
+                  } else {
+                    Navigator.of(context).maybePop();
+                  }
+                },
                 onShowLyrics: () => _showLyrics(context),
                 onShowOptions: () => _showMoreOptionsBottomSheet(context, ref),
                 onShowQueue: () => showModalBottomSheet(

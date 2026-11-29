@@ -525,7 +525,13 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     // constraints, so a frame of motion is just new paint offsets/opacities.
     // Beat Glass replaces the classic portrait background; the styled and
     // landscape layouts paint their own.
+    final bool v2Player = ref.watch(
+      novaFeatureSettingsProvider.select(
+        (s) => s.playerDesign == PlayerDesign.v2,
+      ),
+    );
     final bool beatGlass =
+        !v2Player &&
         ref.watch(novaFeatureSettingsProvider.select((s) => s.beatGlass)) &&
         PlayerLayoutStyle.fromSetting(settings.playerStyle) ==
             PlayerLayoutStyle.classic &&
@@ -654,8 +660,15 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     // the artwork fills the top with no inset. The styled layouts (every
     // landscape one, arc / linear in portrait) behave the same: their art is
     // always drawn, never inset, so a flying copy only doubled it.
+    // The v2 player's art is never inset either.
     final bool styledArt =
-        isLandscape || layoutStyle != PlayerLayoutStyle.classic;
+        isLandscape ||
+        layoutStyle != PlayerLayoutStyle.classic ||
+        ref.watch(
+          novaFeatureSettingsProvider.select(
+            (s) => s.playerDesign == PlayerDesign.v2,
+          ),
+        );
     final bool isImmersive = styledArt;
     final Rect expandedArtRect = isImmersive
         ? expandedSlotRect
@@ -780,7 +793,10 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               final PlayerLayoutStyle style = PlayerLayoutStyle.fromSetting(
                 ref.read(settingsProvider.select((s) => s.playerStyle)),
               );
-              if (style == PlayerLayoutStyle.classic) {
+              final bool v2 =
+                  ref.read(novaFeatureSettingsProvider).playerDesign ==
+                  PlayerDesign.v2;
+              if (style == PlayerLayoutStyle.classic && !v2) {
                 _expandedHorizontalDx += details.delta.dx;
                 const double threshold = 70.0;
                 if (_expandedHorizontalDx.abs() >= threshold &&
