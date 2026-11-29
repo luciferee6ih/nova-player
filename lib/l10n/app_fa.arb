@@ -1650,5 +1650,81 @@
   "lyricsOffsetReset": "بازنشانی",
   "@lyricsOffsetReset": {
     "description": "دکمه بازگرداندن زمان‌بندی متن به صفر"
+  },
+  "spotifyConnectTitle": "اتصال اسپاتیفای",
+  "@spotifyConnectTitle": {
+    "description": "Title of the screen that links a Spotify account to NOVA Client"
+  },
+  "spotifyConnectIntro": "با حساب اسپاتیفای خودتان وارد شوید تا پلی‌لیست‌ها و آهنگ‌های پسندیده‌تان به NOVA Client بیایند.",
+  "@spotifyConnectIntro": {
+    "description": "Intro text on the Connect Spotify screen"
+  },
+  "spotifyConnectSetupTitle": "راه‌اندازی یک‌باره",
+  "@spotifyConnectSetupTitle": {
+    "description": "Section title above the three setup steps"
+  },
+  "spotifyConnectStep1Title": "یک اپ رایگان بسازید",
+  "@spotifyConnectStep1Title": {
+    "description": "Setup step 1 title"
+  },
+  "spotifyConnectStep1Desc": "developer.spotify.com را باز کنید، به داشبورد بروید و یک اپ بسازید.",
+  "@spotifyConnectStep1Desc": {
+    "description": "Setup step 1 description"
+  },
+  "spotifyConnectStep2Title": "آدرس بازگشت را اضافه کنید",
+  "@spotifyConnectStep2Title": {
+    "description": "Setup step 2 title"
+  },
+  "spotifyConnectStep2Desc": "در تنظیمات اپ، این را به‌عنوان Redirect URI اضافه و ذخیره کنید.",
+  "@spotifyConnectStep2Desc": {
+    "description": "Setup step 2 description"
+  },
+  "spotifyConnectStep3Title": "Client ID را جای‌گذاری کنید",
+  "@spotifyConnectStep3Title": {
+    "description": "Setup step 3 title"
+  },
+  "spotifyConnectStep3Desc": "Client ID را از صفحهٔ اپ کپی کنید و اینجا بگذارید.",
+  "@spotifyConnectStep3Desc": {
+    "description": "Setup step 3 description"
+  },
+  "spotifyConnectClientIdHint": "Client ID",
+  "@spotifyConnectClientIdHint": {
+    "description": "Hint of the Client ID text field"
+  },
+  "spotifyConnectPaste": "جای‌گذاری",
+  "@spotifyConnectPaste": {
+    "description": "Button that pastes the Client ID from the clipboard"
+  },
+  "spotifyConnectCopy": "کپی",
+  "@spotifyConnectCopy": {
+    "description": "Button that copies the redirect URI"
+  },
+  "spotifyConnectCopied": "کپی شد",
+  "@spotifyConnectCopied": {
+    "description": "Shown briefly after the redirect URI was copied"
+  },
+  "spotifyConnectOpenSite": "باز کردن developer.spotify.com",
+  "@spotifyConnectOpenSite": {
+    "description": "Tooltip of the button that opens the Spotify developer site"
+  },
+  "spotifyConnectPrivacy": "ورود در صفحهٔ خود اسپاتیفای انجام می‌شود. NOVA هرگز رمز عبور شما را نمی‌بیند.",
+  "@spotifyConnectPrivacy": {
+    "description": "Privacy note under the sign-in button"
+  },
+  "spotifyConnectLater": "بعداً",
+  "@spotifyConnectLater": {
+    "description": "Text button that closes the Connect Spotify screen without signing in"
+  },
+  "spotifyConnectConnected": "متصل",
+  "@spotifyConnectConnected": {
+    "description": "Status shown under the Spotify display name once signed in"
+  },
+  "spotifyConnectConnectedDesc": "پلی‌لیست‌ها و آهنگ‌های پسندیده‌تان در NOVA Client هستند.",
+  "@spotifyConnectConnectedDesc": {
+    "description": "Text shown once a Spotify account is connected"
+  },
+  "spotifyConnectDisconnect": "قطع اتصال",
+  "@spotifyConnectDisconnect": {
+    "description": "Button that removes the connected Spotify account"
   }
 }

@@ -2321,5 +2321,81 @@
   "lyricsOffsetReset": "Reset",
   "@lyricsOffsetReset": {
     "description": "Button to reset lyrics offset back to 0.0 seconds"
+  },
+  "spotifyConnectTitle": "Connect Spotify",
+  "@spotifyConnectTitle": {
+    "description": "Title of the screen that links a Spotify account to NOVA Client"
+  },
+  "spotifyConnectIntro": "Sign in with your own Spotify account. Your playlists and liked songs come into NOVA Client.",
+  "@spotifyConnectIntro": {
+    "description": "Intro text on the Connect Spotify screen"
+  },
+  "spotifyConnectSetupTitle": "One-time setup",
+  "@spotifyConnectSetupTitle": {
+    "description": "Section title above the three setup steps"
+  },
+  "spotifyConnectStep1Title": "Create a free app",
+  "@spotifyConnectStep1Title": {
+    "description": "Setup step 1 title"
+  },
+  "spotifyConnectStep1Desc": "Open developer.spotify.com, go to Dashboard and create an app.",
+  "@spotifyConnectStep1Desc": {
+    "description": "Setup step 1 description"
+  },
+  "spotifyConnectStep2Title": "Add the redirect URI",
+  "@spotifyConnectStep2Title": {
+    "description": "Setup step 2 title"
+  },
+  "spotifyConnectStep2Desc": "In the app's settings, add this as a Redirect URI and save.",
+  "@spotifyConnectStep2Desc": {
+    "description": "Setup step 2 description"
+  },
+  "spotifyConnectStep3Title": "Paste your Client ID",
+  "@spotifyConnectStep3Title": {
+    "description": "Setup step 3 title"
+  },
+  "spotifyConnectStep3Desc": "Copy the Client ID from your app's page and paste it here.",
+  "@spotifyConnectStep3Desc": {
+    "description": "Setup step 3 description"
+  },
+  "spotifyConnectClientIdHint": "Client ID",
+  "@spotifyConnectClientIdHint": {
+    "description": "Hint of the Client ID text field"
+  },
+  "spotifyConnectPaste": "Paste",
+  "@spotifyConnectPaste": {
+    "description": "Button that pastes the Client ID from the clipboard"
+  },
+  "spotifyConnectCopy": "Copy",
+  "@spotifyConnectCopy": {
+    "description": "Button that copies the redirect URI"
+  },
+  "spotifyConnectCopied": "Copied",
+  "@spotifyConnectCopied": {
+    "description": "Shown briefly after the redirect URI was copied"
+  },
+  "spotifyConnectOpenSite": "Open developer.spotify.com",
+  "@spotifyConnectOpenSite": {
+    "description": "Tooltip of the button that opens the Spotify developer site"
+  },
+  "spotifyConnectPrivacy": "You sign in on Spotify's own page. NOVA never sees your password.",
+  "@spotifyConnectPrivacy": {
+    "description": "Privacy note under the sign-in button"
+  },
+  "spotifyConnectLater": "Later",
+  "@spotifyConnectLater": {
+    "description": "Text button that closes the Connect Spotify screen without signing in"
+  },
+  "spotifyConnectConnected": "Connected",
+  "@spotifyConnectConnected": {
+    "description": "Status shown under the Spotify display name once signed in"
+  },
+  "spotifyConnectConnectedDesc": "Your playlists and liked songs are in NOVA Client.",
+  "@spotifyConnectConnectedDesc": {
+    "description": "Text shown once a Spotify account is connected"
+  },
+  "spotifyConnectDisconnect": "Disconnect",
+  "@spotifyConnectDisconnect": {
+    "description": "Button that removes the connected Spotify account"
   }
 }

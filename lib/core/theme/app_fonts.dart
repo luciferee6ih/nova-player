@@ -22,13 +22,26 @@ class AppFonts {
   /// lyrics look), Poppins for the round geometric families, Google Sans
   /// for the grotesques. Google Sans always comes last because it also
   /// covers Bengali, Gurmukhi, Tamil and other Indic scripts.
-  static List<String> scriptFallbackFor(String? family) => switch (family) {
-    googleSans => const [],
-    poppins => const [googleSans],
-    stackSansText => const [notoSansDevanagari, googleSans],
-    jost || 'DM Sans' || sora || plusJakartaSans => const [poppins, googleSans],
-    _ => const [googleSans],
-  };
+  static List<String> scriptFallbackFor(String? family) {
+    final bundled = switch (family) {
+      googleSans => const <String>[],
+      poppins => const [googleSans],
+      stackSansText => const [notoSansDevanagari, googleSans],
+      jost ||
+      'DM Sans' ||
+      sora ||
+      plusJakartaSans => const [poppins, googleSans],
+      _ => const [googleSans],
+    };
+    return platformScriptFallback.isEmpty
+        ? bundled
+        : [...bundled, ...platformScriptFallback];
+  }
+
+  /// Tried after the bundled fallbacks. Empty in the app: no bundled font
+  /// covers Persian/Arabic, so the OS font supplies those glyphs. Screenshot
+  /// tests have no OS fonts and put a Persian-capable family here instead.
+  static List<String> platformScriptFallback = const [];
 
   /// Families offered by both the app and lyrics font pickers. Each must
   /// be declared under `fonts:` in pubspec.yaml.

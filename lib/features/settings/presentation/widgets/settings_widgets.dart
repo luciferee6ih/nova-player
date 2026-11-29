@@ -433,6 +433,8 @@ class SettingsHeader extends StatelessWidget {
                 SettingsIcons.backButton,
                 width: 41,
                 height: 40,
+                // Points right in RTL (Persian, Arabic).
+                matchTextDirection: true,
               ),
             ),
           ),
