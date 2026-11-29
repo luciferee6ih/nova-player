@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 class UiUtils {
   static bool get isAndroid => Platform.isAndroid;
@@ -6,7 +7,12 @@ class UiUtils {
 
   /// Mouse-and-window platforms. Desktop-only behaviour keys off this.
   static bool get isDesktop =>
-      Platform.isLinux || Platform.isWindows || Platform.isMacOS;
+      debugIsDesktopOverride ??
+      (Platform.isLinux || Platform.isWindows || Platform.isMacOS);
+
+  /// Lets widget tests (which run on a desktop host) render the phone UI.
+  @visibleForTesting
+  static bool? debugIsDesktopOverride;
 
   /// Desktop's redesign corners; other platforms keep [other].
   static double artCorner(double other) => isDesktop ? 5 : other;
