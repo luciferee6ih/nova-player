@@ -1,5 +1,5 @@
 // Settings > Network > NOVA Client: Connect Spotify and Top of the week.
-// The Client tab is not in the app yet, so these rows are the entry points.
+// The same pages open from the Client tab.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

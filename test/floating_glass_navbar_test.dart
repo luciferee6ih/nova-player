@@ -311,9 +311,10 @@ void main() {
   });
 
   group('NovaFeatureSettings', () {
-    test('defaults: glass navbar on, everything else off', () {
+    test('defaults: v2 pill navbar and player, glass off', () {
       const s = NovaFeatureSettings();
-      expect(s.navbarStyle, NavbarStyle.floatingGlass);
+      expect(s.navbarStyle, NavbarStyle.pill);
+      expect(s.playerDesign, PlayerDesign.v2);
       expect(s.beatGlass, isFalse);
       expect(s.harmonicQueue, isFalse);
       expect(s.reduceEffects, isNull);
@@ -328,7 +329,7 @@ void main() {
       );
       expect(NovaFeatureSettings.fromJson(s.toJson()), s);
       final odd = NovaFeatureSettings.fromJson({
-        'navbarStyle': 'nope',
+        'navbarStyleV2': 'nope',
         'playerBackgroundStyle': 7,
       });
       expect(odd, const NovaFeatureSettings());

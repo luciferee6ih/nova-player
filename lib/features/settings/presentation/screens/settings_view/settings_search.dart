@@ -328,9 +328,15 @@ extension _SettingsSearch on _SettingsViewState {
         ),
         SettingsSearchItem(
           title: l10n.navbarStyle,
-          subtitle: l10n.navbarStyleDesc,
+          subtitle: l10n.navbarStyleV2Desc,
           category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
           widget: const NavbarStyleTile(),
+        ),
+        SettingsSearchItem(
+          title: l10n.settingsPlayerStyle,
+          subtitle: l10n.playerDesignDesc,
+          category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
+          widget: const PlayerDesignTile(),
         ),
         SettingsSearchItem(
           title: l10n.reduceEffects,

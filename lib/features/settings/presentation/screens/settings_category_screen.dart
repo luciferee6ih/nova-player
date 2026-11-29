@@ -125,6 +125,7 @@ class SettingsCategoryScreen extends ConsumerWidget {
             if (Platform.isAndroid) const HighRefreshRateTile(),
             if (!UiUtils.isDesktop) ...[
               const NavbarStyleTile(),
+              const PlayerDesignTile(),
               const ReduceEffectsTile(),
             ],
             const GroupArtistByAlbumTile(),
@@ -165,11 +166,20 @@ class SettingsCategoryScreen extends ConsumerWidget {
       ];
       collapsed = {l10n.themeGroupFonts, l10n.sectionHomeRows};
     } else if (categoryId == 'now_playing') {
+      // The v2 player (phones) draws its own layout and background.
+      final v2Player =
+          !UiUtils.isDesktop &&
+          ref.watch(
+            novaFeatureSettingsProvider.select(
+              (s) => s.playerDesign == PlayerDesign.v2,
+            ),
+          );
       // Desktop has no style picker, so it is always the classic layout.
       final classic =
-          UiUtils.isDesktop ||
-          settings.playerStyle.isEmpty ||
-          settings.playerStyle == 'classic';
+          !v2Player &&
+          (UiUtils.isDesktop ||
+              settings.playerStyle.isEmpty ||
+              settings.playerStyle == 'classic');
       // Arc / linear / card draw their own blurred background and show lyrics from
       // the player menu, so the classic background and line options don't
       // apply there. Dynamic background and the gradient are alternatives:
@@ -185,7 +195,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
           title: l10n.sectionPlayer,
           tiles: [
             if (!UiUtils.isDesktop) const FluidPlayerTile(),
-            if (!UiUtils.isDesktop) const PlayerStyleTile(),
+            if (!UiUtils.isDesktop) const PlayerDesignTile(),
+            if (!UiUtils.isDesktop && !v2Player) const PlayerStyleTile(),
             if (classic) ...[
               if (!beatGlass &&
                   !settings.enableDynamicTheming &&
@@ -594,6 +605,7 @@ const _androidOnlyTiles = <Type>{
   FrostedMusicBarTile,
   FrostedNavbarTile,
   NavbarStyleTile,
+  PlayerDesignTile,
   ReduceEffectsTile,
   PlayerBackgroundStyleTile,
   StatusBarBlurTile,

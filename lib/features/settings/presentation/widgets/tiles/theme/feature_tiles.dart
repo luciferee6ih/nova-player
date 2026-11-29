@@ -55,27 +55,60 @@ class _ChoiceTile<T> extends StatelessWidget {
   }
 }
 
-/// Appearance > Navigation bar style: Floating glass or Classic.
+/// Appearance > Navigation bar style: the v2 pill (default), floating
+/// glass or classic. Glass is forced off while effects are reduced.
 class NavbarStyleTile extends ConsumerWidget {
   const NavbarStyleTile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final current = ref.watch(
-      novaFeatureSettingsProvider.select((s) => s.navbarStyle),
+    final (current, reduced) = ref.watch(
+      novaFeatureSettingsProvider.select(
+        (s) => (s.navbarStyle, s.reduceEffectsActive),
+      ),
     );
+    final glassBlocked = current == NavbarStyle.floatingGlass && reduced;
     return _ChoiceTile<NavbarStyle>(
       icon: LucideIcons.panelBottom,
       title: l10n.navbarStyle,
-      subtitle: l10n.navbarStyleDesc,
+      subtitle: glassBlocked
+          ? '${l10n.navbarStyleV2Desc}\n${l10n.navbarGlassReduced}'
+          : l10n.navbarStyleV2Desc,
       current: current,
       options: [
+        (NavbarStyle.pill, l10n.navbarPill),
         (NavbarStyle.floatingGlass, l10n.navbarFloatingGlass),
         (NavbarStyle.classic, l10n.navbarClassic),
       ],
       onSelected: (v) =>
           ref.read(novaFeatureSettingsProvider.notifier).setNavbarStyle(v),
+    );
+  }
+}
+
+/// Appearance / Now Playing > Player style: the v2 (BitChord-style) player
+/// or the classic v1 player with its own styles.
+class PlayerDesignTile extends ConsumerWidget {
+  const PlayerDesignTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final current = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.playerDesign),
+    );
+    return _ChoiceTile<PlayerDesign>(
+      icon: LucideIcons.disc3,
+      title: l10n.settingsPlayerStyle,
+      subtitle: l10n.playerDesignDesc,
+      current: current,
+      options: [
+        (PlayerDesign.v2, l10n.settingsPlayerStyleBitChord),
+        (PlayerDesign.classic, l10n.settingsPlayerStyleClassic),
+      ],
+      onSelected: (v) =>
+          ref.read(novaFeatureSettingsProvider.notifier).setPlayerDesign(v),
     );
   }
 }

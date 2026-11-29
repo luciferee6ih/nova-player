@@ -21,6 +21,10 @@ enum PlayerBackgroundStyle {
 
 /// The bottom navigation bar on phones.
 enum NavbarStyle {
+  /// NOVA v2 default: a solid dark pill (BitChord style) with a green
+  /// selected tab and a round Search button. Costs no blur at all.
+  pill,
+
   /// A floating liquid-glass pill with a separate round Search button.
   floatingGlass,
 
@@ -29,23 +33,50 @@ enum NavbarStyle {
 
   static NavbarStyle fromName(Object? name) => NavbarStyle.values.firstWhere(
     (s) => s.name == name,
-    orElse: () => NavbarStyle.floatingGlass,
+    orElse: () => NavbarStyle.pill,
+  );
+}
+
+/// The portrait Now Playing screen.
+enum PlayerDesign {
+  /// NOVA v2: large artwork, title/artist, weekly star, seek bar and the
+  /// full transport row (BitChord style).
+  v2,
+
+  /// The v1 player and its styles (Settings > Now Playing > Player Style).
+  classic;
+
+  static PlayerDesign fromName(Object? name) => PlayerDesign.values.firstWhere(
+    (s) => s.name == name,
+    orElse: () => PlayerDesign.v2,
   );
 }
 
 /// Settings of the newer optional features (Beat Glass, Reduce effects,
-/// Harmonic Queue). Kept in [LocalJsonStore] like the crossfade settings,
-/// so they never need an Isar schema migration. Everything is off by
-/// default.
+/// Harmonic Queue, the v2 navigation bar and player). Kept in
+/// [LocalJsonStore] like the crossfade settings, so they never need an Isar
+/// schema migration. The optional effects are off by default; the v2 pill
+/// bar and v2 player are the defaults.
 class NovaFeatureSettings {
   const NovaFeatureSettings({
     this.playerBackgroundStyle = PlayerBackgroundStyle.standard,
     this.reduceEffects,
     this.harmonicQueue = false,
-    this.navbarStyle = NavbarStyle.floatingGlass,
+    this.navbarStyle = NavbarStyle.pill,
+    this.playerDesign = PlayerDesign.v2,
   });
 
+  /// The style the user picked. Read [effectiveNavbarStyle] to draw it.
   final NavbarStyle navbarStyle;
+
+  final PlayerDesign playerDesign;
+
+  /// Glass is never drawn while effects are reduced (slower phones): the
+  /// solid pill takes its place.
+  NavbarStyle get effectiveNavbarStyle =>
+      navbarStyle == NavbarStyle.floatingGlass && reduceEffectsActive
+      ? NavbarStyle.pill
+      : navbarStyle;
 
   final PlayerBackgroundStyle playerBackgroundStyle;
 
@@ -67,6 +98,7 @@ class NovaFeatureSettings {
     Object? reduceEffects = _keep,
     bool? harmonicQueue,
     NavbarStyle? navbarStyle,
+    PlayerDesign? playerDesign,
   }) => NovaFeatureSettings(
     playerBackgroundStyle: playerBackgroundStyle ?? this.playerBackgroundStyle,
     reduceEffects: identical(reduceEffects, _keep)
@@ -74,13 +106,17 @@ class NovaFeatureSettings {
         : reduceEffects as bool?,
     harmonicQueue: harmonicQueue ?? this.harmonicQueue,
     navbarStyle: navbarStyle ?? this.navbarStyle,
+    playerDesign: playerDesign ?? this.playerDesign,
   );
 
   Map<String, dynamic> toJson() => {
     'playerBackgroundStyle': playerBackgroundStyle.name,
     'reduceEffects': reduceEffects,
     'harmonicQueue': harmonicQueue,
-    'navbarStyle': navbarStyle.name,
+    // A new key: v1 stored 'navbarStyle' (glass by default), and v2 starts
+    // everyone on the pill bar.
+    'navbarStyleV2': navbarStyle.name,
+    'playerDesign': playerDesign.name,
   };
 
   factory NovaFeatureSettings.fromJson(Map<String, dynamic> json) =>
@@ -90,7 +126,8 @@ class NovaFeatureSettings {
         ),
         reduceEffects: json['reduceEffects'] as bool?,
         harmonicQueue: json['harmonicQueue'] as bool? ?? false,
-        navbarStyle: NavbarStyle.fromName(json['navbarStyle']),
+        navbarStyle: NavbarStyle.fromName(json['navbarStyleV2']),
+        playerDesign: PlayerDesign.fromName(json['playerDesign']),
       );
 
   @override
@@ -99,7 +136,8 @@ class NovaFeatureSettings {
       other.playerBackgroundStyle == playerBackgroundStyle &&
       other.reduceEffects == reduceEffects &&
       other.harmonicQueue == harmonicQueue &&
-      other.navbarStyle == navbarStyle;
+      other.navbarStyle == navbarStyle &&
+      other.playerDesign == playerDesign;
 
   @override
   int get hashCode => Object.hash(
@@ -107,6 +145,7 @@ class NovaFeatureSettings {
     reduceEffects,
     harmonicQueue,
     navbarStyle,
+    playerDesign,
   );
 }
 
@@ -149,6 +188,9 @@ class NovaFeatureSettingsNotifier extends Notifier<NovaFeatureSettings> {
 
   Future<void> setNavbarStyle(NavbarStyle style) =>
       _update((s) => s.copyWith(navbarStyle: style));
+
+  Future<void> setPlayerDesign(PlayerDesign design) =>
+      _update((s) => s.copyWith(playerDesign: design));
 
   Future<void> setHarmonicQueue(bool value) =>
       _update((s) => s.copyWith(harmonicQueue: value));
