@@ -17,6 +17,8 @@ import 'package:nova_player/ui/widgets/common/app_refresh_indicator.dart';
 import 'package:nova_player/ui/widgets/common/empty_state_card.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 
+import 'package:nova_player/features/client/playback/client_playback.dart';
+
 import '../data/star_models.dart';
 import '../domain/week_label.dart';
 import '../providers/stars_providers.dart';
@@ -64,7 +66,10 @@ class TopWeekScreen extends ConsumerWidget {
             final item = week.items[i - 1];
             return Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: _TopWeekRow(item: item),
+              child: _TopWeekRow(
+                item: item,
+                onTap: () => _play(context, ref, week.items, i - 1),
+              ),
             );
           },
         ),
@@ -115,6 +120,32 @@ class TopWeekScreen extends ConsumerWidget {
   }
 }
 
+/// Rows play like the Client tab: local copies first, else the stream.
+Future<void> _play(
+  BuildContext context,
+  WidgetRef ref,
+  List<TopWeekItem> items,
+  int index,
+) async {
+  AppHaptics.light();
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final result = await ref
+      .read(clientPlaybackProvider)
+      .playTopWeek(items, index);
+  final message = switch (result) {
+    ClientPlayResult.played => null,
+    ClientPlayResult.offline => l10n.offlineClientNeedsConnection,
+    ClientPlayResult.notPlayable => l10n.clientNotPlayable(items[index].title),
+  };
+  if (message == null) return;
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+}
+
 class _WeekHeader extends StatelessWidget {
   const _WeekHeader({required this.week});
   final TopWeek week;
@@ -138,8 +169,9 @@ class _WeekHeader extends StatelessWidget {
 }
 
 class _TopWeekRow extends StatelessWidget {
-  const _TopWeekRow({required this.item});
+  const _TopWeekRow({required this.item, required this.onTap});
   final TopWeekItem item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -149,69 +181,73 @@ class _TopWeekRow extends StatelessWidget {
         : null;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return RepaintBoundary(
-      child: AnalyzeCard(
-        padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 4, 8),
-        radius: 16,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 34,
-              child: Text(
-                '${item.rank}',
-                textAlign: TextAlign.center,
-                style: AppFonts.jostStyle(
-                  color: rankColor ?? Colors.white.withValues(alpha: 0.4),
-                  fontSize: rankColor != null ? 17 : 14,
-                  fontWeight: FontWeight.bold,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnalyzeCard(
+          padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 4, 8),
+          radius: 16,
+          child: Row(
+            children: [
+              SizedBox(
+                width: 34,
+                child: Text(
+                  '${item.rank}',
+                  textAlign: TextAlign.center,
+                  style: AppFonts.jostStyle(
+                    color: rankColor ?? Colors.white.withValues(alpha: 0.4),
+                    fontSize: rankColor != null ? 17 : 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 6),
-            OptimizedImage(
-              imageUrl: item.artwork,
-              width: 46,
-              height: 46,
-              cacheWidth: (46 * dpr).round(),
-              cacheHeight: (46 * dpr).round(),
-              borderRadius: BorderRadius.circular(UiUtils.artCorner(11)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.jostStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.artist.isEmpty
-                        ? l10n.topWeekStarsCount(item.stars)
-                        : '${item.artist} · ${l10n.topWeekStarsCount(item.stars)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.jostStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: 6),
+              OptimizedImage(
+                imageUrl: item.artwork,
+                width: 46,
+                height: 46,
+                cacheWidth: (46 * dpr).round(),
+                cacheHeight: (46 * dpr).round(),
+                borderRadius: BorderRadius.circular(UiUtils.artCorner(11)),
               ),
-            ),
-            WeeklyStarButton(
-              track: item.toStarTrack(),
-              size: 20,
-              dimension: 40,
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.jostStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.artist.isEmpty
+                          ? l10n.topWeekStarsCount(item.stars)
+                          : '${item.artist} · ${l10n.topWeekStarsCount(item.stars)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppFonts.jostStyle(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              WeeklyStarButton(
+                track: item.toStarTrack(),
+                size: 20,
+                dimension: 40,
+              ),
+            ],
+          ),
         ),
       ),
     );

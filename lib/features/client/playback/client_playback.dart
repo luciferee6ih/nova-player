@@ -161,6 +161,28 @@ class ClientPlayback {
 
   Future<ClientPlayResult> playTracks(List<ClientTrack> tracks, int index) =>
       play([for (final t in tracks) ClientQueueEntry.online(t)], index);
+
+  /// Plays a Top-of-the-week list: `lc:` entries the user has on this phone
+  /// play the local file, the rest stream.
+  Future<ClientPlayResult> playTopWeek(
+    List<TopWeekItem> items,
+    int index,
+  ) async {
+    Map<String, String>? localIndex;
+    try {
+      localIndex = await _ref.read(localStarIndexProvider.future);
+    } catch (_) {
+      localIndex = null;
+    }
+    final songs = _ref.read(libraryProvider).songs;
+    return play([
+      for (final i in items)
+        if (_lookupLocal(localIndex, songs, i.trackId) case final Song local)
+          ClientQueueEntry.local(local)
+        else
+          ClientQueueEntry.online(trackForTopWeek(i)),
+    ], index);
+  }
 }
 
 final clientPlaybackProvider = Provider<ClientPlayback>(ClientPlayback.new);
