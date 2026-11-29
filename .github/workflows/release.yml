@@ -113,14 +113,22 @@ jobs:
       - name: Create env.json
         env:
           ENV_JSON_BASE64: ${{ secrets.ENV_JSON_BASE64 }}
+          NOVA_API_BASE: https://nova-trends.nova-player-app.workers.dev
+          NOVA_APP_KEY: ${{ secrets.NOVA_APP_KEY }}
         run: |
+          umask 077
           if [ -n "$ENV_JSON_BASE64" ]; then
-            umask 077
             echo "$ENV_JSON_BASE64" | base64 --decode > env.json
-            echo "DART_DEFINES=--dart-define-from-file=env.json" >> "$GITHUB_ENV"
           else
-            echo "::warning::ENV_JSON_BASE64 not set; building without env.json"
+            echo "::warning::ENV_JSON_BASE64 not set"
+            echo '{}' > env.json
           fi
+          if [ -n "$NOVA_APP_KEY" ]; then
+            jq --arg b "$NOVA_API_BASE" --arg k "$NOVA_APP_KEY" '. + {NOVA_API_BASE: $b, NOVA_APP_KEY: $k}' env.json > env.tmp && mv env.tmp env.json
+          else
+            echo "::warning::NOVA_APP_KEY not set; online features hidden"
+          fi
+          echo "DART_DEFINES=--dart-define-from-file=env.json" >> "$GITHUB_ENV"
 
       # appambit_sdk_flutter 1.2.x ships AppambitSdkFlutterPlugin.kt (wrong case); flutter pub get rejects it on Linux.
       - name: Install dependencies
