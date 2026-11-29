@@ -224,6 +224,23 @@
                 <data android:mimeType="application/x-flac" />
             </intent-filter>
         </activity>
+        <!-- Spotify sign-in redirect (novaplayer://spotify-auth). Invisible:
+             forwards the URI to Dart and brings NOVA back to the front. -->
+        <activity
+            android:name="com.theluciferee.novaplayer.SpotifyAuthCallbackActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.theluciferee.novaplayer.auth"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="novaplayer" android:host="spotify-auth" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

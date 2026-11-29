@@ -1726,5 +1726,27 @@
   "spotifyConnectDisconnect": "قطع اتصال",
   "@spotifyConnectDisconnect": {
     "description": "Button that removes the connected Spotify account"
-  }
+  },
+  "sectionClient": "کلاینت NOVA",
+  "spotifyConnectTileDesc": "با اپ توسعه‌دهندهٔ اسپاتیفای خودتان",
+  "spotifyConnectTileConnected": "متصل با حساب {name}",
+  "spotifyConnectErrorBrowser": "مرورگر باز نشد.",
+  "spotifyConnectErrorDenied": "اسپاتیفای اجازهٔ دسترسی نداد.",
+  "spotifyConnectErrorFailed": "ورود ناموفق بود. Client ID و آدرس بازگشت را بررسی کنید.",
+  "spotifyConnectErrorExpired": "این تلاش برای ورود منقضی شد. دوباره امتحان کنید.",
+  "topWeekTitle": "تاپ هفته",
+  "topWeekDesc": "آهنگ‌هایی که شنوندگان NOVA این هفته بیشتر از همه به آن‌ها ستاره داده‌اند",
+  "topWeekResets": "هر شنبه ساعت ۰۰:۰۰ به وقت تهران از نو شروع می‌شود",
+  "topWeekDaysLeft": "{count, plural, =1{۱ روز مانده} other{{count} روز مانده}}",
+  "topWeekHoursLeft": "{count, plural, =1{۱ ساعت مانده} other{{count} ساعت مانده}}",
+  "topWeekEmpty": "این هفته هنوز ستاره‌ای داده نشده",
+  "topWeekEmptyDesc": "از صفحهٔ پخش به آهنگ‌ها ستاره بدهید تا اینجا بیایند.",
+  "topWeekError": "تاپ هفته بارگذاری نشد",
+  "topWeekStarsCount": "{count, plural, =1{۱ ستاره} other{{count} ستاره}}",
+  "weeklyStarAdd": "ستاره برای تاپ هفته",
+  "weeklyStarRemove": "برداشتن ستارهٔ هفته",
+  "weeklyStarLimit": "از {limit} ستارهٔ این هفته استفاده کرده‌اید. شنبه دوباره شروع می‌شود.",
+  "weeklyStarRateLimited": "تلاش‌ها زیاد بود. کمی بعد دوباره امتحان کنید.",
+  "weeklyStarFailed": "ستاره ثبت نشد. اتصال اینترنت را بررسی کنید.",
+  "weeklyStarUnavailable": "ستاره‌های هفتگی فعلاً در دسترس نیست."
 }

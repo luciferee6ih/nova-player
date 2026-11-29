@@ -1,0 +1,4 @@
+# "live" tests hit the deployed NOVA Worker; they skip themselves unless
+# NOVA_LIVE_BASE and NOVA_LIVE_KEY are set in the environment.
+tags:
+  live: {}

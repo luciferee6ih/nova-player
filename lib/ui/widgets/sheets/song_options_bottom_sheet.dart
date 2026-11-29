@@ -33,6 +33,8 @@ import 'package:nova_player/ui/widgets/sheets/sleep_timer_sheet_content.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
 import 'package:nova_player/ui/desktop/equalizer/desktop_equalizer_dialog.dart';
+import 'package:nova_player/features/stars/presentation/weekly_star_button.dart';
+import 'package:nova_player/features/stars/providers/stars_providers.dart';
 
 void showSongOptionsBottomSheet({
   required BuildContext context,
@@ -699,6 +701,27 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
           Navigator.pop(context);
         },
       ),
+      // Weekly star for "Top of the week"; stays open so the optimistic
+      // flip is visible. Absent unless NOVA_API_BASE is set.
+      if (ref.watch(starsEnabledProvider))
+        Consumer(
+          builder: (context, ref, _) {
+            final track = starTrackForSong(song);
+            ref.read(starredProvider.notifier).ensure(track.trackId);
+            final starred = ref.watch(
+              starredProvider.select((s) => s.isStarred(track.trackId)),
+            );
+            return _rowTile(
+              Icon(
+                starred ? Icons.auto_awesome : Icons.auto_awesome_outlined,
+                size: 18,
+                color: starred ? kWeeklyStarColor : Colors.white,
+              ),
+              starred ? l10n.weeklyStarRemove : l10n.weeklyStarAdd,
+              () => toggleWeeklyStar(context, ref, track),
+            );
+          },
+        ),
       _rowTile(
         _svg('menu_sleep'),
         isSleepTimerActive

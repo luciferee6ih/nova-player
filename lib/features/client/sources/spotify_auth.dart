@@ -1,6 +1,7 @@
 // Spotify Authorization Code flow with PKCE (RFC 7636). No client secret is
-// used or stored anywhere: the Client ID comes from the build
-// (see ClientConfig) and the verifier lives only for one sign-in attempt.
+// used or stored anywhere: the Client ID is the user's own (entered on the
+// Connect Spotify screen) or the build default (see ClientConfig), and the
+// verifier lives only for one sign-in attempt.
 
 import 'dart:convert';
 import 'dart:math';
@@ -100,7 +101,8 @@ class SpotifyToken {
 /// Where Spotify tokens are kept.
 ///
 /// NOVA has no secure-storage dependency yet, so only [InMemoryTokenStore]
-/// exists: the user signs in again after every app restart. A persistent
+/// exists: the user signs in again after every app restart (the Client ID
+/// itself is remembered). A persistent
 /// implementation (e.g. flutter_secure_storage / Android Keystore) should
 /// replace it before release; tokens must not go into plain preferences.
 abstract interface class SpotifyTokenStore {
@@ -150,7 +152,7 @@ class SpotifyAuth {
   /// until the redirect comes back.
   Uri authorizeUrl({required PkcePair pkce, required String state}) {
     if (!isConfigured) {
-      throw SpotifyAuthException('SPOTIFY_CLIENT_ID is not configured');
+      throw SpotifyAuthException('Spotify Client ID is not set');
     }
     return _authorize.replace(
       queryParameters: {
@@ -199,6 +201,8 @@ class SpotifyAuth {
       'client_id': clientId,
     }, previousRefreshToken: rt);
   }
+
+  void close() => _http.close();
 
   Future<SpotifyToken> _token(
     Map<String, String> form, {

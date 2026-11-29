@@ -25,6 +25,8 @@ import '../widgets/tiles/audio_playback_settings_tiles.dart';
 import '../widgets/tiles/library_settings_tiles.dart';
 import '../widgets/tiles/about_settings_tiles.dart';
 import '../widgets/tiles/backup_logs_settings_tiles.dart';
+import '../widgets/tiles/client_settings_tiles.dart';
+import 'package:nova_player/features/client/config/client_config.dart';
 import 'package:nova_player/core/theme/app_assets.dart';
 import 'account_view.dart';
 import 'package:nova_player/ui/widgets/common/setup_kit.dart';
@@ -347,6 +349,15 @@ class SettingsCategoryScreen extends ConsumerWidget {
           title: l10n.sectionSources,
           tiles: const [LyricsProviderTile(), SyncLyricsOfflineTile()],
         ),
+        // Online Client entry points (the Client tab is not wired yet).
+        if (Platform.isAndroid)
+          (
+            title: l10n.sectionClient,
+            tiles: [
+              const SpotifyConnectTile(),
+              if (ClientConfig.starsEnabled) const TopWeekTile(),
+            ],
+          ),
       ];
     } else if (categoryId == 'playback') {
       // "Miscellaneous".

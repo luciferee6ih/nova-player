@@ -1,3 +1,5 @@
+import 'package:nova_player/features/client/data/spotify_prefs_store.dart';
+import 'package:nova_player/features/client/providers/spotify_connect_providers.dart';
 import 'package:nova_player/features/harmonic/data/harmonic_analysis_service.dart';
 import 'package:nova_player/core/services/ui_activity.dart';
 import 'package:nova_player/core/services/device_performance.dart';
@@ -195,6 +197,7 @@ void main(List<String> args) async {
   final Future<void> storeInit =
       LocalJsonStore.init(const [
         NovaFeatureSettingsNotifier.storeKey,
+        LocalJsonSpotifyPrefsStore.storeKey,
       ]).catchError((e, s) {
         LoggerHelper.write('LocalJsonStore init error', e, s);
       });
@@ -270,6 +273,12 @@ class MyApp extends ConsumerWidget {
     // toggle left on from last time keeps working without the queue open.
     // A listener, so its updates never rebuild the app.
     if (isInitialized) ref.listen(harmonicAnalysisProvider, (_, _) {});
+    // Listens for the novaplayer://spotify-auth redirect from app start, so
+    // a sign-in finishes even when MIUI restarted the app meanwhile. Cheap:
+    // a channel handler and one read of the pending attempt.
+    if (isInitialized && Platform.isAndroid) {
+      ref.listen(spotifyConnectProvider, (_, _) {});
+    }
 
     Widget buildHome() {
       return dbInit.when(

@@ -290,5 +290,38 @@ class SpotifyClient {
     return _parseOff(body, _trackFromJson);
   }
 
+  /// The signed-in account's display name and picture (`GET /me`).
+  /// Needs no extra scope; the response is tiny, so it is parsed inline.
+  Future<SpotifyProfile> me() async {
+    final body = await _get('/me');
+    return SpotifyProfile.fromJson(jsonDecode(body) as Map<String, dynamic>);
+  }
+
   void close() => _http.close();
+}
+
+/// Who is signed in, for the Connect Spotify screen.
+class SpotifyProfile {
+  const SpotifyProfile({required this.displayName, this.imageUrl});
+
+  final String displayName;
+  final String? imageUrl;
+
+  factory SpotifyProfile.fromJson(Map<String, dynamic> json) {
+    final images = json['images'];
+    String? image;
+    if (images is List && images.isNotEmpty) {
+      final first = images.first;
+      if (first is Map && first['url'] is String) {
+        image = first['url'] as String;
+      }
+    }
+    final name = json['display_name'];
+    return SpotifyProfile(
+      displayName: name is String && name.trim().isNotEmpty
+          ? name.trim()
+          : (json['id'] as String? ?? 'Spotify'),
+      imageUrl: image,
+    );
+  }
 }

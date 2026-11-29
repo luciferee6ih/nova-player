@@ -1,3 +1,5 @@
+import 'package:nova_player/features/stars/presentation/weekly_star_button.dart';
+import 'package:nova_player/features/stars/providers/stars_providers.dart';
 import 'package:nova_player/core/utils/ui_scale_steps.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
@@ -703,6 +705,9 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
               ),
             ),
 
+            // Weekly star (Top of the week); renders nothing unless
+            // NOVA_API_BASE is set.
+            WeeklyStarButton(track: starTrackForSong(song), size: 22),
             FavoriteButtonWithGlow(song: song, ref: ref, useBlur: useBlur),
           ],
         ),

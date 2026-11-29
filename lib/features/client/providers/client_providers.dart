@@ -2,7 +2,8 @@
 //
 // Written as plain Notifier/AsyncNotifier providers (no codegen) so adding
 // them does not require regenerating the app's existing *.g.dart files.
-// No UI consumes them yet.
+// The Connect Spotify screen (spotify_connect_providers.dart) is the first
+// UI that consumes them.
 
 import 'dart:async';
 
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/client_config.dart';
 import '../data/models/client_models.dart';
+import '../data/spotify_prefs_store.dart';
 import '../repositories/catalog_repository.dart';
 import '../repositories/stream_repository.dart';
 import '../services/connectivity_service.dart';
@@ -38,19 +40,66 @@ final ytmClientProvider = Provider<YtmClient>((ref) {
   return c;
 });
 
+/// Tokens stay in memory: NOVA has no secure-storage dependency, and tokens
+/// must not go into plain preferences. The user signs in again after the
+/// app process restarts (Spotify remembers the consent, so it is one tap).
 final spotifyTokenStoreProvider = Provider<SpotifyTokenStore>(
   (ref) => InMemoryTokenStore(),
 );
 
-final spotifyAuthProvider = Provider<SpotifyAuth>(
-  (ref) => SpotifyAuth(
-    clientId: ClientConfig.spotifyClientId,
-    redirectUri: ClientConfig.spotifyRedirectUri,
-    scopes: ClientConfig.spotifyScopes,
-  ),
+final spotifyPrefsStoreProvider = Provider<SpotifyPrefsStore>(
+  (ref) => LocalJsonSpotifyPrefsStore(),
 );
 
-/// Null when no SPOTIFY_CLIENT_ID was compiled in.
+/// The Client ID in use: the one the user entered on the Connect Spotify
+/// screen, or else the SPOTIFY_CLIENT_ID build default (may be empty).
+class SpotifyClientIdNotifier extends Notifier<String> {
+  @override
+  String build() {
+    final store = ref.watch(spotifyPrefsStoreProvider);
+    final cached = store.readClientIdSync();
+    if (cached != null) return cached;
+    _load(store);
+    return ClientConfig.spotifyClientId;
+  }
+
+  Future<void> _load(SpotifyPrefsStore store) async {
+    final stored = await store.readClientId();
+    if (!ref.mounted) return;
+    if (stored != null && stored != state) state = stored;
+  }
+
+  /// Stores the user's Client ID (empty/null clears it and falls back to the
+  /// build default). A different ID belongs to a different Spotify app, so
+  /// any token issued to the old one is dropped.
+  Future<void> set(String? clientId) async {
+    final trimmed = clientId?.trim() ?? '';
+    final next = trimmed.isEmpty ? ClientConfig.spotifyClientId : trimmed;
+    if (next != state) {
+      await ref.read(spotifyTokenStoreProvider).clear();
+    }
+    if (!ref.mounted) return;
+    state = next;
+    await ref.read(spotifyPrefsStoreProvider).writeClientId(trimmed);
+  }
+}
+
+final spotifyClientIdProvider =
+    NotifierProvider<SpotifyClientIdNotifier, String>(
+      SpotifyClientIdNotifier.new,
+    );
+
+final spotifyAuthProvider = Provider<SpotifyAuth>((ref) {
+  final auth = SpotifyAuth(
+    clientId: ref.watch(spotifyClientIdProvider),
+    redirectUri: ClientConfig.spotifyRedirectUri,
+    scopes: ClientConfig.spotifyScopes,
+  );
+  ref.onDispose(auth.close);
+  return auth;
+});
+
+/// Null when there is no Client ID (neither entered nor compiled in).
 final spotifyClientProvider = Provider<SpotifyClient?>((ref) {
   final auth = ref.watch(spotifyAuthProvider);
   if (!auth.isConfigured) return null;

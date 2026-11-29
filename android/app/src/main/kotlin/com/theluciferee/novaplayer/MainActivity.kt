@@ -427,6 +427,20 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        // Spotify sign-in redirect (see SpotifyAuthCallbackActivity). Dart
+        // asks for a link that arrived before it was listening; live links
+        // are pushed with "onLink".
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SpotifyAuthCallbackActivity.DEEP_LINK_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "takeInitialLink" -> {
+                    val link = SpotifyAuthCallbackActivity.pendingLink
+                    SpotifyAuthCallbackActivity.pendingLink = null
+                    result.success(link)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WAKELOCK_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "acquire" -> {

@@ -8,8 +8,12 @@
 /// flutter run --dart-define=SPOTIFY_CLIENT_ID=xxxxxxxx
 /// ```
 ///
-/// With no Client ID the Spotify half of the engine reports itself as
-/// unavailable and everything falls back to YouTube Music only.
+/// The build value is only a default: a Client ID the user enters on the
+/// Connect Spotify screen (each user needs their own while the Spotify app
+/// is in Development Mode) is stored locally and overrides it at runtime
+/// (see `spotifyClientIdProvider`). With neither, the Spotify half of the
+/// engine reports itself as unavailable and everything falls back to
+/// YouTube Music only.
 abstract final class ClientConfig {
   static const String spotifyClientId = String.fromEnvironment(
     'SPOTIFY_CLIENT_ID',
@@ -29,4 +33,14 @@ abstract final class ClientConfig {
   ];
 
   static bool get spotifyEnabled => spotifyClientId.isNotEmpty;
+
+  /// Base URL of the NOVA Worker (weekly stars / "Top of the week"), e.g.
+  /// `https://nova-trends.<account>.workers.dev`. Empty hides the feature.
+  static const String novaApiBase = String.fromEnvironment('NOVA_API_BASE');
+
+  /// Shared app key sent as `X-Nova-Key`. Not a secret (it ships in the
+  /// APK); it only keeps casual scripts off the Worker.
+  static const String novaAppKey = String.fromEnvironment('NOVA_APP_KEY');
+
+  static bool get starsEnabled => novaApiBase.trim().isNotEmpty;
 }

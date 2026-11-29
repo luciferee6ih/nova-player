@@ -2397,5 +2397,118 @@
   "spotifyConnectDisconnect": "Disconnect",
   "@spotifyConnectDisconnect": {
     "description": "Button that removes the connected Spotify account"
+  },
+  "sectionClient": "NOVA Client",
+  "@sectionClient": {
+    "description": "Settings section for the online Client (Spotify, Top of the week)"
+  },
+  "spotifyConnectTileDesc": "Use your own Spotify developer app",
+  "@spotifyConnectTileDesc": {
+    "description": "Subtitle of the Connect Spotify settings row while signed out"
+  },
+  "spotifyConnectTileConnected": "Connected as {name}",
+  "@spotifyConnectTileConnected": {
+    "description": "Subtitle of the Connect Spotify settings row when signed in",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spotifyConnectErrorBrowser": "Couldn't open the browser.",
+  "@spotifyConnectErrorBrowser": {
+    "description": "Shown when no browser could open the Spotify sign-in page"
+  },
+  "spotifyConnectErrorDenied": "Spotify didn't allow access.",
+  "@spotifyConnectErrorDenied": {
+    "description": "Shown when the user or Spotify refused the sign-in"
+  },
+  "spotifyConnectErrorFailed": "Sign-in failed. Check the Client ID and the redirect URI.",
+  "@spotifyConnectErrorFailed": {
+    "description": "Shown when the Spotify token exchange failed"
+  },
+  "spotifyConnectErrorExpired": "That sign-in expired. Try again.",
+  "@spotifyConnectErrorExpired": {
+    "description": "Shown when the Spotify redirect came back too late or did not match"
+  },
+  "topWeekTitle": "Top of the week",
+  "@topWeekTitle": {
+    "description": "Title of the weekly most-starred songs page"
+  },
+  "topWeekDesc": "Songs NOVA listeners starred most this week",
+  "@topWeekDesc": {
+    "description": "Subtitle of the Top of the week settings row and page"
+  },
+  "topWeekResets": "Resets every Saturday at 00:00 Tehran time",
+  "@topWeekResets": {
+    "description": "Explains when weekly stars reset"
+  },
+  "topWeekDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@topWeekDaysLeft": {
+    "description": "Time left in the voting week, in days",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topWeekHoursLeft": "{count, plural, =1{1 hour left} other{{count} hours left}}",
+  "@topWeekHoursLeft": {
+    "description": "Time left in the voting week, in hours",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "topWeekEmpty": "No stars yet this week",
+  "@topWeekEmpty": {
+    "description": "Empty state title of Top of the week"
+  },
+  "topWeekEmptyDesc": "Star songs from the player to bring them here.",
+  "@topWeekEmptyDesc": {
+    "description": "Empty state subtitle of Top of the week"
+  },
+  "topWeekError": "Couldn't load Top of the week",
+  "@topWeekError": {
+    "description": "Error title of Top of the week"
+  },
+  "topWeekStarsCount": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@topWeekStarsCount": {
+    "description": "Number of weekly stars a song has",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyStarAdd": "Star for Top of the week",
+  "@weeklyStarAdd": {
+    "description": "Action that gives a song this week's star"
+  },
+  "weeklyStarRemove": "Remove weekly star",
+  "@weeklyStarRemove": {
+    "description": "Action that takes back this week's star"
+  },
+  "weeklyStarLimit": "You've used this week's {limit} stars. They reset on Saturday.",
+  "@weeklyStarLimit": {
+    "description": "Shown when the device reached its weekly star limit",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "weeklyStarRateLimited": "Too many tries. Try again in a little while.",
+  "@weeklyStarRateLimited": {
+    "description": "Shown when the stars server rate-limits this network"
+  },
+  "weeklyStarFailed": "Couldn't update your star. Check your connection.",
+  "@weeklyStarFailed": {
+    "description": "Shown when starring failed because of the network"
+  },
+  "weeklyStarUnavailable": "Weekly stars are unavailable right now.",
+  "@weeklyStarUnavailable": {
+    "description": "Shown when the stars server refused the app or is down"
   }
 }
