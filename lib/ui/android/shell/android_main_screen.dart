@@ -1,11 +1,15 @@
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'floating_glass_navbar.dart';
 import 'pill_navbar.dart';
+import 'client_navbar.dart';
+import 'package:nova_player/features/client/providers/client_nav_provider.dart';
+import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
 import 'package:nova_player/features/client/presentation/client_home_tab.dart';
 import 'package:nova_player/core/utils/motion.dart';
 import 'package:nova_player/ui/welcome/setup_exit_transition.dart';
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -83,6 +87,8 @@ bool _isRootTab(NavItem item) =>
     item == NavItem.library ||
     item == NavItem.client;
 
+/// Position of a root tab in the tab stack (fixed; the bars may order their
+/// tabs differently, see [NavAppearance.offlineTabOrder]).
 int _navItemTabIndex(NavItem item) => switch (item) {
   NavItem.songs => 1,
   NavItem.library => 2,
@@ -491,9 +497,23 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     );
     final bool glassNavbar = navbarStyle == NavbarStyle.floatingGlass;
     final bool pillNavbar = navbarStyle == NavbarStyle.pill;
-    // Both floating bars leave the page visible around them.
-    final bool floatingNavbar = glassNavbar || pillNavbar;
-    final double navbarHeight = glassNavbar
+    // In the Client section the second (Client) bar replaces the offline
+    // bar, whatever the offline bar's style; it has the pill's sizes.
+    final bool clientMode = rootItem == NavItem.client;
+    final NavAppearance appearance = ref.watch(navAppearanceProvider);
+    final List<OfflineTab> tabOrder = appearance.offlineTabOrder;
+    final PillBarLook barLook = PillBarLook.resolve(
+      appearance,
+      reduceEffects: reduceEffects,
+    );
+    // The floating bars leave the page visible around them.
+    final bool floatingNavbar = glassNavbar || pillNavbar || clientMode;
+    final double navbarHeight = clientMode
+        ? PillNavbarMetrics.totalHeight(
+            compact: isShortWindow,
+            systemBottom: MediaQuery.of(context).padding.bottom,
+          )
+        : glassNavbar
         ? FloatingGlassNavbarMetrics.totalHeight(
             compact: isShortWindow,
             systemBottom: MediaQuery.of(context).padding.bottom,
@@ -505,29 +525,31 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
           )
         : (isShortWindow ? 56.0 + 10.0 : 72.0 + 18.0) +
               MediaQuery.of(context).padding.bottom;
-    final int navIndex = _navItemTabIndex(rootItem);
+    // Slot of the active root tab in the user's tab order.
+    final int navIndex = math.max(
+      0,
+      tabOrder.indexWhere((t) => navItemForOfflineTab(t) == rootItem),
+    );
     void onNavTap(int index) {
-      final NavItem target = switch (index) {
-        1 => NavItem.songs,
-        2 => NavItem.library,
-        3 => NavItem.client,
-        _ => NavItem.home,
-      };
-      ref.read(appNavigationProvider.notifier).setItem(target);
+      ref
+          .read(appNavigationProvider.notifier)
+          .setItem(navItemForOfflineTab(tabOrder[index]));
     }
 
     void onSearch() =>
         ref.read(appNavigationProvider.notifier).setItem(NavItem.search);
 
-    // Built once per real change; the slots below only move/fade it. The
-    // classic bar has no Client tab: it maps Client back onto Home.
-    final Widget navbar = pillNavbar
+    // Built once per real change; the slots below only move/fade it. Every
+    // style has the Client tab, so Client is always reachable.
+    final Widget offlineNavbar = pillNavbar
         ? PillNavbar(
             key: const ValueKey('pill_navbar'),
             currentIndex: navIndex,
             onTap: onNavTap,
             onSearch: onSearch,
             reduceEffects: reduceEffects,
+            order: tabOrder,
+            look: barLook,
           )
         : glassNavbar
         ? FloatingGlassNavbar(
@@ -535,12 +557,31 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
             currentIndex: navIndex,
             onTap: onNavTap,
             onSearch: onSearch,
+            order: tabOrder,
           )
         : PremiumNavbar(
             key: const ValueKey('classic_navbar'),
-            currentIndex: navIndex > 2 ? 0 : navIndex,
+            currentIndex: navIndex,
             onTap: onNavTap,
+            order: tabOrder,
           );
+    final Widget navbar = BottomBarSwitcher(
+      key: const ValueKey('bottom_bar_switcher'),
+      clientMode: clientMode,
+      instant: reduceEffects,
+      offlineBar: offlineNavbar,
+      // Only this Consumer rebuilds when the Client page changes.
+      clientBar: Consumer(
+        builder: (context, ref, _) => ClientNavbar(
+          key: const ValueKey('client_navbar'),
+          current: ref.watch(clientTabProvider),
+          onTap: (tab) => ref.read(clientTabProvider.notifier).set(tab),
+          onBack: () => ref.read(appNavigationProvider.notifier).leaveClient(),
+          reduceEffects: reduceEffects,
+          look: barLook,
+        ),
+      ),
+    );
 
     final baseTheme = Theme.of(context);
     final double systemBottom = MediaQuery.of(context).padding.bottom;
@@ -607,6 +648,25 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
           if (canPopNavigator) {
             ref.read(appNavigationProvider.notifier).goBack();
             return;
+          }
+
+          // 3. Client section: a Client page goes back to Client Home, and
+          // Client Home goes back to the offline bar.
+          switch (clientBackStep(
+            inClient:
+                ref.read(appNavigationProvider).activeItem == NavItem.client,
+            tab: ref.read(clientTabProvider),
+          )) {
+            case ClientBackStep.toClientHome:
+              _lastBackPressTime = null;
+              ref.read(clientTabProvider.notifier).set(ClientTab.home);
+              return;
+            case ClientBackStep.leaveClient:
+              _lastBackPressTime = null;
+              ref.read(appNavigationProvider.notifier).leaveClient();
+              return;
+            case ClientBackStep.notInClient:
+              break;
           }
 
           // 4. If we have tab history, navigate back through the tabs

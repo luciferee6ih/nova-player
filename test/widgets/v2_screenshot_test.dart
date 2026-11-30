@@ -503,10 +503,10 @@ void main() {
       ),
     );
     expect(find.text('یوتیوب موزیک'), findsOneWidget);
-    expect(find.text('تاپ هفته'), findsOneWidget);
+    // Quick picks lead the page; the mood chips start with "All".
+    expect(find.text('انتخاب‌های سریع'), findsOneWidget);
+    expect(find.text('همه'), findsWidgets);
     expect(find.text('آرامش'), findsOneWidget);
-    // lc: rows that are on this phone are marked.
-    expect(find.text('روی گوشی شما'), findsNWidgets(2));
     await _save(tester, boundary, 'v2_client_fa.png');
 
     // Scrolled to the trending list.
@@ -515,7 +515,7 @@ void main() {
       const Offset(0, -520),
     );
     await _settle(tester);
-    expect(find.text('پرطرفدارها'), findsOneWidget);
+    expect(find.text('ترندهای امروز'), findsOneWidget);
     await _save(tester, boundary, 'v2_client_trending_fa.png');
 
     // Spotify half, signed out: the connect card.
@@ -621,7 +621,7 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 200));
     await _settle(tester);
     expect(pill, findsOneWidget);
-    expect(find.text('سبک BitChord'), findsOneWidget);
+    expect(find.text('نوا ۲'), findsOneWidget);
     await _save(tester, boundary, 'v2_settings_appearance_fa.png');
   });
 }

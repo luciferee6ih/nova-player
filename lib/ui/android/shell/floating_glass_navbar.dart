@@ -13,6 +13,7 @@ import 'package:nova_player/core/utils/responsive.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
+import 'package:nova_player/ui/navigation/models/nav_config.dart';
 
 /// Sizes of the floating glass bar, shared with the shell so the mini
 /// player rests exactly above it and its hide slide clears it.
@@ -169,13 +170,20 @@ class FloatingGlassNavbar extends ConsumerStatefulWidget {
     required this.currentIndex,
     required this.onTap,
     required this.onSearch,
+    this.order = kDefaultOfflineTabOrder,
   });
 
   static const int tabCount = 4;
 
+  /// Index into [order] of the selected tab.
   final int currentIndex;
+
+  /// Called with the index into [order] of the tapped tab.
   final ValueChanged<int> onTap;
   final VoidCallback onSearch;
+
+  /// The tabs in the user's order (Settings > Appearance > Customise bars).
+  final List<OfflineTab> order;
 
   @override
   ConsumerState<FloatingGlassNavbar> createState() =>
@@ -250,10 +258,29 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
     final double systemBottom = MediaQuery.paddingOf(context).bottom;
 
     final tabs = <({String? icon, IconData? glyph, String label})>[
-      (icon: AppIcons.home, glyph: null, label: l10n.home),
-      (icon: AppIcons.songs, glyph: null, label: l10n.songs),
-      (icon: AppIcons.library, glyph: null, label: l10n.library),
-      (icon: null, glyph: LucideIcons.radioTower, label: l10n.navClient),
+      for (final tab in widget.order)
+        switch (tab) {
+          OfflineTab.home => (
+            icon: AppIcons.home,
+            glyph: null,
+            label: l10n.home,
+          ),
+          OfflineTab.replay => (
+            icon: AppIcons.songs,
+            glyph: null,
+            label: l10n.songs,
+          ),
+          OfflineTab.library => (
+            icon: AppIcons.library,
+            glyph: null,
+            label: l10n.library,
+          ),
+          OfflineTab.client => (
+            icon: null,
+            glyph: LucideIcons.radioTower,
+            label: l10n.navClient,
+          ),
+        },
     ];
 
     return Padding(

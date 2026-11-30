@@ -20,6 +20,7 @@
 import 'dart:math' as math;
 
 import '../data/models/client_models.dart';
+import '../data/title_cleaner.dart';
 import '../repositories/lru_cache.dart';
 
 /// Breakdown of why a candidate scored what it did (useful in tests/logs).
@@ -391,6 +392,9 @@ class TrackMatcher {
       ? 'sp:${t.spotifyTrackId}'
       : t.isrc != null
       ? 'isrc:${t.isrc}'
+      // Rows without ids (trending titles): by cleaned title and artist.
+      : t.title.trim().isNotEmpty
+      ? 'q:${normalizeKey(t.title)}|${normalizeKey(t.primaryArtist)}'
       : null;
 
   /// Number of cached outcomes (hits and misses).
@@ -427,6 +431,7 @@ class TrackMatcher {
   Future<ClientTrack?> _search(ClientTrack spotify) async {
     final key = _cacheKey(spotify);
     final tried = <String>{};
+    final seen = <ClientTrack>[];
     for (final q in queriesFor(spotify)) {
       if (!tried.add(q)) continue;
       List<ClientTrack> cands;
@@ -440,9 +445,42 @@ class TrackMatcher {
         if (key != null) _cache.put(key, _CachedMatch(best.ytVideoId));
         return _hybrid(spotify, best.ytVideoId!, yt: best);
       }
+      seen.addAll(cands);
+    }
+    // Rows with no catalogue id (trending titles from Telegram / YouTube)
+    // often carry credits the scorer above cannot read; the title cleaner's
+    // fuzzy score gets a second, stricter look at what the search returned.
+    if (spotify.spotifyTrackId == null && spotify.isrc == null) {
+      final loose = looseBest(spotify, seen);
+      if (loose != null) {
+        if (key != null) _cache.put(key, _CachedMatch(loose.ytVideoId));
+        return _hybrid(spotify, loose.ytVideoId!, yt: loose);
+      }
     }
     if (key != null) _cache.put(key, const _CachedMatch(null));
     return null;
+  }
+
+  /// Score a looser match must reach (title cleaner's [matchScore]).
+  static const double looseThreshold = 0.82;
+
+  /// The best playable candidate by the title cleaner's score, when it is
+  /// at least [looseThreshold] and both sides agree on remix / live.
+  static ClientTrack? looseBest(ClientTrack target, List<ClientTrack> cands) {
+    final want = cleanTitle(target.title, rawArtist: target.artistLine);
+    ClientTrack? best;
+    var bestScore = looseThreshold;
+    for (final c in cands) {
+      if (!c.isPlayable) continue;
+      final got = cleanTitle(c.title, rawArtist: c.artistLine);
+      if (got.isRemix != want.isRemix || got.isLive != want.isLive) continue;
+      final s = matchScore(want, got);
+      if (s >= bestScore) {
+        best = c;
+        bestScore = s;
+      }
+    }
+    return best;
   }
 
   /// Search queries, most specific first: ISRC, "title artist", title.

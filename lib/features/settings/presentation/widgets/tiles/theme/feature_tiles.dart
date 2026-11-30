@@ -36,10 +36,20 @@ class _ChoiceTile<T> extends StatelessWidget {
               children: [
                 for (final (value, label) in options)
                   ChoiceChip(
-                    label: Text(label),
+                    label: Text(
+                      label,
+                      style: TextStyle(
+                        color: current == value ? kNovaGreen : null,
+                        fontWeight: current == value ? FontWeight.w700 : null,
+                      ),
+                    ),
                     selected: current == value,
                     showCheckmark: false,
-                    selectedColor: Colors.white.withValues(alpha: 0.15),
+                    // v2: the selected option is green, not white.
+                    selectedColor: kNovaGreen.withValues(alpha: 0.16),
+                    side: current == value
+                        ? const BorderSide(color: kNovaGreen)
+                        : null,
                     onSelected: (_) {
                       if (current == value) return;
                       AppHaptics.selection();
@@ -83,6 +93,137 @@ class NavbarStyleTile extends ConsumerWidget {
       ],
       onSelected: (v) =>
           ref.read(novaFeatureSettingsProvider.notifier).setNavbarStyle(v),
+    );
+  }
+}
+
+/// Appearance > Customise bars: opens the bar customiser (glass, labels,
+/// blur, tint, corners, tab order) for the offline bar and the Client bar.
+class NavCustomizeTile extends ConsumerWidget {
+  const NavCustomizeTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      key: const ValueKey('settings_customize_bars'),
+      leading: const Icon(LucideIcons.slidersHorizontal),
+      title: Text(l10n.settingsCustomizeBars, style: _tileTitleStyle()),
+      subtitle: Text(
+        l10n.settingsCustomizeBarsDesc,
+        style: _tileSubtitleStyle(),
+      ),
+      trailing: const Icon(
+        LucideIcons.chevronRightDir,
+        color: Colors.white38,
+        size: 20,
+      ),
+      onTap: () {
+        AppHaptics.light();
+        showNavCustomizerSheet(context);
+      },
+    );
+  }
+}
+
+/// Appearance > Glass bars: the offline bar and the Client bar as
+/// see-through glass (one backdrop blur per bar). While Reduce effects is
+/// on (by itself on slower phones) the bars stay solid and the tile says so.
+class GlassBarsTile extends ConsumerWidget {
+  const GlassBarsTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final glass = ref.watch(
+      navAppearanceProvider.select((a) => a.glassEnabled),
+    );
+    final reduced = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.reduceEffectsActive),
+    );
+    return SwitchListTile(
+      key: const ValueKey('settings_glass_bars'),
+      secondary: const Icon(LucideIcons.panelBottomDashed),
+      title: Text(l10n.settingsGlassBars, style: _tileTitleStyle()),
+      subtitle: Text(
+        glass && reduced
+            ? '${l10n.settingsGlassBarsDesc}\n${l10n.navbarGlassReduced}'
+            : l10n.settingsGlassBarsDesc,
+        style: _tileSubtitleStyle(),
+      ),
+      value: glass,
+      onChanged: (v) {
+        AppHaptics.selection();
+        final notifier = ref.read(navAppearanceProvider.notifier);
+        notifier.set(ref.read(navAppearanceProvider).copyWith(glassEnabled: v));
+        notifier.flush();
+      },
+    );
+  }
+}
+
+/// Note at the top of the classic-player options while the v2 player is
+/// chosen: they keep their values and apply once Classic is picked again.
+class ClassicPlayerNoteTile extends StatelessWidget {
+  const ClassicPlayerNoteTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      key: const ValueKey('settings_classic_player_note'),
+      leading: const Icon(LucideIcons.info, color: Colors.white54),
+      title: Text(l10n.settingsClassicPlayerNote, style: _tileSubtitleStyle()),
+    );
+  }
+}
+
+/// The bar customiser as a bottom sheet, bound to the saved appearance.
+Future<void> showNavCustomizerSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: kPillSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      builder: (context) => const NavCustomizerHost(),
+    );
+
+/// Feeds [NavCustomizerSheet] from [navAppearanceProvider] and saves every
+/// change (written to disk when it settles, and when the sheet closes).
+class NavCustomizerHost extends ConsumerStatefulWidget {
+  const NavCustomizerHost({super.key});
+
+  @override
+  ConsumerState<NavCustomizerHost> createState() => _NavCustomizerHostState();
+}
+
+class _NavCustomizerHostState extends ConsumerState<NavCustomizerHost> {
+  late final NavAppearanceNotifier _notifier = ref.read(
+    navAppearanceProvider.notifier,
+  );
+
+  @override
+  void dispose() {
+    _notifier.flush();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final value = ref.watch(navAppearanceProvider);
+    final reduced = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.reduceEffectsActive),
+    );
+    return NavCustomizerSheet(
+      value: value,
+      glassBlocked: reduced,
+      onChanged: _notifier.set,
     );
   }
 }

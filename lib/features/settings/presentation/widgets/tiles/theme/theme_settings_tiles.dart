@@ -25,6 +25,9 @@ import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/ui/android/player/expanded/player_style_picker.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/core/services/app_icon_service.dart';
+import 'package:nova_player/core/theme/nova_colors.dart';
+import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
+import '../../nav_customizer_sheet.dart';
 export 'darkness_sliders.dart';
 export 'package:nova_player/features/playback/presentation/widgets/lyrics/advanced_lyric_line/advanced_lyric_line.dart'
     show activeLyricsIsWhite, AdvancedLyricLine, inactiveLyricsOpacity;

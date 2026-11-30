@@ -125,6 +125,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
             if (Platform.isAndroid) const HighRefreshRateTile(),
             if (!UiUtils.isDesktop) ...[
               const NavbarStyleTile(),
+              const GlassBarsTile(),
+              const NavCustomizeTile(),
               const PlayerDesignTile(),
               const ReduceEffectsTile(),
             ],
@@ -175,11 +177,13 @@ class SettingsCategoryScreen extends ConsumerWidget {
             ),
           );
       // Desktop has no style picker, so it is always the classic layout.
+      // The classic options stay listed with the v2 player too (they keep
+      // their values and apply when Classic is chosen again); a note says
+      // so. The player background (Beat Glass, darkness) applies to both.
       final classic =
-          !v2Player &&
-          (UiUtils.isDesktop ||
-              settings.playerStyle.isEmpty ||
-              settings.playerStyle == 'classic');
+          UiUtils.isDesktop ||
+          settings.playerStyle.isEmpty ||
+          settings.playerStyle == 'classic';
       // Arc / linear / card draw their own blurred background and show lyrics from
       // the player menu, so the classic background and line options don't
       // apply there. Dynamic background and the gradient are alternatives:
@@ -196,7 +200,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
           tiles: [
             if (!UiUtils.isDesktop) const FluidPlayerTile(),
             if (!UiUtils.isDesktop) const PlayerDesignTile(),
-            if (!UiUtils.isDesktop && !v2Player) const PlayerStyleTile(),
+            if (v2Player) const ClassicPlayerNoteTile(),
+            if (!UiUtils.isDesktop) const PlayerStyleTile(),
             if (classic) ...[
               if (!beatGlass &&
                   !settings.enableDynamicTheming &&
@@ -255,6 +260,13 @@ class SettingsCategoryScreen extends ConsumerWidget {
               tiles: const [PlayerBackgroundStyleTile()],
             ),
         ],
+        // The v2 player draws Beat Glass / the blurred cover with the music
+        // darkness whatever the classic style is.
+        if (v2Player && !classic)
+          (
+            title: l10n.sectionPlayerBackground,
+            tiles: const [PlayerBackgroundStyleTile(), MusicDarknessSlider()],
+          ),
       ];
     } else if (categoryId == 'lyrics') {
       sections = [
@@ -605,6 +617,9 @@ const _androidOnlyTiles = <Type>{
   FrostedMusicBarTile,
   FrostedNavbarTile,
   NavbarStyleTile,
+  NavCustomizeTile,
+  GlassBarsTile,
+  ClassicPlayerNoteTile,
   PlayerDesignTile,
   ReduceEffectsTile,
   PlayerBackgroundStyleTile,

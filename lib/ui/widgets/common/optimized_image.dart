@@ -58,15 +58,19 @@ class OptimizedImage extends StatelessWidget {
           ),
         );
 
-    final String? resolvedImageUrl =
-        imageUrl ??
-        ((imagePath != null &&
-                (imagePath!.startsWith('http://') ||
-                    imagePath!.startsWith('https://')))
-            ? imagePath
-            : null);
+    bool isHttp(String p) =>
+        p.startsWith('http://') || p.startsWith('https://');
+    // A "URL" that is really a file path (a local cover handed over as
+    // artwork) is drawn from the file, not fetched.
+    final String? url = imageUrl;
+    final bool urlIsFile = url != null && url.isNotEmpty && !isHttp(url);
+    final String? resolvedImageUrl = urlIsFile
+        ? null
+        : url ?? ((imagePath != null && isHttp(imagePath!)) ? imagePath : null);
     final String? resolvedImagePath = (resolvedImageUrl == null)
-        ? imagePath
+        ? (urlIsFile && (imagePath == null || imagePath!.isEmpty)
+              ? url
+              : imagePath)
         : null;
 
     Widget imageWidget;

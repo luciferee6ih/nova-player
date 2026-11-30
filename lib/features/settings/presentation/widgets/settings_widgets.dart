@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/core/utils/desktop_paths.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -558,7 +559,11 @@ class SettingsNavRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(LucideIcons.chevronRightDir, color: Colors.white, size: 18),
+            const Icon(
+              LucideIcons.chevronRightDir,
+              color: Colors.white,
+              size: 18,
+            ),
           ],
         ),
       ),
@@ -572,8 +577,9 @@ class SettingsNavRow extends StatelessWidget {
   }
 }
 
-/// Theme for settings sub-screens: neutral white/grey switches, sliders
-/// and icons instead of the accent colour (Figma 2162:1359).
+/// Theme for settings sub-screens. NOVA v2: switches, sliders, radios,
+/// checkboxes, chips and progress are the v2 green ([kNovaGreen]) when on /
+/// selected, neutral grey when off (was white, Figma 2162:1359).
 /// [t] in DM Sans with zero letter spacing, for text in settings that
 /// doesn't set its own style (chips, dialogs, default list text).
 TextTheme _settingsText(TextTheme t) {
@@ -602,13 +608,17 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
   textTheme: _settingsText(base.textTheme),
   switchTheme: SwitchThemeData(
     thumbColor: WidgetStateProperty.resolveWith(
-      (s) => s.contains(WidgetState.selected)
+      (s) => s.contains(WidgetState.disabled)
+          ? const Color(0xFF2A2A2A)
+          : s.contains(WidgetState.selected)
           ? Colors.white
           : const Color(0xFF3A3A3A),
     ),
     trackColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected)
-          ? Colors.white.withValues(alpha: 0.5)
+          ? kNovaGreen.withValues(
+              alpha: s.contains(WidgetState.disabled) ? 0.35 : 1,
+            )
           : Colors.white.withValues(alpha: 0.05),
     ),
     trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -616,10 +626,10 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
   ),
   sliderTheme: base.sliderTheme.copyWith(
     trackHeight: 5,
-    activeTrackColor: Colors.white,
-    inactiveTrackColor: Colors.white.withValues(alpha: 0.05),
-    thumbColor: Colors.white,
-    overlayColor: Colors.white.withValues(alpha: 0.08),
+    activeTrackColor: kNovaGreen,
+    inactiveTrackColor: Colors.white.withValues(alpha: 0.06),
+    thumbColor: kNovaGreen,
+    overlayColor: kNovaGreen.withValues(alpha: 0.12),
     activeTickMarkColor: Colors.transparent,
     inactiveTickMarkColor: Colors.transparent,
     valueIndicatorColor: kSettingsCard,
@@ -632,13 +642,31 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
     minVerticalPadding: 6,
   ),
   radioTheme: RadioThemeData(
-    fillColor: const WidgetStatePropertyAll(Colors.white),
+    fillColor: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? kNovaGreen : Colors.white54,
+    ),
   ),
   checkboxTheme: CheckboxThemeData(
     fillColor: WidgetStateProperty.resolveWith(
-      (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+      (s) => s.contains(WidgetState.selected) ? kNovaGreen : null,
     ),
     checkColor: const WidgetStatePropertyAll(Colors.black),
   ),
-  progressIndicatorTheme: const ProgressIndicatorThemeData(color: Colors.white),
+  chipTheme: base.chipTheme.copyWith(
+    selectedColor: kNovaGreen.withValues(alpha: 0.16),
+    checkmarkColor: kNovaGreen,
+  ),
+  segmentedButtonTheme: SegmentedButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? kNovaGreen.withValues(alpha: 0.18)
+            : null,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? kNovaGreen : null,
+      ),
+    ),
+  ),
+  progressIndicatorTheme: const ProgressIndicatorThemeData(color: kNovaGreen),
 );

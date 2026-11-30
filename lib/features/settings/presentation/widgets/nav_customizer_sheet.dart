@@ -1,23 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/ui/navigation/models/nav_config.dart';
 
+/// Settings > Appearance > Customise bars: glass, labels, blur, tint and
+/// corner radius of the offline bar and the Client bar, and the order of
+/// the offline tabs. Every change is reported through [onChanged] at once
+/// (the bars follow live under the sheet).
 class NavCustomizerSheet extends StatefulWidget {
   const NavCustomizerSheet({
     super.key,
     required this.value,
     required this.onChanged,
+    this.glassBlocked = false,
   });
 
   final NavAppearance value;
   final ValueChanged<NavAppearance> onChanged;
+
+  /// Reduce effects is on (or the phone counts as slower): the bars stay
+  /// solid whatever the glass switch says, and the sheet says so.
+  final bool glassBlocked;
 
   @override
   State<NavCustomizerSheet> createState() => _NavCustomizerSheetState();
 }
 
 class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
-  static const Color _spotifyGreen = Color(0xFF1ED760);
+  static const Color _spotifyGreen = kNovaGreen;
   late NavAppearance _current;
 
   @override
@@ -39,18 +50,20 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
     widget.onChanged(next);
   }
 
+  // The same labels and glyphs as the bar itself ("replay" is the Songs
+  // tab there).
   String _tabLabel(AppLocalizations l10n, OfflineTab tab) => switch (tab) {
     OfflineTab.home => l10n.navHome,
-    OfflineTab.replay => l10n.navReplay,
+    OfflineTab.replay => l10n.songs,
     OfflineTab.library => l10n.navLibrary,
     OfflineTab.client => l10n.navClient,
   };
 
   IconData _tabIcon(OfflineTab tab) => switch (tab) {
-    OfflineTab.home => Icons.home_rounded,
-    OfflineTab.replay => Icons.history_rounded,
-    OfflineTab.library => Icons.library_music_rounded,
-    OfflineTab.client => Icons.cloud_queue_rounded,
+    OfflineTab.home => LucideIcons.house,
+    OfflineTab.replay => LucideIcons.music,
+    OfflineTab.library => LucideIcons.libraryBig,
+    OfflineTab.client => LucideIcons.radioTower,
   };
 
   @override
@@ -102,6 +115,12 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                 key: const Key('nav_glass_switch'),
                 contentPadding: EdgeInsetsDirectional.zero,
                 title: Text(l10n.settingsGlassBar),
+                subtitle: widget.glassBlocked
+                    ? Text(
+                        l10n.navbarGlassReduced,
+                        key: const Key('nav_glass_blocked_note'),
+                      )
+                    : null,
                 value: _current.glassEnabled,
                 onChanged: (v) => _emit(_current.copyWith(glassEnabled: v)),
               ),
@@ -121,7 +140,10 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                 min: 4.0,
                 max: 24.0,
                 divisions: 20,
-                onChanged: (v) => _emit(_current.copyWith(blurSigma: v)),
+                // Blur and tint only exist on glass.
+                onChanged: _current.glassEnabled
+                    ? (v) => _emit(_current.copyWith(blurSigma: v))
+                    : null,
               ),
               _SliderRow(
                 sliderKey: const Key('nav_tint_slider'),
@@ -131,7 +153,9 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                 min: 0.15,
                 max: 0.85,
                 divisions: 14,
-                onChanged: (v) => _emit(_current.copyWith(tintOpacity: v)),
+                onChanged: _current.glassEnabled
+                    ? (v) => _emit(_current.copyWith(tintOpacity: v))
+                    : null,
               ),
               _SliderRow(
                 sliderKey: const Key('nav_radius_slider'),
@@ -180,7 +204,13 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                         start: 14,
                         end: 8,
                       ),
-                      leading: Icon(_tabIcon(tab), size: 20),
+                      leading: Icon(
+                        _tabIcon(tab),
+                        size: 20,
+                        color: tab == OfflineTab.client
+                            ? _spotifyGreen
+                            : Colors.white70,
+                      ),
                       title: Text(_tabLabel(l10n, tab)),
                       trailing: ReorderableDragStartListener(
                         index: index,
@@ -220,16 +250,24 @@ class _SliderRow extends StatelessWidget {
   final double min;
   final double max;
   final int divisions;
-  final ValueChanged<double> onChanged;
+
+  /// Null disables the slider (shown dimmed).
+  final ValueChanged<double>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final bool enabled = onChanged != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Expanded(child: Text(label)),
+            Expanded(
+              child: Text(
+                label,
+                style: enabled ? null : const TextStyle(color: Colors.white38),
+              ),
+            ),
             Text(valueLabel, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),

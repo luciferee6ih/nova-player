@@ -699,7 +699,7 @@ class _StyleThumb extends StatelessWidget {
               color: selected ? Colors.transparent : const Color(0x0DD9D9D9),
               borderRadius: radius,
               border: Border.all(
-                color: selected ? Colors.white : Colors.transparent,
+                color: selected ? kNovaGreen : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -719,7 +719,7 @@ class _StyleThumb extends StatelessWidget {
                         width: 15,
                         height: 15,
                         decoration: const BoxDecoration(
-                          color: Colors.white,
+                          color: kNovaGreen,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(

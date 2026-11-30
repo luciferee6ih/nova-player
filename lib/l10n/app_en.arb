@@ -2228,9 +2228,9 @@
   "@settingsPlayerStyleClassic": {
     "description": "Option label for NOVA's default player style"
   },
-  "settingsPlayerStyleBitChord": "BitChord style",
+  "settingsPlayerStyleBitChord": "NOVA v2",
   "@settingsPlayerStyleBitChord": {
-    "description": "Option label for BitChord-inspired full-screen blurred player"
+    "description": "Option label for the NOVA v2 full-screen player"
   },
   "settingsAudioQualityWifi": "Audio quality on Wi-Fi",
   "@settingsAudioQualityWifi": {
@@ -2611,6 +2611,214 @@
   },
   "playerLiveStream": "Online",
   "@playerLiveStream": {
+    "description": "NOVA v2"
+  },
+  "clientNavExplore": "Explore",
+  "@clientNavExplore": {
+    "description": "NOVA v2"
+  },
+  "clientNavRadio": "Radio",
+  "@clientNavRadio": {
+    "description": "NOVA v2"
+  },
+  "clientNavOffline": "Offline",
+  "@clientNavOffline": {
+    "description": "NOVA v2"
+  },
+  "clientNavBackToOffline": "Back to the offline sections",
+  "@clientNavBackToOffline": {
+    "description": "NOVA v2"
+  },
+  "clientExploreQuick": "Moods & genres",
+  "@clientExploreQuick": {
+    "description": "NOVA v2"
+  },
+  "clientExploreYtmMoods": "YouTube Music moods",
+  "@clientExploreYtmMoods": {
+    "description": "NOVA v2"
+  },
+  "clientExploreMoodsEmpty": "No moods to show right now.",
+  "@clientExploreMoodsEmpty": {
+    "description": "NOVA v2"
+  },
+  "clientGenrePop": "Pop",
+  "@clientGenrePop": {
+    "description": "NOVA v2"
+  },
+  "clientGenreRock": "Rock",
+  "@clientGenreRock": {
+    "description": "NOVA v2"
+  },
+  "clientGenreHipHop": "Hip-hop",
+  "@clientGenreHipHop": {
+    "description": "NOVA v2"
+  },
+  "clientGenrePersianPop": "Persian pop",
+  "@clientGenrePersianPop": {
+    "description": "NOVA v2"
+  },
+  "clientGenreElectronic": "Electronic",
+  "@clientGenreElectronic": {
+    "description": "NOVA v2"
+  },
+  "clientGenreLofi": "Lo-fi",
+  "@clientGenreLofi": {
+    "description": "NOVA v2"
+  },
+  "clientGenreJazz": "Jazz",
+  "@clientGenreJazz": {
+    "description": "NOVA v2"
+  },
+  "clientGenreClassical": "Classical",
+  "@clientGenreClassical": {
+    "description": "NOVA v2"
+  },
+  "clientRadioDesc": "A radio keeps playing songs like the one you start it from.",
+  "@clientRadioDesc": {
+    "description": "NOVA v2"
+  },
+  "clientRadioFromPlaying": "Radio from what's playing",
+  "@clientRadioFromPlaying": {
+    "description": "NOVA v2"
+  },
+  "clientRadioNothingPlaying": "Play a song first, then start a radio from it.",
+  "@clientRadioNothingPlaying": {
+    "description": "NOVA v2"
+  },
+  "clientRadioStart": "Start radio",
+  "@clientRadioStart": {
+    "description": "NOVA v2"
+  },
+  "clientRadioStations": "Mood stations",
+  "@clientRadioStations": {
+    "description": "NOVA v2"
+  },
+  "clientRadioSeedTitle": "Radio from a song",
+  "@clientRadioSeedTitle": {
+    "description": "NOVA v2"
+  },
+  "clientRadioSeedHint": "Search a song to start a radio",
+  "@clientRadioSeedHint": {
+    "description": "NOVA v2"
+  },
+  "clientLibraryStarred": "Starred on this phone",
+  "@clientLibraryStarred": {
+    "description": "NOVA v2"
+  },
+  "clientLibraryStarredEmpty": "Star songs in your library and they show up here.",
+  "@clientLibraryStarredEmpty": {
+    "description": "NOVA v2"
+  },
+  "clientSpotifyPlaylists": "Your Spotify playlists",
+  "@clientSpotifyPlaylists": {
+    "description": "NOVA v2"
+  },
+  "clientSpotifyPlaylistsNote": "Spotify only shares the songs of playlists you own or collaborate on.",
+  "@clientSpotifyPlaylistsNote": {
+    "description": "NOVA v2"
+  },
+  "clientSpotifyPlaylistsEmpty": "No playlists on this Spotify account.",
+  "@clientSpotifyPlaylistsEmpty": {
+    "description": "NOVA v2"
+  },
+  "clientPlaylistRestricted": "Spotify didn't share this playlist's songs. It only does that for playlists you own or collaborate on.",
+  "@clientPlaylistRestricted": {
+    "description": "NOVA v2"
+  },
+  "clientPlaylistEmpty": "This playlist has no songs.",
+  "@clientPlaylistEmpty": {
+    "description": "NOVA v2"
+  },
+  "clientShuffle": "Shuffle",
+  "@clientShuffle": {
+    "description": "NOVA v2"
+  },
+  "clientSearchPrompt": "Search songs and playlists on YouTube Music",
+  "@clientSearchPrompt": {
+    "description": "NOVA v2"
+  },
+  "settingsCustomizeBars": "Customise bars",
+  "@settingsCustomizeBars": {
+    "description": "NOVA v2"
+  },
+  "settingsCustomizeBarsDesc": "Glass, labels, blur, tint, corners and tab order of both bars",
+  "@settingsCustomizeBarsDesc": {
+    "description": "NOVA v2"
+  },
+  "clientMoodAll": "All",
+  "@clientMoodAll": {
+    "description": "NOVA v2"
+  },
+  "clientQuickPicks": "Quick picks",
+  "@clientQuickPicks": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingToday": "Trending today",
+  "@clientTrendingToday": {
+    "description": "NOVA v2"
+  },
+  "clientTrendingTodayDesc": "Updated every day from Telegram channels and charts",
+  "@clientTrendingTodayDesc": {
+    "description": "NOVA v2"
+  },
+  "clientRemixLabel": "Remix",
+  "@clientRemixLabel": {
+    "description": "NOVA v2"
+  },
+  "clientTelegramLabel": "From Telegram",
+  "@clientTelegramLabel": {
+    "description": "NOVA v2"
+  },
+  "clientTelegramRemixes": "Telegram remixes",
+  "@clientTelegramRemixes": {
+    "description": "NOVA v2"
+  },
+  "clientTelegramRemixesDesc": "Today's remixes from Telegram channels",
+  "@clientTelegramRemixesDesc": {
+    "description": "NOVA v2"
+  },
+  "clientFindYourMood": "Find your mood",
+  "@clientFindYourMood": {
+    "description": "NOVA v2"
+  },
+  "clientSpotifyLikedEmpty": "No liked songs on Spotify yet",
+  "@clientSpotifyLikedEmpty": {
+    "description": "NOVA v2"
+  },
+  "clientResultsSongs": "Songs",
+  "@clientResultsSongs": {
+    "description": "NOVA v2"
+  },
+  "clientResultsPlaylists": "Playlists",
+  "@clientResultsPlaylists": {
+    "description": "NOVA v2"
+  },
+  "clientResultsAlbums": "Albums",
+  "@clientResultsAlbums": {
+    "description": "NOVA v2"
+  },
+  "clientResultsArtists": "Artists",
+  "@clientResultsArtists": {
+    "description": "NOVA v2"
+  },
+  "playerMenuQuality": "Audio quality",
+  "@playerMenuQuality": {
+    "description": "NOVA v2"
+  },
+  "playerMenuMoreOptions": "More options",
+  "@playerMenuMoreOptions": {
+    "description": "NOVA v2"
+  },
+  "settingsGlassBars": "Glass bars",
+  "@settingsGlassBars": {
+    "description": "NOVA v2"
+  },
+  "settingsGlassBarsDesc": "See-through glass for the main bar and the Client bar",
+  "@settingsGlassBarsDesc": {
+    "description": "NOVA v2"
+  },
+  "settingsClassicPlayerNote": "The options below are for the classic player. They keep their values and apply when Player style is Classic.",
+  "@settingsClassicPlayerNote": {
     "description": "NOVA v2"
   }
 }

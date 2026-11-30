@@ -33,3 +33,13 @@ final trendingProvider = FutureProvider<TrendingList?>((ref) {
   if (repo == null) return null;
   return repo.fetch(ref.watch(trendingRegionProvider));
 }, retry: _noRetry);
+
+/// One region's list, independent of the selected tab: the Client Home
+/// shows "Trending today" (Iran / Global tabs) and "Telegram remixes"
+/// (the remix list) at the same time. Null when the Worker is not set.
+final trendingByRegionProvider =
+    FutureProvider.family<TrendingList?, TrendingRegion>((ref, region) {
+      final repo = ref.watch(trendingRepositoryProvider);
+      if (repo == null) return null;
+      return repo.fetch(region);
+    }, retry: _noRetry);

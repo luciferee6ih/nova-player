@@ -120,6 +120,17 @@ class AppNavigation extends _$AppNavigation {
     );
   }
 
+  /// Leaves the Client section for the offline tab the user came from
+  /// (Home when there is none). Does nothing outside Client.
+  void leaveClient() {
+    if (state.activeItem != NavItem.client) return;
+    goBack();
+    // Never land on Client again (it could sit in the history twice).
+    if (state.activeItem == NavItem.client) {
+      state = NavigationState(activeItem: NavItem.home);
+    }
+  }
+
   void toggleItem(NavItem item) {
     if (state.activeItem == item) {
       goBack();

@@ -3,11 +3,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
+import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
+import '../data/models/client_models.dart';
 
-/// NOVA v2 green (BitChord / Spotify accent).
-const Color kClientGreen = Color(0xFF1ED760);
+/// NOVA v2 green (BitChord / Spotify accent); the same as [kNovaGreen].
+const Color kClientGreen = kNovaGreen;
 
 /// Card / field fill of the v2 screens.
 const Color kClientSurface = Color(0xFF181818);
@@ -483,6 +485,183 @@ class ClientInlineMessage extends StatelessWidget {
               child: Text(action!),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A horizontal shelf of playlist cards (artwork, title, subtitle).
+class ClientPlaylistShelf extends StatelessWidget {
+  const ClientPlaylistShelf({
+    super.key,
+    required this.playlists,
+    required this.onOpen,
+    this.keyPrefix = 'playlist',
+  });
+
+  final List<ClientPlaylist> playlists;
+  final ValueChanged<ClientPlaylist> onOpen;
+
+  /// Prefix of each card's key (`<prefix>_<index>`), for tests.
+  final String keyPrefix;
+
+  static const double cardWidth = 128;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: cardWidth + 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: playlists.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, i) => ClientPlaylistCard(
+          key: ValueKey('${keyPrefix}_$i'),
+          playlist: playlists[i],
+          onTap: () => onOpen(playlists[i]),
+        ),
+      ),
+    );
+  }
+}
+
+class ClientPlaylistCard extends StatelessWidget {
+  const ClientPlaylistCard({
+    super.key,
+    required this.playlist,
+    required this.onTap,
+  });
+
+  final ClientPlaylist playlist;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    const double w = ClientPlaylistShelf.cardWidth;
+    final subtitle = playlist.owner ?? playlist.subtitle;
+    return RepaintBoundary(
+      child: SizedBox(
+        width: w,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox.square(
+                dimension: w,
+                child: playlist.artworkUrl == null
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: kClientSurface,
+                          borderRadius: BorderRadius.circular(
+                            UiUtils.artCorner(10),
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.queue_music_rounded,
+                            color: kClientGreen,
+                            size: 40,
+                          ),
+                        ),
+                      )
+                    : OptimizedImage(
+                        imageUrl: playlist.artworkUrl,
+                        width: w,
+                        height: w,
+                        cacheWidth: (w * dpr).round(),
+                        cacheHeight: (w * dpr).round(),
+                        borderRadius: BorderRadius.circular(
+                          UiUtils.artCorner(10),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                playlist.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppFonts.jostStyle(
+                  color: Colors.white,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (subtitle != null && subtitle.trim().isNotEmpty)
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.jostStyle(
+                    color: Colors.white54,
+                    fontSize: 11.5,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A colored tile of the Explore grid (a mood, a genre).
+class ClientTile extends StatelessWidget {
+  const ClientTile({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final Color color;
+  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Color.alphaBlend(color.withValues(alpha: 0.30), kClientSurface),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: color, width: 4),
+            ),
+          ),
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppFonts.jostStyle(
+                    color: Colors.white,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (icon != null)
+                Icon(
+                  icon,
+                  size: 18,
+                  color: Colors.white.withValues(alpha: 0.7),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

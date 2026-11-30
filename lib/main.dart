@@ -37,6 +37,7 @@ import 'core/services/window/window_geometry.dart';
 import 'core/services/window/window_geometry_listener.dart';
 import 'core/utils/ui_utils.dart';
 import 'package:nova_player/core/utils/l10n.dart';
+import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
 
 final dbInitializerProvider = FutureProvider<void>((ref) async {
   LoggerHelper.write('dbInitializerProvider: Initializing db and settings...');
@@ -197,6 +198,7 @@ void main(List<String> args) async {
   final Future<void> storeInit =
       LocalJsonStore.init(const [
         NovaFeatureSettingsNotifier.storeKey,
+        NavAppearanceNotifier.storeKey,
         LocalJsonSpotifyPrefsStore.storeKey,
       ]).catchError((e, s) {
         LoggerHelper.write('LocalJsonStore init error', e, s);

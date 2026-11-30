@@ -333,6 +333,18 @@ extension _SettingsSearch on _SettingsViewState {
           widget: const NavbarStyleTile(),
         ),
         SettingsSearchItem(
+          title: l10n.settingsGlassBars,
+          subtitle: l10n.settingsGlassBarsDesc,
+          category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
+          widget: const GlassBarsTile(),
+        ),
+        SettingsSearchItem(
+          title: l10n.settingsCustomizeBars,
+          subtitle: l10n.settingsCustomizeBarsDesc,
+          category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
+          widget: const NavCustomizeTile(),
+        ),
+        SettingsSearchItem(
           title: l10n.settingsPlayerStyle,
           subtitle: l10n.playerDesignDesc,
           category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',

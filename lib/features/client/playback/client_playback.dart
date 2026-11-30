@@ -4,9 +4,12 @@
 // with its YouTube id (OnlineStreamHook). Only the tapped track is resolved
 // up front; the rest of the queue keeps a placeholder path and is resolved
 // by the player right before it loads, so a long list costs one request,
-// and URLs that expired while queued are fetched again.
+// and URLs that expired while queued are fetched again. Rows without a
+// YouTube id (Spotify playlists and liked songs, trending titles) are
+// matched the same lazy way: one search when the row is about to play.
 
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +20,7 @@ import 'package:nova_player/features/playback/presentation/providers/playback/pl
 import 'package:nova_player/features/stars/data/star_models.dart';
 
 import '../data/models/client_models.dart';
+import '../data/title_cleaner.dart';
 import '../providers/client_providers.dart';
 import '../trending/trending_repository.dart';
 
@@ -87,11 +91,80 @@ ClientTrack trackForTopWeek(TopWeekItem item) {
   );
 }
 
-ClientTrack trackForTrending(TrendingItem item) => unmatchedTrack(
-  title: item.title,
-  artist: item.artist,
-  artworkUrl: item.artwork,
+/// The queued Song for a track without a YouTube id: a placeholder that the
+/// player matches and resolves right before it loads (see
+/// [ClientPlayback]'s refresher).
+Song pendingMatchSongFor(ClientTrack track) {
+  final song = Song()
+    ..path = OnlineStreamHook.pendingMatchPath(track.key)
+    ..title = track.title
+    ..artist = track.artistLine.isEmpty ? null : track.artistLine
+    ..album = track.album
+    ..artPath = track.artworkUrl
+    ..duration = track.duration?.inMilliseconds
+    ..dateAdded = DateTime.now();
+  OnlineStreamHook.markPendingMatch(song, track.key);
+  _unmatchedTracks[song] = track;
+  return song;
+}
+
+/// The Client track behind each still unmatched queued Song.
+final Expando<ClientTrack> _unmatchedTracks = Expando<ClientTrack>(
+  'nova.unmatchedTrack',
 );
+
+/// A trending row as shown and as searched: Telegram and YouTube titles
+/// carry channel links, @handles, "Official Video" and remix credits, so
+/// they go through the title cleaner first. A remix keeps "(Remix)" in its
+/// title so the matcher only accepts a remix.
+@immutable
+class TrendingDisplay {
+  const TrendingDisplay({
+    required this.title,
+    required this.artist,
+    required this.isRemix,
+    this.remixBy,
+  });
+
+  final String title;
+
+  /// Primary and featured artists, comma-separated; empty when the source
+  /// only named a channel or link.
+  final String artist;
+  final bool isRemix;
+  final String? remixBy;
+
+  /// The title the YouTube Music search is matched against.
+  String get searchTitle => isRemix ? '$title (Remix)' : title;
+
+  static final Map<String, TrendingDisplay> _cache = {};
+
+  /// Cleans [item]'s title and artist (cached: rows rebuild often).
+  factory TrendingDisplay.of(TrendingItem item) {
+    final key = '${item.title}\u0000${item.artist}';
+    final hit = _cache[key];
+    if (hit != null) return hit;
+    final c = cleanTitle(item.title, rawArtist: item.artist);
+    final title = c.title.isEmpty ? item.title.trim() : c.title;
+    final display = TrendingDisplay(
+      title: title,
+      artist: [...c.artists, ...c.featured].join(', '),
+      isRemix: c.isRemix,
+      remixBy: c.remixBy,
+    );
+    if (_cache.length > 600) _cache.clear();
+    return _cache[key] = display;
+  }
+}
+
+ClientTrack trackForTrending(TrendingItem item) {
+  final d = TrendingDisplay.of(item);
+  return unmatchedTrack(
+    title: d.searchTitle,
+    artist: d.artist.split(', ').first,
+    artworkUrl: item.artwork,
+  );
+}
 
 class ClientPlayback {
   ClientPlayback(this._ref) {
@@ -101,18 +174,29 @@ class ClientPlayback {
   final Ref _ref;
 
   Future<bool> _refresh(Song song, {bool force = false}) async {
-    final id = OnlineStreamHook.videoIdOf(song);
-    if (id == null) return true;
     final repo = _ref.read(streamRepositoryProvider);
     final quality = _ref.read(currentAudioQualityProvider);
+    if (OnlineStreamHook.pendingMatchOf(song) != null) {
+      final track = _unmatchedTracks[song];
+      if (track == null) return false;
+      // Throws TrackNotPlayable when no convincing match exists.
+      final (playable, stream) = await repo.resolveTrack(track, quality);
+      OnlineStreamHook.mark(song, playable.ytVideoId!);
+      _unmatchedTracks[song] = null;
+      song.path = stream.url.toString();
+      return true;
+    }
+    final id = OnlineStreamHook.videoIdOf(song);
+    if (id == null) return true;
     final stream = await repo.resolve(id, quality, forceRefresh: force);
     song.path = stream.url.toString();
     return true;
   }
 
   /// Plays [entries] from [index]. Only the tapped entry is matched and
-  /// resolved now; online entries without a YouTube id elsewhere in the
-  /// list are left out (matching every row would cost a search each).
+  /// resolved now. Online entries without a YouTube id elsewhere in the
+  /// list are queued as placeholders and matched right before they play
+  /// (one search each, and only for rows that actually play).
   Future<ClientPlayResult> play(
     List<ClientQueueEntry> entries,
     int index,
@@ -151,6 +235,8 @@ class ClientPlayback {
         queue.add(e.local!);
       } else if (e.track!.isPlayable) {
         queue.add(onlineSongFor(e.track!));
+      } else {
+        queue.add(pendingMatchSongFor(e.track!));
       }
     }
     _ref
@@ -161,6 +247,54 @@ class ClientPlayback {
 
   Future<ClientPlayResult> playTracks(List<ClientTrack> tracks, int index) =>
       play([for (final t in tracks) ClientQueueEntry.online(t)], index);
+
+  /// Plays [tracks] in a random order (the Shuffle button of a playlist).
+  Future<ClientPlayResult> shuffleTracks(
+    List<ClientTrack> tracks, {
+    Random? random,
+  }) {
+    if (tracks.isEmpty) return Future.value(ClientPlayResult.notPlayable);
+    final shuffled = List<ClientTrack>.of(tracks)..shuffle(random);
+    return playTracks(shuffled, 0);
+  }
+
+  /// Starts a YouTube Music radio seeded by [seed] (matched first when it
+  /// has no YouTube id). The seed itself leads the queue.
+  Future<ClientPlayResult> startRadio(ClientTrack seed) async {
+    if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
+    List<ClientTrack> radio;
+    try {
+      radio = await _ref.read(catalogRepositoryProvider).radio(seed);
+    } catch (e) {
+      debugPrint('client: radio for ${seed.title} failed: $e');
+      radio = const [];
+    }
+    if (radio.isEmpty) return ClientPlayResult.notPlayable;
+    final seedId = radio.first.ytVideoId;
+    final tracks = seed.isPlayable && seed.ytVideoId != seedId
+        ? [seed, ...radio.where((t) => t.ytVideoId != seed.ytVideoId)]
+        : radio;
+    return playTracks(tracks, 0);
+  }
+
+  /// A mood station: the YouTube Music songs for [query], then a radio
+  /// from the first of them. When the radio is unavailable the search
+  /// results themselves are the queue.
+  Future<ClientPlayResult> startMoodStation(String query) async {
+    if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
+    List<ClientTrack> songs;
+    try {
+      songs = await _ref.read(catalogRepositoryProvider).ytm.searchSongs(query);
+    } catch (e) {
+      debugPrint('client: mood station "$query" failed: $e');
+      return ClientPlayResult.notPlayable;
+    }
+    songs = songs.where((t) => t.isPlayable).toList();
+    if (songs.isEmpty) return ClientPlayResult.notPlayable;
+    final radio = await startRadio(songs.first);
+    if (radio != ClientPlayResult.notPlayable) return radio;
+    return playTracks(songs, 0);
+  }
 
   /// Plays a Top-of-the-week list: `lc:` entries the user has on this phone
   /// play the local file, the rest stream.

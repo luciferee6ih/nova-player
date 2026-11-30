@@ -29,6 +29,14 @@ import 'package:nova_player/features/stars/presentation/weekly_star_button.dart'
 import 'package:nova_player/features/stars/providers/stars_providers.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/ui/android/shell/music_bar/fluid_player_motion.dart';
+import 'package:nova_player/core/motion/app_routes.dart';
+import 'package:nova_player/features/client/data/models/client_models.dart';
+import 'package:nova_player/features/client/playback/client_playback.dart';
+import 'package:nova_player/features/client/presentation/client_play_feedback.dart';
+import 'package:nova_player/ui/android/player/equalizer/android_equalizer_screen.dart';
+import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
+import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
+import 'quality_details_sheet.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 
 import 'position_reporter.dart';
@@ -127,7 +135,7 @@ class _V2PlayerLayoutState extends ConsumerState<V2PlayerLayout> {
           fit: StackFit.expand,
           children: [
             fade(
-              _V2Background(accent: accent),
+              _V2Backdrop(song: song, accent: accent),
               FluidSectionMotion.backgroundFill,
             ),
             SafeArea(
@@ -219,6 +227,58 @@ class _V2PlayerLayoutState extends ConsumerState<V2PlayerLayout> {
           ],
         );
       },
+    );
+  }
+}
+
+/// The v2 player's background: Beat Glass when it is the chosen player
+/// background, else the cover blurred full-screen under a dark veil (as the
+/// classic player draws it), else the accent gradient. With Reduce effects
+/// (slower phones) it is always the plain gradient: no blur, no decode.
+class _V2Backdrop extends ConsumerWidget {
+  const _V2Backdrop({required this.song, required this.accent});
+  final Song song;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (reduce, beatGlass) = ref.watch(
+      novaFeatureSettingsProvider.select(
+        (s) => (s.reduceEffectsActive, s.beatGlass),
+      ),
+    );
+    final darkness = ref.watch(
+      settingsProvider.select(
+        (s) => s.musicDarkness.isNaN ? 0.62 : s.musicDarkness,
+      ),
+    );
+    if (beatGlass) {
+      // Beat Glass has its own still frame for Reduce effects.
+      return RepaintBoundary(
+        child: BeatGlassBackground(
+          key: const ValueKey('v2_beat_glass'),
+          artPath: song.artPath,
+          darkness: darkness,
+        ),
+      );
+    }
+    final art = song.artPath;
+    if (reduce || art == null || art.isEmpty) {
+      return _V2Background(accent: accent);
+    }
+    return RepaintBoundary(
+      child: Stack(
+        key: const ValueKey('v2_blurred_art'),
+        fit: StackFit.expand,
+        children: [
+          BlurredBackgroundArt(song: song, zoom: 1.08),
+          ColoredBox(
+            color: Colors.black.withValues(
+              alpha: darkness.clamp(0.45, 0.85).toDouble(),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -784,6 +844,15 @@ Future<void> showV2MoreSheet({
             _showLyricsOffset(context, song);
           case V2MoreAction.share:
             break; // Handled inside the sheet.
+          case V2MoreAction.equalizer:
+            Navigator.of(
+              context,
+              rootNavigator: true,
+            ).push(riseRoute<void>(const AndroidEqualizerScreen()));
+          case V2MoreAction.quality:
+            showQualityDetailsSheet(context, song);
+          case V2MoreAction.startRadio:
+            _startRadioFrom(context, song);
         }
       },
     ),
@@ -842,7 +911,40 @@ void _showLyricsOffset(BuildContext context, Song song) {
   );
 }
 
-enum V2MoreAction { lyrics, queue, sleepTimer, lyricsOffset, share, options }
+/// A YouTube Music radio from the playing song (online songs by their
+/// video id; library songs are matched by title and artist first).
+void _startRadioFrom(BuildContext context, Song song) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final id = OnlineStreamHook.videoIdOf(song);
+  final artists = song.artist == null || song.artist!.isEmpty
+      ? const <ClientArtistRef>[]
+      : [ClientArtistRef(song.artist!)];
+  final seed = id != null
+      ? ClientTrack(
+          title: song.title,
+          artists: artists,
+          ytVideoId: id,
+          source: ClientSource.ytm,
+        )
+      : unmatchedTrack(title: song.title, artist: song.artist ?? '');
+  runClientPlay(
+    context,
+    song.title,
+    () => container.read(clientPlaybackProvider).startRadio(seed),
+  );
+}
+
+enum V2MoreAction {
+  lyrics,
+  queue,
+  startRadio,
+  equalizer,
+  quality,
+  sleepTimer,
+  lyricsOffset,
+  share,
+  options,
+}
 
 /// Frosted sheet with the player's secondary actions. The blur is skipped
 /// (solid fill instead) with Reduce effects on.
@@ -866,6 +968,14 @@ class V2MoreSheet extends ConsumerWidget {
     final items = <(V2MoreAction, IconData, String)>[
       (V2MoreAction.queue, LucideIcons.listMusic, l10n.queue),
       (V2MoreAction.lyrics, LucideIcons.micVocal, l10n.lyrics),
+      (V2MoreAction.startRadio, LucideIcons.radio, l10n.playerMenuStartRadio),
+      (V2MoreAction.equalizer, LucideIcons.slidersVertical, l10n.equalizer),
+      if (!online)
+        (
+          V2MoreAction.quality,
+          LucideIcons.audioWaveform,
+          l10n.playerMenuQuality,
+        ),
       (V2MoreAction.sleepTimer, LucideIcons.timer, l10n.playerMenuSleepTimer),
       if (!online)
         (
@@ -875,8 +985,14 @@ class V2MoreSheet extends ConsumerWidget {
         ),
       if (!online)
         (V2MoreAction.share, LucideIcons.share2, l10n.playerMenuShare),
+      // The full song menu of the classic player (add to playlist, album,
+      // artist, edit tags, delete…): library songs only.
       if (!online)
-        (V2MoreAction.options, LucideIcons.info, l10n.playerMenuSongInfo),
+        (
+          V2MoreAction.options,
+          LucideIcons.ellipsis,
+          l10n.playerMenuMoreOptions,
+        ),
     ];
 
     final Widget content = Container(
@@ -954,30 +1070,42 @@ class V2MoreSheet extends ConsumerWidget {
                 const SizedBox(height: 10),
                 Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
                 const SizedBox(height: 6),
-                for (final (action, icon, label) in items)
-                  ListTile(
-                    key: ValueKey('v2_more_${action.name}'),
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (action, icon, label) in items)
+                          ListTile(
+                            key: ValueKey('v2_more_${action.name}'),
+                            dense: true,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            leading: Icon(icon, color: Colors.white, size: 21),
+                            title: Text(
+                              label,
+                              style: AppFonts.jostStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            onTap: () {
+                              AppHaptics.light();
+                              if (action == V2MoreAction.share) {
+                                ref
+                                    .read(playbackProvider.notifier)
+                                    .shareSong(song);
+                              }
+                              onAction(action);
+                            },
+                          ),
+                      ],
                     ),
-                    leading: Icon(icon, color: Colors.white, size: 21),
-                    title: Text(
-                      label,
-                      style: AppFonts.jostStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    onTap: () {
-                      AppHaptics.light();
-                      if (action == V2MoreAction.share) {
-                        ref.read(playbackProvider.notifier).shareSong(song);
-                      }
-                      onAction(action);
-                    },
                   ),
+                ),
               ],
             ),
           ),

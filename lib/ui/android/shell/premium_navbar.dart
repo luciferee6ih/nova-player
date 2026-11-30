@@ -7,21 +7,31 @@ import 'package:nova_player/features/settings/presentation/providers/settings_no
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/core/utils/responsive.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nova_player/ui/navigation/models/nav_config.dart';
 import '../widgets/premium_section.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 
 class PremiumNavbar extends ConsumerWidget {
+  /// Index into [order] of the selected tab.
   final int currentIndex;
+
+  /// Called with the index into [order] of the tapped tab.
   final Function(int) onTap;
 
-  static final GlobalKey _homeKey = GlobalKey(debugLabel: 'nav_home');
-  static final GlobalKey _songsKey = GlobalKey(debugLabel: 'nav_songs');
-  static final GlobalKey _libraryKey = GlobalKey(debugLabel: 'nav_library');
+  /// The tabs in the user's order (Home, Songs, Library and Client).
+  final List<OfflineTab> order;
+
+  static final Map<OfflineTab, GlobalKey> _keys = {
+    for (final t in OfflineTab.values)
+      t: GlobalKey(debugLabel: 'nav_${t.name}'),
+  };
 
   const PremiumNavbar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.order = kDefaultOfflineTabOrder,
   });
 
   @override
@@ -42,6 +52,7 @@ class PremiumNavbar extends ConsumerWidget {
     final double navIconSize =
         (isCompact ? AppIcons.navbarIcon * 0.78 : AppIcons.navbarIcon).s;
     final double navFontSize = (isCompact ? 14.0 : 17.0).ts;
+    final int selected = currentIndex.clamp(0, order.length - 1);
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -56,35 +67,32 @@ class PremiumNavbar extends ConsumerWidget {
           builder: (context, constraints) {
             final double gapSize = 6.s;
 
-            final home = _NavItem(
-              key: _homeKey,
-              iconPath: AppIcons.home,
-              label: l10n.home,
-              isSelected: currentIndex == 0,
-              accentColor: accentColor,
-              iconSize: navIconSize,
-              fontSize: navFontSize,
-            );
-
-            final songs = _NavItem(
-              key: _songsKey,
-              iconPath: AppIcons.songs,
-              label: l10n.songs,
-              isSelected: currentIndex == 1,
-              accentColor: accentColor,
-              iconSize: navIconSize,
-              fontSize: navFontSize,
-            );
-
-            final library = _NavItem(
-              key: _libraryKey,
-              iconPath: AppIcons.library,
-              label: l10n.library,
-              isSelected: currentIndex == 2,
-              accentColor: accentColor,
-              iconSize: navIconSize,
-              fontSize: navFontSize,
-            );
+            // [showLabel] is false for the tabs of a section shared by
+            // three: there is no room for three labels side by side.
+            _NavItem item(int index, {bool showLabel = true}) {
+              final tab = order[index];
+              return _NavItem(
+                key: _keys[tab],
+                iconPath: switch (tab) {
+                  OfflineTab.home => AppIcons.home,
+                  OfflineTab.replay => AppIcons.songs,
+                  OfflineTab.library => AppIcons.library,
+                  OfflineTab.client => null,
+                },
+                icon: tab == OfflineTab.client ? LucideIcons.radioTower : null,
+                label: switch (tab) {
+                  OfflineTab.home => l10n.home,
+                  OfflineTab.replay => l10n.songs,
+                  OfflineTab.library => l10n.library,
+                  OfflineTab.client => l10n.navClient,
+                },
+                showLabel: showLabel,
+                isSelected: index == selected,
+                accentColor: accentColor,
+                iconSize: navIconSize,
+                fontSize: navFontSize,
+              );
+            }
 
             const leftEnd = BorderRadius.only(
               topLeft: Radius.circular(36),
@@ -110,109 +118,99 @@ class PremiumNavbar extends ConsumerWidget {
               width: gapSize,
             );
 
-            // One of the two tabs sharing the wide, unselected section.
-            Widget half(int index, Widget item) => Expanded(
+            // One of the tabs sharing an unselected section.
+            Widget part(int index, {required bool showLabel}) => Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: tap(index),
                 child: Container(
                   height: double.infinity,
                   alignment: Alignment.center,
-                  child: item,
+                  child: item(index, showLabel: showLabel),
                 ),
               ),
             );
 
-            // The selected tab gets a section of its own; the other two
-            // share one, except with Songs selected, where all three stand
-            // alone.
-            List<Widget> children;
-            if (currentIndex == 0) {
-              children = [
-                PremiumSection(
+            // The selected tab gets a section of its own; the tabs before
+            // it share one section and the tabs after it another. A lone
+            // unselected tab stands in its own section.
+            final before = [for (int i = 0; i < selected; i++) i];
+            final after = [for (int i = selected + 1; i < order.length; i++) i];
+            final bool hasBefore = before.isNotEmpty;
+            final bool hasAfter = after.isNotEmpty;
+            Widget group(
+              List<int> tabs, {
+              required String heroTag,
+              required BorderRadius radius,
+              bool leftBorder = false,
+              bool rightBorder = false,
+            }) {
+              if (tabs.length == 1) {
+                return PremiumSection(
                   flex: 3,
-                  heroTag: 'nav_morph_1',
-                  isSelected: true,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  onTap: tap(0),
-                  borderRadius: leftEnd,
-                  child: home,
-                ),
-                gap(),
-                PremiumSection(
-                  flex: 6,
-                  heroTag: 'nav_morph_2',
-                  isSelected: false,
-                  showLeftBorder: true,
-                  showShadow: false,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  borderRadius: rightEnd,
-                  child: Row(children: [half(1, songs), half(2, library)]),
-                ),
-              ];
-            } else if (currentIndex == 1) {
-              children = [
-                PremiumSection(
-                  flex: 3,
-                  heroTag: 'nav_morph_1',
+                  heroTag: heroTag,
                   isSelected: false,
                   useBlur: useBlur,
                   keepSurfaceOnDisableBlur: true,
-                  onTap: tap(0),
-                  borderRadius: leftEnd,
-                  child: home,
+                  onTap: tap(tabs.single),
+                  borderRadius: radius,
+                  child: item(tabs.single),
+                );
+              }
+              return PremiumSection(
+                flex: 3 * tabs.length,
+                heroTag: heroTag,
+                isSelected: false,
+                showLeftBorder: leftBorder,
+                showRightBorder: rightBorder,
+                showShadow: false,
+                useBlur: useBlur,
+                keepSurfaceOnDisableBlur: true,
+                borderRadius: radius,
+                child: Row(
+                  children: [
+                    for (final i in tabs) part(i, showLabel: tabs.length < 3),
+                  ],
                 ),
-                gap(),
-                PremiumSection(
-                  flex: 3,
-                  heroTag: 'nav_morph_2',
-                  isSelected: true,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  onTap: tap(1),
-                  borderRadius: BorderRadius.circular(12),
-                  child: songs,
-                ),
-                gap(),
-                PremiumSection(
-                  flex: 3,
-                  heroTag: 'nav_morph_3',
-                  isSelected: false,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  onTap: tap(2),
-                  borderRadius: rightEnd,
-                  child: library,
-                ),
-              ];
-            } else {
-              children = [
-                PremiumSection(
-                  flex: 6,
-                  heroTag: 'nav_morph_1',
-                  isSelected: false,
-                  showRightBorder: true,
-                  showShadow: false,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  borderRadius: leftEnd,
-                  child: Row(children: [half(0, home), half(1, songs)]),
-                ),
-                gap(),
-                PremiumSection(
-                  flex: 3,
-                  heroTag: 'nav_morph_2',
-                  isSelected: true,
-                  useBlur: useBlur,
-                  keepSurfaceOnDisableBlur: true,
-                  onTap: tap(2),
-                  borderRadius: rightEnd,
-                  child: library,
-                ),
-              ];
+              );
             }
+
+            final List<Widget> children = [
+              if (hasBefore) ...[
+                group(
+                  before,
+                  heroTag: 'nav_morph_1',
+                  radius: leftEnd,
+                  rightBorder: true,
+                ),
+                gap(),
+              ],
+              PremiumSection(
+                flex: 3,
+                heroTag: 'nav_morph_2',
+                isSelected: true,
+                useBlur: useBlur,
+                keepSurfaceOnDisableBlur: true,
+                onTap: tap(selected),
+                borderRadius: !hasBefore && !hasAfter
+                    ? BorderRadius.circular(36)
+                    : !hasBefore
+                    ? leftEnd
+                    : !hasAfter
+                    ? rightEnd
+                    : BorderRadius.circular(12),
+                child: item(selected),
+              ),
+              if (hasAfter) ...[
+                gap(),
+                group(
+                  after,
+                  heroTag: 'nav_morph_3',
+                  radius: rightEnd,
+                  leftBorder: true,
+                ),
+              ],
+            ];
 
             return BackdropGroup(child: Row(children: children));
           },
@@ -223,7 +221,9 @@ class PremiumNavbar extends ConsumerWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  final String iconPath;
+  final String? iconPath;
+  final IconData? icon;
+  final bool showLabel;
   final String label;
   final bool isSelected;
   final Color accentColor;
@@ -233,6 +233,8 @@ class _NavItem extends StatelessWidget {
   const _NavItem({
     super.key,
     required this.iconPath,
+    this.icon,
+    this.showLabel = true,
     required this.label,
     required this.isSelected,
     required this.accentColor,
@@ -245,7 +247,7 @@ class _NavItem extends StatelessWidget {
     final inactiveColor = Colors.white.withOpacity(0.4);
     final targetColor = isSelected ? accentColor : inactiveColor;
 
-    return Row(
+    final Widget row = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         AnimatedScale(
@@ -257,8 +259,15 @@ class _NavItem extends StatelessWidget {
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
             builder: (context, color, child) {
+              if (iconPath == null) {
+                return Icon(
+                  icon,
+                  size: iconSize,
+                  color: color ?? inactiveColor,
+                );
+              }
               return SvgPicture.asset(
-                iconPath,
+                iconPath!,
                 colorFilter: ColorFilter.mode(
                   color ?? inactiveColor,
                   BlendMode.srcIn,
@@ -269,22 +278,32 @@ class _NavItem extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            style: AppFonts.jostStyle(
-              textStyle: const TextStyle(inherit: false),
-              color: targetColor,
-              fontSize: fontSize,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              letterSpacing: 0.2,
+        if (showLabel) const SizedBox(width: 8),
+        if (showLabel)
+          Flexible(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              style: AppFonts.jostStyle(
+                textStyle: const TextStyle(inherit: false),
+                color: targetColor,
+                fontSize: fontSize,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: 0.2,
+              ),
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-        ),
       ],
     );
+    // Icon-only tabs still say what they are.
+    return showLabel
+        ? row
+        : Semantics(
+            button: true,
+            selected: isSelected,
+            label: label,
+            child: Tooltip(message: label, child: row),
+          );
   }
 }

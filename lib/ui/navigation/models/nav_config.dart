@@ -2,7 +2,17 @@ import 'package:flutter/foundation.dart';
 
 enum NavMode { offline, client }
 
+/// The tabs of the offline (main) bar. [replay] is the Songs tab: the
+/// owner's plan called that slot "Replay"; NOVA shows the Songs list there.
 enum OfflineTab { home, replay, library, client }
+
+/// The offline tabs in their shipped order.
+const List<OfflineTab> kDefaultOfflineTabOrder = [
+  OfflineTab.home,
+  OfflineTab.replay,
+  OfflineTab.library,
+  OfflineTab.client,
+];
 
 enum ClientTab { home, explore, radio, library, search }
 
@@ -14,13 +24,63 @@ class NavAppearance {
     this.blurSigma = 14.0,
     this.tintOpacity = 0.55,
     this.cornerRadius = 28.0,
-    this.offlineTabOrder = const [
-      OfflineTab.home,
-      OfflineTab.replay,
-      OfflineTab.library,
-      OfflineTab.client,
-    ],
+    this.offlineTabOrder = kDefaultOfflineTabOrder,
   });
+
+  /// What a fresh install gets: the glass look (drawn only where the phone
+  /// is fast enough and Reduce effects is off; solid elsewhere).
+  static const NavAppearance initial = NavAppearance(
+    glassEnabled: true,
+    tintOpacity: 0.40,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'glassEnabled': glassEnabled,
+    'showLabels': showLabels,
+    'blurSigma': blurSigma,
+    'tintOpacity': tintOpacity,
+    'cornerRadius': cornerRadius,
+    'offlineTabOrder': [for (final t in offlineTabOrder) t.name],
+  };
+
+  /// Reads a stored value; anything missing or malformed falls back to
+  /// [initial], and a tab order that is not all four tabs exactly once
+  /// falls back to the default order.
+  factory NavAppearance.fromJson(Map<String, dynamic> json) {
+    double readNum(String key, double fallback, double min, double max) {
+      final v = json[key];
+      return v is num && v.isFinite
+          ? v.toDouble().clamp(min, max).toDouble()
+          : fallback;
+    }
+
+    final rawOrder = json['offlineTabOrder'];
+    var order = kDefaultOfflineTabOrder;
+    if (rawOrder is List) {
+      final parsed = <OfflineTab>[
+        for (final name in rawOrder)
+          for (final t in OfflineTab.values)
+            if (t.name == name) t,
+      ];
+      if (parsed.length == OfflineTab.values.length &&
+          parsed.toSet().length == OfflineTab.values.length) {
+        order = List.unmodifiable(parsed);
+      }
+    }
+    const d = initial;
+    return NavAppearance(
+      glassEnabled: json['glassEnabled'] is bool
+          ? json['glassEnabled'] as bool
+          : d.glassEnabled,
+      showLabels: json['showLabels'] is bool
+          ? json['showLabels'] as bool
+          : d.showLabels,
+      blurSigma: readNum('blurSigma', d.blurSigma, 4, 24),
+      tintOpacity: readNum('tintOpacity', d.tintOpacity, 0.15, 0.85),
+      cornerRadius: readNum('cornerRadius', d.cornerRadius, 16, 36),
+      offlineTabOrder: order,
+    );
+  }
 
   final bool glassEnabled;
   final bool showLabels;
