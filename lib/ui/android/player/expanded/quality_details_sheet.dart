@@ -25,6 +25,8 @@ import 'package:nova_player/features/settings/presentation/providers/settings_no
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/ui/widgets/common/player_scale.dart';
 import 'package:nova_player/ui/widgets/player/quality_badge.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
+import 'package:nova_player/core/utils/ui_utils.dart';
 
 part 'quality_details_widgets.dart';
 
@@ -591,7 +593,7 @@ class _QualityDetailsSheetState extends ConsumerState<_QualityDetailsSheet>
                   if (info.channels > 0)
                     (l10n.channels, _channelLabel(l10n, info.channels)),
                   if ((song.duration ?? 0) > 0)
-                    (l10n.duration, _duration(song.duration!)),
+                    (l10n.duration, _duration(song.duration!, l10n.localeName)),
                   if (_fileSize != null) (l10n.fileSize, _bytes(_fileSize!)),
                 ],
               ),
@@ -855,12 +857,11 @@ class _QualityDetailsSheetState extends ConsumerState<_QualityDetailsSheet>
   static String _capitalize(String s) =>
       s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-  static String _duration(int ms) {
-    final d = Duration(milliseconds: ms);
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
-  }
+  static String _duration(int ms, String localeName) =>
+      UiUtils.formatPlaybackDuration(
+        Duration(milliseconds: ms),
+        digits: UiUtils.digitsOfLocale(localeName),
+      );
 
   static String _bytes(int bytes) {
     if (bytes >= 1024 * 1024) {

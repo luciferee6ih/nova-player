@@ -5,6 +5,7 @@ import 'squiggly_slider/slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
 import 'package:nova_player/features/settings/domain/progress_bar_style.dart';
 
 class ExpressiveSlider extends ConsumerStatefulWidget {
@@ -51,7 +52,8 @@ class _ExpressiveSliderState extends ConsumerState<ExpressiveSlider> {
   double? _dragValue;
 
   String _formatDuration(Duration duration) {
-    return UiUtils.formatPlaybackDuration(
+    return UiUtils.clock(
+      context,
       duration,
       showHours: widget.duration.inHours > 0,
     );
@@ -81,7 +83,7 @@ class _ExpressiveSliderState extends ConsumerState<ExpressiveSlider> {
         mainAxisAlignment: isRightAligned
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
-        children: durationStr.characters.map((char) {
+        children: stripBidiIsolates(durationStr).characters.map((char) {
           return SizedBox(
             width: char == ':' ? 5 : 9,
             child: AnimatedSwitcher(

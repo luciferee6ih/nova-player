@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/ui/widgets/sheets/app_bottom_sheet.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
+import 'package:nova_player/core/utils/ui_utils.dart';
 
 class SongDetailsBottomSheet extends StatelessWidget {
   final Song song;
@@ -15,7 +17,10 @@ class SongDetailsBottomSheet extends StatelessWidget {
     final d = Duration(milliseconds: ms);
     final minutes = d.inMinutes;
     final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    return localizeClock(
+      '$minutes:$seconds',
+      UiUtils.digitsOfLocale(l10n.localeName),
+    );
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/core/utils/l10n.dart';
 import 'package:nova_player/features/analyze/domain/analyze_models.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
 
 /// Shared building blocks for the NOVA Analyze report: one section header
 /// style, one card surface, and the locale-aware labels every section uses.
@@ -103,6 +104,8 @@ String analyzeLocale(BuildContext context) =>
 /// "12h 34m" / "34m", in the app's language.
 String formatListeningTime(BuildContext context, int ms) {
   final totalMinutes = (ms / 60000).round();
+  final persian = persianTotalMinutes(totalMinutes, context.l10n.localeName);
+  if (persian != null) return persian;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
   if (hours > 0) return context.l10n.durationHoursMinutes(hours, minutes);

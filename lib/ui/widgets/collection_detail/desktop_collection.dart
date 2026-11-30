@@ -389,12 +389,8 @@ class _DesktopSongRowState extends ConsumerState<_DesktopSongRow> {
     showEqualizerAndTechnicalInfoOptions: false,
   );
 
-  String _duration() {
-    final d = Duration(milliseconds: widget.song.duration ?? 0);
-    final minutes = d.inMinutes.toString().padLeft(2, '0');
-    final seconds = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
+  String _duration() =>
+      UiUtils.clock(context, Duration(milliseconds: widget.song.duration ?? 0));
 
   @override
   Widget build(BuildContext context) {

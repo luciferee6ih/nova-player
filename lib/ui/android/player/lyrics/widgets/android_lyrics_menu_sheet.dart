@@ -27,6 +27,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'lyrics_gestures_tutorial_sheet.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/core/services/haptics/haptic_snack_bar.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
+import 'package:nova_player/core/utils/ui_utils.dart';
 
 part 'lyrics_menu_widgets.dart';
 
@@ -97,12 +99,8 @@ class _LyricsMenuSheetContent extends ConsumerWidget {
     };
   }
 
-  String _formatDuration(int durationMs) {
-    final duration = Duration(milliseconds: durationMs);
-    final minutes = duration.inMinutes.toString().padLeft(2, '0');
-    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
+  String _formatDuration(BuildContext context, int durationMs) =>
+      UiUtils.clock(context, Duration(milliseconds: durationMs));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -178,7 +176,7 @@ class _LyricsMenuSheetContent extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${artistAlbumLabel(song, l10n, showAlbum: showAlbum)} • ${_formatDuration(song.duration ?? 0)}',
+                            '${artistAlbumLabel(song, l10n, showAlbum: showAlbum)} • ${_formatDuration(context, song.duration ?? 0)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppFonts.jostStyle(

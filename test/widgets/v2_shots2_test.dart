@@ -50,6 +50,10 @@ import 'package:nova_player/ui/android/player/expanded/v2_player_layout.dart';
 import 'package:nova_player/ui/android/shell/pill_navbar.dart';
 import 'package:nova_player/ui/android/tabs/home/android_home_tab.dart';
 
+import 'package:nova_player/features/client/mrtehran/mrt_models.dart';
+import 'package:nova_player/features/client/mrtehran/mrt_providers.dart';
+import 'package:nova_player/features/client/mrtehran/mrt_repository.dart';
+import 'package:nova_player/features/client/mrtehran/mrt_views.dart';
 import 'package:nova_player/features/client/presentation/client_playlist_page.dart';
 import 'package:nova_player/features/client/presentation/client_widgets.dart';
 import 'package:nova_player/features/client/providers/client_nav_provider.dart';
@@ -744,6 +748,149 @@ Widget _withClientBar(ClientTab tab, {bool glass = true}) => Scaffold(
   ),
 );
 
+// ---- v1.3 MrTehran fixtures (fake data shaped like /v1/mrt/* answers) ----
+
+MrtTrack _mt(
+  String id,
+  String title,
+  String artist,
+  int art, {
+  int sec = 214,
+}) => MrtTrack(
+  id: id,
+  title: title,
+  artist: artist,
+  audio: 'https://cdnmrtehran.ir/media/mp3s/$id.mp3',
+  artwork: _art(art),
+  thumbnail: _art(art),
+  duration: Duration(seconds: sec),
+  plays: 120345,
+);
+
+MrtPlaylist _mp(String id, String name, int art) =>
+    MrtPlaylist(id: id, name: name, thumbnail: _art(art), followers: 6807);
+
+final _mrtHome = MrtHome([
+  MrtShelf(
+    id: 'slider',
+    kind: MrtShelfKind.tracks,
+    tracks: [
+      _mt('S1', 'گل گل', 'فرزاد فرزین', 1),
+      _mt('S2', 'بی‌خیال دنیا', 'محسن چاوشی', 2),
+      _mt('S3', 'قلب من', 'شادمهر عقیلی', 3),
+    ],
+  ),
+  MrtShelf(
+    id: 'newTracks',
+    kind: MrtShelfKind.tracks,
+    tracks: [
+      _mt('N1', 'بارون', 'رضا بهرام', 4),
+      _mt('N2', 'دلم تنگه', 'محسن یگانه', 5),
+      _mt('N3', 'خداحافظ', 'سیروان خسروی', 6),
+      _mt('N4', 'پاییز', 'حامد همایون', 7),
+      _mt('N5', 'ستاره', 'احسان خواجه‌امیری', 8),
+      _mt('N6', 'بی تو', 'مسعود صادقلو', 9),
+      _mt('N7', 'ماه من', 'بهنام بانی', 10),
+      _mt('N8', 'رویای شیرین', 'محمد علیزاده', 11),
+    ],
+  ),
+  MrtShelf(
+    id: 'weeklyTopSongs',
+    kind: MrtShelfKind.tracks,
+    tracks: [
+      _mt('W1', 'دلبر', 'علی یاسینی', 12),
+      _mt('W2', 'عاشقانه', 'ماکان بند', 1),
+      _mt('W3', 'شب آخر', 'مهراد هیدن', 2),
+      _mt('W4', 'ای جان', 'حجت اشرف‌زاده', 3),
+    ],
+  ),
+  MrtShelf(
+    id: 'topPlaylists',
+    kind: MrtShelfKind.playlists,
+    playlists: [
+      _mp('Pl1', 'کنسرت زنده', 4),
+      _mp('Pl2', 'کرمانشاهی', 5),
+      _mp('Pl3', 'آبان ۱۴۰۵', 6),
+    ],
+  ),
+]);
+
+final _mrtSearch = MrtSearchResults(
+  tracks: [
+    _mt('Q1', 'دلم تنگه', 'محسن یگانه', 5),
+    _mt('Q2', 'بهت قول میدم', 'محسن یگانه', 7, sec: 245),
+    _mt('Q3', 'ناشناس', 'محسن یگانه', 9, sec: 198),
+    _mt('Q4', 'قلب تنها', 'محسن یگانه', 11, sec: 231),
+  ],
+  artists: [
+    MrtArtist(
+      id: 'Ar1',
+      name: 'محسن یگانه',
+      wallpaper: _art(5),
+      followers: 154000,
+    ),
+    MrtArtist(id: 'Ar2', name: 'رضا بهرام', wallpaper: _art(4)),
+  ],
+  albums: [
+    MrtAlbum(
+      id: 'Al1',
+      title: 'ناشناس',
+      artist: 'محسن یگانه',
+      artwork: _art(9),
+    ),
+  ],
+  playlists: [_mp('Pl7', 'بهترین‌های یگانه', 2)],
+);
+
+final _mrtArtist = MrtArtistPage(
+  artist: MrtArtist(
+    id: 'Ar1',
+    name: 'محسن یگانه',
+    wallpaper: _art(5),
+    followers: 154000,
+  ),
+  topSongs: _mrtSearch.tracks,
+  albums: _mrtSearch.albums,
+  singles: [_mt('T5', 'رهات نمی‌کنم', 'محسن یگانه', 3)],
+  playlists: _mrtSearch.playlists,
+  similar: [MrtArtist(id: 'Ar2', name: 'رضا بهرام', wallpaper: _art(4))],
+);
+
+final _mrtLive = [
+  _mt('P1', 'قلب من (اجرای زنده)', 'شادمهر عقیلی', 3, sec: 312),
+  _mt('P2', 'بارون (اجرای زنده)', 'رضا بهرام', 4, sec: 287),
+  _mt('P3', 'بی تو (اجرای زنده)', 'مسعود صادقلو', 9, sec: 254),
+  _mt('P4', 'ماه من (اجرای زنده)', 'بهنام بانی', 10, sec: 241),
+  _mt('P5', 'دلبر (اجرای زنده)', 'علی یاسینی', 12, sec: 266),
+];
+
+List<Override> _mrtOverrides({
+  ClientTab tab = ClientTab.home,
+  bool searching = false,
+  bool selected = true,
+}) => [
+  ..._clientOverrides(tab: tab, searching: searching),
+  mrtRepositoryProvider.overrideWithValue(
+    MrtRepository(
+      baseUrl: 'https://worker.test',
+      appKey: 'app',
+      deviceId: () async => 'dev',
+      httpClient: MockClient((_) async => http.Response('{}', 503)),
+    ),
+  ),
+  mrtSelectedProvider.overrideWith(() => _FakeMrtSelected(selected)),
+  mrtHomeProvider.overrideWith((ref) async => _mrtHome),
+  mrtSearchProvider.overrideWith((ref, q) async => _mrtSearch),
+  mrtArtistProvider.overrideWith((ref, id) async => _mrtArtist),
+];
+
+class _FakeMrtSelected extends MrtSelectedNotifier {
+  _FakeMrtSelected(this.initial);
+  final bool initial;
+  @override
+  bool build() => initial;
+}
+
 void main() {
   late bool hasPersianFont;
 
@@ -1055,4 +1202,138 @@ void main() {
     );
     await _save(tester, boundary, 'settings_now_playing.png');
   });
+
+  group(
+    'v13',
+    skip: kMrTehranEnabled ? false : 'MrTehran is off in this build',
+    () {
+      testWidgets('v13 MrTehran home in Client', (tester) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        await _pumpApp(
+          tester,
+          _withClientBar(ClientTab.home),
+          boundary,
+          overrides: _mrtOverrides(),
+        );
+        expect(find.byKey(const ValueKey('mrt_shelf_slider')), findsOneWidget);
+        expect(find.byKey(const ValueKey('client_source_2')), findsOneWidget);
+        await _save(tester, boundary, 'v13_mrt_home.png');
+        await tester.drag(
+          find.byType(CustomScrollView).first,
+          const Offset(0, -700),
+        );
+        await _settle(tester);
+        await _save(tester, boundary, 'v13_mrt_home_2.png');
+      });
+
+      testWidgets('v13 source switch with three options', (tester) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        await _pumpApp(
+          tester,
+          _withClientBar(ClientTab.home),
+          boundary,
+          overrides: _mrtOverrides(selected: false),
+        );
+        for (var i = 0; i < 3; i++) {
+          expect(find.byKey(ValueKey('client_source_$i')), findsOneWidget);
+        }
+        await _save(tester, boundary, 'v13_source_switch.png');
+      });
+
+      testWidgets('v13 MrTehran search', (tester) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        await _pumpApp(
+          tester,
+          _withClientBar(ClientTab.search),
+          boundary,
+          overrides: _mrtOverrides(tab: ClientTab.search, searching: true),
+        );
+        expect(find.byKey(const ValueKey('mrt_search_songs')), findsOneWidget);
+        await _save(tester, boundary, 'v13_mrt_search.png');
+      });
+
+      testWidgets('v13 MrTehran artist page', (tester) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        await _pumpApp(
+          tester,
+          MrtArtistScreen(artist: _mrtArtist.artist),
+          boundary,
+          overrides: _mrtOverrides(),
+        );
+        expect(find.byKey(const ValueKey('mrt_artist_top')), findsOneWidget);
+        await _save(tester, boundary, 'v13_mrt_artist.png');
+      });
+
+      testWidgets('v13 MrTehran playlist page', (tester) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        final p = _mp('Pl1', 'کنسرت زنده', 4).toClientPlaylist();
+        await _pumpApp(
+          tester,
+          ClientPlaylistPage(
+            playlist: ClientPlaylist(
+              title: p.title,
+              artworkUrl: p.artworkUrl,
+              mrtId: p.mrtId,
+              trackCount: _mrtLive.length,
+              tracks: [for (final t in _mrtLive) t.toClientTrack()],
+              source: ClientSource.mrtehran,
+            ),
+          ),
+          boundary,
+          overrides: _mrtOverrides(),
+        );
+        expect(find.text('کنسرت زنده'), findsWidgets);
+        await _save(tester, boundary, 'v13_mrt_playlist.png');
+      });
+
+      testWidgets('v13 player with a MrTehran track, Persian time', (
+        tester,
+      ) async {
+        phone(tester);
+        final boundary = GlobalKey();
+        final rootKey = GlobalKey();
+        final song = directSongFor(
+          _mrtHome.shelves[1].tracks[1].toClientTrack(),
+        );
+        await _pumpApp(
+          tester,
+          Scaffold(
+            backgroundColor: Colors.black,
+            body: SizedBox.expand(
+              key: rootKey,
+              child: V2PlayerLayout(
+                song: song,
+                playerRootKey: rootKey,
+                enableSlide: false,
+                fadeWithSlide: (child, _) => child,
+                onCollapse: () {},
+                onShowLyrics: () {},
+                onShowQueue: () {},
+                onShowOptions: () {},
+              ),
+            ),
+          ),
+          boundary,
+          overrides: _overrides(
+            features: const NovaFeatureSettings(reduceEffects: false),
+            playback: PlaybackState(
+              currentSong: song,
+              isPlaying: true,
+              position: const Duration(minutes: 1, seconds: 12),
+              duration: const Duration(minutes: 3, seconds: 34),
+              queue: [song],
+            ),
+          ),
+        );
+        expect(find.text('\u2066۰۱:۱۲\u2069'), findsOneWidget);
+        expect(find.text('\u2066۰۳:۳۴\u2069'), findsOneWidget);
+        await _save(tester, boundary, 'v13_player_mrt.png');
+      });
+    },
+  );
 }

@@ -20,6 +20,8 @@ import 'package:nova_player/features/playback/presentation/providers/playback/pl
 import 'package:nova_player/features/stars/data/star_models.dart';
 
 import '../data/models/client_models.dart';
+import '../data/radio_shaping.dart';
+import '../mrtehran/mrt_providers.dart';
 import '../data/title_cleaner.dart';
 import '../providers/client_providers.dart';
 import '../trending/trending_repository.dart';
@@ -108,6 +110,24 @@ Song pendingMatchSongFor(ClientTrack track) {
   return song;
 }
 
+/// The Song the queue holds for a MrTehran track: its own audio URL.
+Song directSongFor(ClientTrack track) {
+  final song = Song()
+    ..path = track.mrtAudioUrl!
+    ..title = track.title
+    ..artist = track.artistLine.isEmpty ? null : track.artistLine
+    ..album = track.album
+    ..artPath = track.artworkUrl
+    ..duration = track.duration?.inMilliseconds
+    ..dateAdded = DateTime.now();
+  OnlineStreamHook.markDirect(song);
+  return song;
+}
+
+/// Pending songs of the Iran parts of Client: MrTehran is tried before the
+/// YouTube Music match.
+final Expando<bool> _preferMrt = Expando<bool>('nova.preferMrt');
+
 /// The Client track behind each still unmatched queued Song.
 final Expando<ClientTrack> _unmatchedTracks = Expando<ClientTrack>(
   'nova.unmatchedTrack',
@@ -179,6 +199,15 @@ class ClientPlayback {
     if (OnlineStreamHook.pendingMatchOf(song) != null) {
       final track = _unmatchedTracks[song];
       if (track == null) return false;
+      if (_preferMrt[song] == true) {
+        final direct = await matchOnMrtehran(track);
+        if (direct != null) {
+          OnlineStreamHook.markDirect(song);
+          _unmatchedTracks[song] = null;
+          song.path = direct.mrtAudioUrl!;
+          return true;
+        }
+      }
       // Throws TrackNotPlayable when no convincing match exists.
       final (playable, stream) = await repo.resolveTrack(track, quality);
       OnlineStreamHook.mark(song, playable.ytVideoId!);
@@ -197,15 +226,28 @@ class ClientPlayback {
   /// resolved now. Online entries without a YouTube id elsewhere in the
   /// list are queued as placeholders and matched right before they play
   /// (one search each, and only for rows that actually play).
+  ///
+  /// With [preferMrtehran] (the Iran parts of Client) unmatched rows are
+  /// looked up on MrTehran first and fall back to YouTube Music.
   Future<ClientPlayResult> play(
     List<ClientQueueEntry> entries,
-    int index,
-  ) async {
+    int index, {
+    bool preferMrtehran = false,
+  }) async {
     if (index < 0 || index >= entries.length) {
       return ClientPlayResult.notPlayable;
     }
     final tapped = entries[index];
     Song? first = tapped.local;
+    if (first == null && tapped.track!.isDirect) {
+      if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
+      first = directSongFor(tapped.track!);
+    }
+    if (first == null && preferMrtehran && !tapped.track!.canPlayNow) {
+      if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
+      final direct = await matchOnMrtehran(tapped.track!);
+      if (direct != null) first = directSongFor(direct);
+    }
     if (first == null) {
       if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
       try {
@@ -233,10 +275,14 @@ class ClientPlayback {
       final e = entries[i];
       if (e.local != null) {
         queue.add(e.local!);
+      } else if (e.track!.isDirect) {
+        queue.add(directSongFor(e.track!));
       } else if (e.track!.isPlayable) {
         queue.add(onlineSongFor(e.track!));
       } else {
-        queue.add(pendingMatchSongFor(e.track!));
+        final pending = pendingMatchSongFor(e.track!);
+        if (preferMrtehran) _preferMrt[pending] = true;
+        queue.add(pending);
       }
     }
     _ref
@@ -247,6 +293,22 @@ class ClientPlayback {
 
   Future<ClientPlayResult> playTracks(List<ClientTrack> tracks, int index) =>
       play([for (final t in tracks) ClientQueueEntry.online(t)], index);
+
+  /// [track] found on MrTehran (one search), or null when MrTehran is not
+  /// set up, fails, or has no convincing match.
+  Future<ClientTrack?> matchOnMrtehran(ClientTrack track) async {
+    final repo = _ref.read(mrtRepositoryProvider);
+    if (repo == null) return null;
+    try {
+      final q = [track.primaryArtist, track.title]
+          .where((s) => s.trim().isNotEmpty)
+          .join(' ');
+      return pickMrtMatch(track, await mrtSongs(repo, q));
+    } catch (e) {
+      debugPrint('client: MrTehran lookup failed, using YouTube Music: $e');
+      return null;
+    }
+  }
 
   /// Plays [tracks] in a random order (the Shuffle button of a playlist).
   Future<ClientPlayResult> shuffleTracks(
@@ -270,11 +332,12 @@ class ClientPlayback {
       radio = const [];
     }
     if (radio.isEmpty) return ClientPlayResult.notPlayable;
-    final seedId = radio.first.ytVideoId;
-    final tracks = seed.isPlayable && seed.ytVideoId != seedId
-        ? [seed, ...radio.where((t) => t.ytVideoId != seed.ytVideoId)]
-        : radio;
-    return playTracks(tracks, 0);
+    // The radio's first entry is the seed's own match when the seed had no
+    // YouTube id; otherwise the seed leads. Then one copy of each song, at
+    // most four per artist, never the same artist back to back.
+    final head = seed.isPlayable ? seed : radio.first;
+    final rest = radio.where((t) => t.ytVideoId != head.ytVideoId).toList();
+    return playTracks(shapeRadioQueue(head, rest), 0);
   }
 
   /// A mood station: the YouTube Music songs for [query], then a radio
@@ -282,6 +345,16 @@ class ClientPlayback {
   /// results themselves are the queue.
   Future<ClientPlayResult> startMoodStation(String query) async {
     if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
+    // Persian moods: MrTehran first, YouTube Music when it cannot answer.
+    final mrt = _ref.read(mrtRepositoryProvider);
+    if (mrt != null && isIranQuery(query)) {
+      try {
+        final found = await mrtSongs(mrt, query);
+        if (found.isNotEmpty) return await playTracks(found, 0);
+      } catch (e) {
+        debugPrint('client: MrTehran station "$query" failed: $e');
+      }
+    }
     List<ClientTrack> songs;
     try {
       songs = await _ref.read(catalogRepositoryProvider).ytm.searchSongs(query);

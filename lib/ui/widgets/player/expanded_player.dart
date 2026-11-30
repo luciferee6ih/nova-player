@@ -243,6 +243,7 @@ class ExpandedPlayer extends ConsumerWidget {
                           children: [
                             Text(
                               _formatDuration(
+                                context,
                                 position,
                                 showHours: duration.inHours > 0,
                               ),
@@ -252,7 +253,7 @@ class ExpandedPlayer extends ConsumerWidget {
                               ),
                             ),
                             Text(
-                              _formatDuration(duration),
+                              _formatDuration(context, duration),
                               style: TextStyle(
                                 color: Colors.white60,
                                 fontSize: 12.ts,
@@ -426,7 +427,11 @@ class ExpandedPlayer extends ConsumerWidget {
     );
   }
 
-  String _formatDuration(Duration duration, {bool showHours = false}) {
-    return UiUtils.formatPlaybackDuration(duration, showHours: showHours);
+  String _formatDuration(
+    BuildContext context,
+    Duration duration, {
+    bool showHours = false,
+  }) {
+    return UiUtils.clock(context, duration, showHours: showHours);
   }
 }

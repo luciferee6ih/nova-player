@@ -15,6 +15,9 @@ enum ClientSource {
 
   /// Spotify metadata matched to a YouTube Music stream.
   hybrid,
+
+  /// MrTehran catalogue: plays its own audio URL directly.
+  mrtehran,
 }
 
 /// Which catalogue(s) the online screens should show.
@@ -25,6 +28,7 @@ enum SourceFilter {
 
   bool allows(ClientSource source) => switch (this) {
     SourceFilter.all => true,
+    _ when source == ClientSource.mrtehran => this == SourceFilter.all,
     SourceFilter.youtube =>
       source == ClientSource.ytm || source == ClientSource.hybrid,
     SourceFilter.spotify =>
@@ -127,6 +131,8 @@ class ClientTrack extends ClientItem {
     this.isrc,
     this.isExplicit = false,
     this.isVideo = false,
+    this.mrtTrackId,
+    this.mrtAudioUrl,
     required this.source,
   });
 
@@ -147,7 +153,17 @@ class ClientTrack extends ClientItem {
 
   /// A music-video upload rather than a catalogue (ATV) track.
   final bool isVideo;
+
+  /// MrTehran track id and its https audio URL on the MrTehran CDN.
+  final String? mrtTrackId;
+  final String? mrtAudioUrl;
   final ClientSource source;
+
+  /// Plays straight from [mrtAudioUrl] (no YouTube resolve or match).
+  bool get isDirect => mrtAudioUrl != null && mrtAudioUrl!.isNotEmpty;
+
+  /// Can be queued right away: a YouTube id or a direct MrTehran URL.
+  bool get canPlayNow => isPlayable || isDirect;
 
   String get artistLine => artists.map((a) => a.name).join(', ');
   String get primaryArtist => artists.isEmpty ? '' : artists.first.name;
@@ -156,7 +172,9 @@ class ClientTrack extends ClientItem {
   bool get isPlayable => ytVideoId != null && ytVideoId!.isNotEmpty;
 
   /// Stable identity used by lists and caches.
-  String get key => ytVideoId != null
+  String get key => mrtTrackId != null
+      ? 'mrt:$mrtTrackId'
+      : ytVideoId != null
       ? 'yt:$ytVideoId'
       : spotifyTrackId != null
       ? 'sp:$spotifyTrackId'
@@ -174,6 +192,8 @@ class ClientTrack extends ClientItem {
     String? isrc,
     bool? isExplicit,
     bool? isVideo,
+    String? mrtTrackId,
+    String? mrtAudioUrl,
     ClientSource? source,
   }) => ClientTrack(
     title: title ?? this.title,
@@ -187,6 +207,8 @@ class ClientTrack extends ClientItem {
     isrc: isrc ?? this.isrc,
     isExplicit: isExplicit ?? this.isExplicit,
     isVideo: isVideo ?? this.isVideo,
+    mrtTrackId: mrtTrackId ?? this.mrtTrackId,
+    mrtAudioUrl: mrtAudioUrl ?? this.mrtAudioUrl,
     source: source ?? this.source,
   );
 
@@ -204,6 +226,8 @@ class ClientTrack extends ClientItem {
       other.isrc == isrc &&
       other.isExplicit == isExplicit &&
       other.isVideo == isVideo &&
+      other.mrtTrackId == mrtTrackId &&
+      other.mrtAudioUrl == mrtAudioUrl &&
       other.source == source;
 
   @override
@@ -305,6 +329,7 @@ class ClientPlaylist extends ClientItem {
     this.trackCount,
     this.tracks = const [],
     this.continuation,
+    this.mrtId,
     required this.source,
   });
 
@@ -323,6 +348,9 @@ class ClientPlaylist extends ClientItem {
 
   /// Continuation token for the next page of tracks, if any.
   final String? continuation;
+
+  /// MrTehran list: `pl:<playlistId>` or `al:<albumId>`.
+  final String? mrtId;
   final ClientSource source;
 
   @override

@@ -1936,12 +1936,12 @@ class _ArcSeekBarState extends ConsumerState<_ArcSeekBar>
             ),
           ),
           label(
-            UiUtils.formatPlaybackDuration(shown),
+            UiUtils.clock(context, shown),
             const Offset(41.6, 390.2),
             40.05,
           ),
           label(
-            UiUtils.formatPlaybackDuration(duration),
+            UiUtils.clock(context, duration),
             const Offset(362.9, 390.4),
             -40.6,
           ),
@@ -2041,7 +2041,7 @@ class _LinearSeekRowState extends ConsumerState<_LinearSeekRow>
         children: [
           ConstrainedBox(
             constraints: BoxConstraints(minWidth: 52 * s),
-            child: _timeText(UiUtils.formatPlaybackDuration(shown), s),
+            child: _timeText(UiUtils.clock(context, shown), s),
           ),
           Expanded(
             child: LayoutBuilder(
@@ -2083,7 +2083,7 @@ class _LinearSeekRowState extends ConsumerState<_LinearSeekRow>
             child: Padding(
               padding: EdgeInsets.only(left: 6 * s),
               child: _timeText(
-                UiUtils.formatPlaybackDuration(duration),
+                UiUtils.clock(context, duration),
                 s,
                 align: TextAlign.right,
               ),
@@ -2674,11 +2674,11 @@ class _LandscapeArcSeekBarState extends ConsumerState<_LandscapeArcSeekBar>
             ),
           ),
           label(
-            UiUtils.formatPlaybackDuration(shown),
+            UiUtils.clock(context, shown),
             const Offset(107.5, 154.5),
           ),
           label(
-            UiUtils.formatPlaybackDuration(duration),
+            UiUtils.clock(context, duration),
             const Offset(106, -166.5),
           ),
         ],
@@ -2815,12 +2815,12 @@ class _LyricsArcControlsState extends ConsumerState<LyricsArcControls>
                 ),
               ),
               label(
-                UiUtils.formatPlaybackDuration(shown),
+                UiUtils.clock(context, shown),
                 const Offset(41.6, 390.2),
                 40.05,
               ),
               label(
-                UiUtils.formatPlaybackDuration(duration),
+                UiUtils.clock(context, duration),
                 const Offset(362.9, 390.4),
                 -40.6,
               ),

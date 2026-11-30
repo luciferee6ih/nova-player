@@ -35,6 +35,7 @@ import 'package:nova_player/core/utils/ui_utils.dart';
 import 'package:nova_player/features/library/presentation/providers/library/library_notifier.dart';
 import 'package:nova_player/ui/widgets/sheets/song_options_bottom_sheet.dart';
 import 'package:nova_player/ui/widgets/sheets/sort_menu_sheet.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
 
 part 'collection_header.dart';
 part 'desktop_collection.dart';
@@ -94,6 +95,8 @@ class CollectionDetailView extends ConsumerWidget {
       (sum, song) => sum + (song.duration ?? 0),
     );
     final minutes = (totalMs / 60000).round();
+    final persian = persianTotalMinutes(minutes, l10n.localeName);
+    if (persian != null) return persian;
     return minutes >= 60
         ? l10n.durationHoursMinutes(minutes ~/ 60, minutes % 60)
         : l10n.minutesShort(minutes);

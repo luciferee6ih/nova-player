@@ -8,6 +8,8 @@ import 'package:nova_player/features/library/domain/models/models.dart';
 import 'package:nova_player/features/library/presentation/providers/library/paged_songs_notifier.dart';
 
 import '../data/models/client_models.dart';
+import '../mrtehran/mrt_providers.dart';
+import '../mrtehran/mrt_repository.dart';
 import '../sources/spotify_client.dart';
 import 'client_providers.dart';
 import 'spotify_connect_providers.dart';
@@ -35,6 +37,10 @@ typedef ClientPlaylistKey = ({ClientSource source, String id});
 
 /// The key of [playlist], or null when it has no id to load it by.
 ClientPlaylistKey? clientPlaylistKeyOf(ClientPlaylist playlist) {
+  final mrt = playlist.mrtId;
+  if (mrt != null && mrt.length > 3) {
+    return (source: ClientSource.mrtehran, id: mrt);
+  }
   final sp = playlist.spotifyPlaylistId;
   if (sp != null && sp.isNotEmpty) {
     return (source: ClientSource.spotify, id: sp);
@@ -50,6 +56,11 @@ final clientPlaylistTracksProvider = FutureProvider.autoDispose
     .family<List<ClientTrack>, ClientPlaylistKey>((ref, key) async {
       if (ref.watch(clientOfflineProvider)) {
         throw const ClientOfflineException();
+      }
+      if (key.source == ClientSource.mrtehran) {
+        final mrt = ref.watch(mrtRepositoryProvider);
+        if (mrt == null) throw const MrtException(MrtFailure.notConfigured);
+        return loadMrtList(mrt, key.id);
       }
       final repo = ref.watch(catalogRepositoryProvider);
       if (key.source == ClientSource.spotify) {

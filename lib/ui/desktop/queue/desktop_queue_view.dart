@@ -397,7 +397,7 @@ class _QueueRow extends StatelessWidget {
             if (ms != null) ...[
               const SizedBox(width: 12),
               Text(
-                UiUtils.formatPlaybackDuration(Duration(milliseconds: ms)),
+                UiUtils.clock(context, Duration(milliseconds: ms)),
                 style: AppFonts.jostStyle(color: muted, fontSize: 13),
               ),
             ],

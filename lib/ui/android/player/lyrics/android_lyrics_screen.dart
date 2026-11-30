@@ -200,12 +200,6 @@ class _AndroidLyricsScreenState extends ConsumerState<AndroidLyricsScreen>
     showLyricsGesturesTutorial(context, ref);
   }
 
-  String _formatDuration(Duration duration) {
-    final minutes = duration.inMinutes.toString().padLeft(2, '0');
-    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
-  }
-
   void _onUserScrolled() {
     if (!mounted) return;
     ref.read(lyricsManualScrollProvider.notifier).set(true);

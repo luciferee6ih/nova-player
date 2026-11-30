@@ -11,6 +11,7 @@ import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'audio_analysis_models.dart';
 import 'package:nova_player/core/utils/l10n.dart';
+import 'package:nova_player/core/utils/ui_utils.dart';
 part 'audio_analysis_engine.dart';
 part 'audio_info_card.dart';
 part 'spectrogram_view.dart';

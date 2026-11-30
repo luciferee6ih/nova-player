@@ -1,5 +1,10 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/widgets.dart' show BuildContext, Localizations;
+
+import 'duration_format.dart';
+
+export 'duration_format.dart' show DigitStyle;
 
 class UiUtils {
   static bool get isAndroid => Platform.isAndroid;
@@ -31,18 +36,43 @@ class UiUtils {
   /// Returns a smaller spacing for Android.
   static double spacing(double value) => isAndroid ? value * 0.7 : value;
 
+  /// A track clock (`03:07`, `1:02:03`). With [DigitStyle.persian] the
+  /// digits are Persian and the clock sits in an LTR isolate, so minutes
+  /// stay before seconds inside RTL text.
   static String formatPlaybackDuration(
     Duration duration, {
     bool showHours = false,
+    DigitStyle digits = DigitStyle.latin,
   }) {
     final safeDuration = duration.isNegative ? Duration.zero : duration;
     final seconds = (safeDuration.inSeconds % 60).toString().padLeft(2, '0');
     final minutes = (safeDuration.inMinutes % 60).toString().padLeft(2, '0');
-    if (showHours || safeDuration.inHours > 0) {
-      return '${safeDuration.inHours}:$minutes:$seconds';
-    }
-    return '$minutes:$seconds';
+    final plain = showHours || safeDuration.inHours > 0
+        ? '${safeDuration.inHours}:$minutes:$seconds'
+        : '$minutes:$seconds';
+    return localizeClock(plain, digits);
   }
+
+  /// Persian digits when the app runs in Persian, Latin otherwise.
+  static DigitStyle digitsOf(BuildContext context) =>
+      Localizations.maybeLocaleOf(context)?.languageCode == 'fa'
+      ? DigitStyle.persian
+      : DigitStyle.latin;
+
+  /// Persian digits for a Persian `AppLocalizations.localeName`.
+  static DigitStyle digitsOfLocale(String localeName) =>
+      localeName.startsWith('fa') ? DigitStyle.persian : DigitStyle.latin;
+
+  /// [UiUtils.formatPlaybackDuration] in the digits of [context]'s locale.
+  static String clock(
+    BuildContext context,
+    Duration duration, {
+    bool showHours = false,
+  }) => formatPlaybackDuration(
+    duration,
+    showHours: showHours,
+    digits: digitsOf(context),
+  );
 }
 
 extension UiScalingExtension on num {

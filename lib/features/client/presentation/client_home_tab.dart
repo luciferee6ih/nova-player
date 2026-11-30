@@ -47,6 +47,9 @@ import '../trending/trending_providers.dart';
 import '../trending/trending_repository.dart';
 import 'client_play_feedback.dart';
 import 'client_playlist_page.dart';
+import '../mrtehran/mrt_providers.dart';
+import '../mrtehran/mrt_repository.dart';
+import '../mrtehran/mrt_views.dart';
 import 'client_shelves.dart';
 import 'client_widgets.dart';
 import 'spotify_connect_page.dart';
@@ -204,6 +207,7 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
   Future<void> _refresh() async {
     switch (ref.read(clientTabProvider)) {
       case ClientTab.home:
+        ref.invalidate(mrtHomeProvider);
         ref.invalidate(topWeekProvider);
         ref.invalidate(trendingProvider);
         ref.invalidate(trendingByRegionProvider);
@@ -318,24 +322,75 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
     );
   }
 
+  /// MrTehran is offered (the Worker is set) and selected.
+  bool _mrtActive() =>
+      ref.watch(mrtRepositoryProvider) != null &&
+      ref.watch(mrtSelectedProvider);
+
   Widget _sourceSwitchSliver(AppLocalizations l10n) {
     final spotify = ref.watch(sourceFilterProvider) == SourceFilter.spotify;
+    final mrtOn = ref.watch(mrtRepositoryProvider) != null;
+    final mrt = _mrtActive();
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
         child: ClientSourceSwitch(
-          labels: [l10n.clientSourceYtm, l10n.sourceSpotify],
-          icons: const [LucideIcons.circlePlay, LucideIcons.music2],
-          selected: spotify ? 1 : 0,
+          labels: [
+            if (mrtOn) l10n.clientSourceMrtehran,
+            l10n.clientSourceYtm,
+            l10n.sourceSpotify,
+          ],
+          icons: [
+            if (mrtOn) LucideIcons.radioTower,
+            LucideIcons.circlePlay,
+            LucideIcons.music2,
+          ],
+          selected: mrt ? 0 : (spotify ? 1 : 0) + (mrtOn ? 1 : 0),
           onSelected: (i) {
             AppHaptics.selection();
+            final pickMrt = mrtOn && i == 0;
+            final pickSpotify = i == (mrtOn ? 2 : 1);
+            ref.read(mrtSelectedProvider.notifier).set(pickMrt);
+            // MrTehran falls back to YouTube Music.
             ref
                 .read(sourceFilterProvider.notifier)
-                .set(i == 1 ? SourceFilter.spotify : SourceFilter.youtube);
+                .set(pickSpotify ? SourceFilter.spotify : SourceFilter.youtube);
           },
         ),
       ),
     );
+  }
+
+  Widget _mrtFallbackNote(AppLocalizations l10n) => SliverToBoxAdapter(
+    key: const ValueKey('mrt_fallback_note'),
+    child: Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: ClientInlineMessage(
+        icon: LucideIcons.info,
+        text: l10n.mrtFallbackNote(l10n.clientSourceYtm),
+      ),
+    ),
+  );
+
+  /// Search results from MrTehran; YouTube Music's when MrTehran fails.
+  List<Widget> _mrtResultsSlivers(
+    AppLocalizations l10n,
+    String query,
+    String label,
+    String? playingId,
+  ) {
+    final async = ref.watch(mrtSearchProvider(query));
+    if (async.hasError) {
+      return [
+        _mrtFallbackNote(l10n),
+        ..._resultsSlivers(l10n, label, playingId),
+      ];
+    }
+    final r = async.value;
+    if (r == null) {
+      return [const SliverToBoxAdapter(child: ClientRowsSkeleton(count: 6))];
+    }
+    return [MrtSearchResultsView(results: r)];
   }
 
   Widget _searchFieldSliver(AppLocalizations l10n, FocusNode focus) =>
@@ -421,11 +476,41 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
       ..._offlineSlivers(l10n),
     ];
 
+    final mrt = _mrtActive();
     if (query.isNotEmpty) {
       slivers.addAll(
-        _resultsSlivers(l10n, _resultsLabel(l10n, query), playingId),
+        mrt
+            ? _mrtResultsSlivers(
+                l10n,
+                query,
+                _resultsLabel(l10n, query),
+                playingId,
+              )
+            : _resultsSlivers(l10n, _resultsLabel(l10n, query), playingId),
       );
       return slivers;
+    }
+    if (mrt) {
+      // MrTehran: its own shelves, then today's trends (Iran first) and the
+      // weekly stars. YouTube Music's home when MrTehran cannot answer.
+      final home = ref.watch(mrtHomeProvider);
+      final shelves = home.value?.shelves ?? const [];
+      if (home.isLoading && !home.hasValue) {
+        slivers.add(
+          const SliverToBoxAdapter(child: ClientRowsSkeleton(count: 6)),
+        );
+        return slivers;
+      }
+      if (!home.hasError && shelves.isNotEmpty) {
+        slivers.add(MrtHomeShelves(home: home.value!));
+        if (trendingOn) slivers.addAll(_trendingTodaySlivers(l10n, playingId));
+        if (starsOn) {
+          slivers.addAll(_topWeekSlivers(l10n, playingId, playingPath));
+        }
+        slivers.addAll(_moodCardSlivers(l10n));
+        return slivers;
+      }
+      slivers.add(_mrtFallbackNote(l10n));
     }
     if (spotify) {
       // Spotify: the user's own playlists and liked songs first.
@@ -768,10 +853,17 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
                 onTap: () => _play(
                   key,
                   d.title,
-                  () => ref.read(clientPlaybackProvider).play([
-                    for (final t in items)
-                      ClientQueueEntry.online(trackForTrending(t)),
-                  ], i),
+                  () => ref
+                      .read(clientPlaybackProvider)
+                      .play(
+                        [
+                          for (final t in items)
+                            ClientQueueEntry.online(trackForTrending(t)),
+                        ],
+                        i,
+                        preferMrtehran:
+                            kMrTehranEnabled && region == TrendingRegion.iran,
+                      ),
                 ),
               );
             },
@@ -1341,6 +1433,13 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
               text: l10n.clientSearchPrompt,
             ),
           ),
+        )
+      else if (_mrtActive())
+        ..._mrtResultsSlivers(
+          l10n,
+          query,
+          _resultsLabel(l10n, query),
+          playingId,
         )
       else
         ..._resultsSlivers(l10n, _resultsLabel(l10n, query), playingId),

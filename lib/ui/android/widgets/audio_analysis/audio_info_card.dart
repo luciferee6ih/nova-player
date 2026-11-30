@@ -98,7 +98,7 @@ class _AudioInfoCard extends StatelessWidget {
                 _MetricChip(
                   icon: Icons.timer_outlined,
                   label: l10n.duration,
-                  value: _formatDuration(data.duration),
+                  value: _formatDuration(context, data.duration),
                   cs: cs,
                 ),
                 _MetricChip(
@@ -208,11 +208,8 @@ class _AudioInfoCard extends StatelessWidget {
     );
   }
 
-  String _formatDuration(double seconds) {
-    final mins = seconds ~/ 60;
-    final secs = (seconds % 60).floor();
-    return '$mins:${secs.toString().padLeft(2, '0')}';
-  }
+  String _formatDuration(BuildContext context, double seconds) =>
+      UiUtils.clock(context, Duration(seconds: seconds.floor()));
 
   String _formatChannels(AppLocalizations l10n, AudioAnalysisData data) {
     final layout = data.channelLayout.trim();

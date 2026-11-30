@@ -274,9 +274,11 @@ class _PlaylistHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     const double art = 196;
-    final source = playlist.source == ClientSource.spotify
-        ? l10n.sourceSpotify
-        : l10n.clientSourceYtm;
+    final source = switch (playlist.source) {
+      ClientSource.spotify => l10n.sourceSpotify,
+      ClientSource.mrtehran => l10n.clientSourceMrtehran,
+      _ => l10n.clientSourceYtm,
+    };
     return Column(
       children: [
         SizedBox.square(

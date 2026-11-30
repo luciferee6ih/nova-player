@@ -9,6 +9,8 @@ import 'package:nova_player/ui/android/widgets/premium_section.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
+import 'package:nova_player/core/utils/ui_utils.dart';
 
 void showSleepTimerBottomSheet(BuildContext context, WidgetRef ref) {
   showModalBottomSheet(
@@ -347,12 +349,15 @@ String formatSleepTimerRemaining(
   int? songsRemaining,
 }) {
   if (durationRemaining != null) {
-    final minutes = durationRemaining.inMinutes;
-    final seconds = durationRemaining.inSeconds
-        .remainder(60)
-        .toString()
-        .padLeft(2, '0');
-    return '$minutes:$seconds';
+    final safe = durationRemaining.isNegative
+        ? Duration.zero
+        : durationRemaining;
+    final minutes = safe.inMinutes;
+    final seconds = safe.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return localizeClock(
+      '$minutes:$seconds',
+      UiUtils.digitsOfLocale(l10n.localeName),
+    );
   } else if (songsRemaining != null) {
     return l10n.songsLeft(songsRemaining);
   }

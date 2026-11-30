@@ -1823,5 +1823,21 @@
   "playerMenuMoreOptions": "گزینه‌های بیشتر",
   "settingsGlassBars": "نوارهای شیشه‌ای",
   "settingsGlassBarsDesc": "شیشهٔ شفاف برای نوار اصلی و نوار کلاینت",
-  "settingsClassicPlayerNote": "گزینه‌های زیر برای پخش‌کنندهٔ کلاسیک است. مقدارشان حفظ می‌شود و وقتی سبک پخش‌کننده «کلاسیک» باشد اعمال می‌شوند."
+  "settingsClassicPlayerNote": "گزینه‌های زیر برای پخش‌کنندهٔ کلاسیک است. مقدارشان حفظ می‌شود و وقتی سبک پخش‌کننده «کلاسیک» باشد اعمال می‌شوند.",
+  "clientSourceMrtehran": "مسترتهران",
+  "mrtShelfSlider": "ویژه",
+  "mrtShelfNewTracks": "تازه‌ها",
+  "mrtShelfWeeklyTopSongs": "برترین‌های هفته",
+  "mrtShelfMonthlyTopSongs": "برترین‌های ماه",
+  "mrtShelfDjMixes": "دی‌جی میکس‌ها",
+  "mrtShelfTopPlaylists": "پلی‌لیست‌های برتر",
+  "mrtShelfUpdatedPlaylists": "پلی‌لیست‌های تازه به‌روزشده",
+  "mrtFallbackNote": "مسترتهران الان در دسترس نیست؛ به‌جایش {source} نشان داده می‌شود.",
+  "mrtSearchEmpty": "در مسترتهران چیزی برای این جست‌وجو پیدا نشد.",
+  "mrtArtistTopSongs": "آهنگ‌های برتر",
+  "mrtArtistSingles": "تک‌آهنگ‌ها",
+  "mrtArtistSimilar": "هنرمندان مشابه",
+  "mrtFollowers": "{count} دنبال‌کننده",
+  "mrtSourceLabel": "از مسترتهران",
+  "creditMrtehranDesc": "آهنگ‌ها، هنرمندان، آلبوم‌ها و پلی‌لیست‌های فارسی بخش کلاینت از مسترتهران می‌آیند و با اجازهٔ سازندگانش استفاده می‌شوند."
 }

@@ -24,6 +24,12 @@ abstract final class OnlineStreamHook {
     _pendingMatch[song] = null;
   }
 
+  /// [song] now plays a direct (non-YouTube) URL: ends a pending match.
+  static void markDirect(Song song) {
+    _videoIds[song] = null;
+    _pendingMatch[song] = null;
+  }
+
   /// Tags [song] as an online track that has no YouTube id yet (a Spotify
   /// row, a trending title): [refresher] finds its match right before it
   /// loads, then [mark]s it. [key] is the track's stable key.

@@ -604,9 +604,9 @@ class _V2SeekBarState extends ConsumerState<_V2SeekBar> {
           ),
           Row(
             children: [
-              Text(UiUtils.formatPlaybackDuration(shown), style: timeStyle),
+              Text(UiUtils.clock(context, shown), style: timeStyle),
               const Spacer(),
-              Text(UiUtils.formatPlaybackDuration(duration), style: timeStyle),
+              Text(UiUtils.clock(context, duration), style: timeStyle),
             ],
           ),
         ],

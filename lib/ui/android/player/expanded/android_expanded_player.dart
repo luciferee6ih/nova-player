@@ -53,6 +53,7 @@ import 'player_style_picker.dart';
 import 'package:nova_player/core/utils/l10n.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/core/services/screen_awake.dart';
+import 'package:nova_player/core/utils/duration_format.dart';
 export 'position_reporter.dart';
 export 'player_backgrounds.dart';
 
@@ -175,7 +176,7 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
   }
 
   String _formatDuration(Duration d) {
-    return UiUtils.formatPlaybackDuration(d);
+    return UiUtils.clock(context, d);
   }
 
   void _showLyrics(BuildContext context) {
@@ -439,11 +440,12 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                               .clamp(0.0, 1.0);
                     }
                     final minutes = durationRemaining.inMinutes;
+                    final digits = UiUtils.digitsOf(context);
                     if (minutes >= 1) {
-                      label = '${minutes}m';
+                      label = '${localizeNumber(minutes, digits)}m';
                     } else {
                       final seconds = durationRemaining.inSeconds;
-                      label = '${seconds}s';
+                      label = '${localizeNumber(seconds, digits)}s';
                     }
                   } else if (songsRemaining != null) {
                     if (songsInitial != null && songsInitial > 0) {
@@ -452,7 +454,7 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                         1.0,
                       );
                     }
-                    label = '$songsRemaining';
+                    label = localizeNumber(songsRemaining, UiUtils.digitsOf(context));
                   }
 
                   iconChild = SleepTimerClock(
