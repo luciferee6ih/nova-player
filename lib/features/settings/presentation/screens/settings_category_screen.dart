@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/theme_gate.dart';
 import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -126,7 +127,7 @@ class SettingsCategoryScreen extends ConsumerWidget {
           tiles: [
             if (Platform.isAndroid) const HighRefreshRateTile(),
             if (!UiUtils.isDesktop) ...[
-              const ThemeModeTile(),
+              if (kLightThemeEnabled) const ThemeModeTile(),
               const AppCoverTintTile(),
               const GlassModeTile(),
               const NavbarStyleTile(),

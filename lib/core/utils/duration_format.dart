@@ -78,8 +78,7 @@ String formatRemaining(
   DigitStyle digits = DigitStyle.latin,
 }) {
   final rawRemaining = total - position;
-  final remaining =
-      rawRemaining.isNegative ? Duration.zero : rawRemaining;
+  final remaining = rawRemaining.isNegative ? Duration.zero : rawRemaining;
   final plain = '-${_formatPlainClock(remaining, forceHours: false)}';
   if (digits == DigitStyle.latin) {
     return plain;

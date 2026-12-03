@@ -66,3 +66,13 @@ class PlayerOpenTrigger extends Notifier<int> {
 
   void bump() => state++;
 }
+
+/// How far the mini player is docked into the collapsed tab bar (0 = above
+/// the bar, 1 = the bar's middle piece). Written by the shell, read by the
+/// music bar so the bar it draws under a closing player sheet lands where
+/// the mini player will rest (above the bar, or in the docked pill).
+final playerMiniDockProvider = Provider<ValueNotifier<double>>((ref) {
+  final notifier = ValueNotifier<double>(0.0);
+  ref.onDispose(notifier.dispose);
+  return notifier;
+});

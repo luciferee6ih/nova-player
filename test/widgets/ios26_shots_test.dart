@@ -8,6 +8,8 @@
 // Impeller-only shader) shows here as its frosted-blur fallback.
 // ignore_for_file: unused_element
 
+import 'package:nova_player/core/services/audio/audio_route_service.dart';
+import 'package:nova_player/core/theme/theme_gate.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -1990,6 +1992,9 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
         'v15 immersive player, $theme, ${glass ? 'glass' : 'classic'} look',
         (tester) async {
           phone(tester);
+          // The phone's media volume (no native side in tests).
+          AudioRouteService.instance.volume.value = const MediaVolume(9, 15);
+          addTearDown(AudioRouteService.instance.resetForTest);
           final boundary = GlobalKey();
           await _pumpApp(
             tester,
@@ -2321,25 +2326,147 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
     }
   }
 
-  testWidgets('v15 settings appearance, light', (tester) async {
+  // 1.1.1: drag the open player down past the close distance and let go:
+  // the mini bar is on screen in every frame from the release on (drawn
+  // under the sheet while it leaves), and the player is closed within a
+  // few frames, not after a spring's second-long tail.
+  testWidgets('v111 drag-close: the mini bar is there at once', (
+    tester,
+  ) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    await _pumpApp(
+      tester,
+      const Stack(
+        children: [
+          Positioned.fill(child: Material(color: Colors.black)),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: PremiumMusicBar(restingBottom: 90),
+            ),
+          ),
+        ],
+      ),
+      boundary,
+      overrides: _v15Overrides(
+        playback: PlaybackState(currentSong: _songs[0], queue: _songs),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PremiumMusicBar)),
+    );
+    container.read(playerOpenTriggerProvider.notifier).bump();
+    await _settle(tester);
+    for (int i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(container.read(playerExpandProgressProvider).value, 1.0);
+    final state = tester.state<PremiumMusicBarState>(
+      find.byType(PremiumMusicBar),
+    );
+
+    bool miniShown() {
+      final under = find.byKey(const ValueKey('fluid_mini_under_sheet'));
+      if (under.evaluate().isNotEmpty) {
+        final o = tester.widget<Opacity>(
+          find.descendant(of: under, matching: find.byType(Opacity)).first,
+        );
+        return o.opacity == 1.0;
+      }
+      final mini = find.byKey(const ValueKey('fluid_mini'));
+      final off = tester.widget<Offstage>(
+        find.descendant(of: mini, matching: find.byType(Offstage)).first,
+      );
+      final o = tester.widget<Opacity>(
+        find.descendant(of: mini, matching: find.byType(Opacity)).first,
+      );
+      return !off.offstage && o.opacity == 1.0;
+    }
+
+    final gesture = await tester.startGesture(const Offset(200, 300));
+    await gesture.moveBy(const Offset(0, 30));
+    await tester.pump();
+    for (int i = 0; i < 8; i++) {
+      await gesture.moveBy(const Offset(0, 50));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(state.sheetOffset, greaterThan(300));
+    // Already under the sheet while it is pulled.
+    expect(
+      find.byKey(const ValueKey('fluid_mini_under_sheet')),
+      findsOneWidget,
+    );
+    if (hasFont()) {
+      await _save(tester, boundary, 'player_closing_drag_dark.png');
+    }
+    await gesture.up();
+    int framesToClosed = -1;
+    for (int i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(miniShown(), isTrue, reason: 'frame $i after release');
+      if (framesToClosed < 0 &&
+          container.read(playerExpandProgressProvider).value == 0.0) {
+        framesToClosed = i;
+      }
+    }
+    expect(framesToClosed, inInclusiveRange(0, 18));
+    expect(state.sheetOffset, 0);
+    expect(find.byKey(const ValueKey('fluid_mini_under_sheet')), findsNothing);
+    if (hasFont()) {
+      await _save(tester, boundary, 'player_after_close_dark.png');
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('v111 home: the bar mid-fold', (tester) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    final collapsed = ValueNotifier(false);
+    addTearDown(collapsed.dispose);
+    await _pumpApp(
+      tester,
+      _v15Home(collapsed: collapsed),
+      boundary,
+      overrides: _v15Overrides(),
+    );
+    final tabs = find.byKey(const ValueKey('liquid_tabs_piece'));
+    final double full = tester.getSize(tabs).width;
+    collapsed.value = true;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
+    final double mid = tester.getSize(tabs).width;
+    expect(mid, lessThan(full));
+    expect(mid, greaterThan(60));
+    if (hasFont()) await _save(tester, boundary, 'home_mid_collapse_dark.png');
+    await _settle(tester);
+    expect(tester.getSize(tabs).width, lessThan(mid));
+  });
+
+  testWidgets('v111 settings appearance: dark, no Theme option', (
+    tester,
+  ) async {
     phone(tester);
     final boundary = GlobalKey();
     await _pumpApp(
       tester,
       const SettingsCategoryScreen(categoryId: 'theme', title: 'رابط کاربری'),
       boundary,
-      light: true,
       overrides: _v15Overrides(),
     );
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('settings_theme_mode')),
+      find.byKey(const ValueKey('settings_app_cover_tint')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await _settle(tester);
-    expect(find.byKey(const ValueKey('settings_theme_mode')), findsOneWidget);
+    // 1.1.1: light mode is gated off, so its tile is gone.
+    expect(kLightThemeEnabled, isFalse);
+    expect(find.byKey(const ValueKey('settings_theme_mode')), findsNothing);
+    expect(NovaInk.isLight, isFalse);
     if (!hasFont()) return;
-    await _save(tester, boundary, 'settings_appearance_light.png');
+    await _save(tester, boundary, 'settings_appearance_dark.png');
   });
 
   testWidgets('v15 library, light', (tester) async {

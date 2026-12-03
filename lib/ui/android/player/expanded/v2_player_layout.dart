@@ -850,7 +850,7 @@ Future<void> showV2MoreSheet({
               rootNavigator: true,
             ).push(riseRoute<void>(const AndroidEqualizerScreen()));
           case V2MoreAction.quality:
-            showQualityDetailsSheet(context, song);
+            showQualityDetailsSheet(context, song, heroFromBadge: false);
           case V2MoreAction.startRadio:
             _startRadioFrom(context, song);
         }

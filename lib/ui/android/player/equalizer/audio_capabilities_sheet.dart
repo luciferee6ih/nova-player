@@ -16,7 +16,7 @@ void _showAudioCapabilitiesSheet(BuildContext context, WidgetRef ref) {
           final l10n = AppLocalizations.of(context)!;
           final capabilities = snapshot.data ?? {};
           return AppBottomSheetContainer(
-        alwaysDark: true,
+            alwaysDark: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

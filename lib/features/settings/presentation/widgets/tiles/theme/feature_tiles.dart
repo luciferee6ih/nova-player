@@ -36,12 +36,20 @@ class _ChoiceTile<T> extends StatelessWidget {
               children: [
                 for (final (value, label) in options)
                   ChoiceChip(
-                    label: Text(
-                      label,
-                      style: TextStyle(
-                        color: current == value ? kNovaGreen : null,
-                        fontWeight: current == value ? FontWeight.w700 : null,
+                    // The label's colour and weight ease with the chip's
+                    // own selection fill (they used to snap).
+                    label: AnimatedDefaultTextStyle(
+                      duration: NovaMotion.quick,
+                      curve: NovaMotion.standard,
+                      style: DefaultTextStyle.of(context).style.copyWith(
+                        color: current == value
+                            ? kNovaGreen
+                            : Theme.of(context).colorScheme.onSurface,
+                        fontWeight: current == value
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
+                      child: Text(label),
                     ),
                     selected: current == value,
                     showCheckmark: false,

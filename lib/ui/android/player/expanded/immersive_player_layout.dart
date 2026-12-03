@@ -10,10 +10,11 @@ import 'package:nova_player/ui/android/player/expanded/player_lyric_line.dart';
 // the bottom.
 //
 // Cheap on slower phones by construction: no live blur, no ShaderMask and
-// no saveLayer. The cover's fade is drawn as thin strips of decreasing
-// opacity straight from the decoded image (one CustomPaint), the background
-// is a cached pre-blurred image under a flat veil, and only the seek bar
-// and the volume row rebuild while playing (each behind a RepaintBoundary).
+// no per-frame saveLayer. The cover's matte fade (sharp cover over its own
+// blurred copy, one smooth gradient) is baked once per cover into an image,
+// the background is a cached pre-blurred image under a flat veil, and only
+// the seek bar and the volume row rebuild while playing (each behind a
+// RepaintBoundary).
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -21,7 +22,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
@@ -42,6 +42,7 @@ import 'package:nova_player/ui/widgets/player/quality_badge.dart';
 
 import 'android_expanded_player.dart' show currentSongAnalysisProvider;
 import 'player_style_picker.dart';
+import 'player_output_volume.dart';
 import 'position_reporter.dart';
 import 'quality_details_sheet.dart';
 
@@ -170,6 +171,7 @@ class _ImmersivePlayerLayoutState extends ConsumerState<ImmersivePlayerLayout> {
                       child: _FadedCover(
                         key: ValueKey(('immersive_art', song.artPath)),
                         artPath: song.artPath,
+                        tint: palette?.wash(light),
                       ),
                     ),
                   ),
@@ -289,7 +291,12 @@ class _ImmersivePlayerLayoutState extends ConsumerState<ImmersivePlayerLayout> {
                   const Spacer(),
                   fade(
                     RepaintBoundary(
-                      child: _VolumeRow(ink: ink, inkMuted: inkMuted),
+                      child: MediaVolumeRow(
+                        ink: ink,
+                        inkMuted: inkMuted,
+                        // Same direction as the seek bar above it.
+                        textDirection: TextDirection.ltr,
+                      ),
                     ),
                     FluidSectionMotion.utilityRow,
                   ),
@@ -373,12 +380,20 @@ class _ImmersiveBackground extends ConsumerWidget {
   }
 }
 
-/// The cover fitted to cover its box, its lower part fading out in thin
-/// strips of decreasing opacity (no ShaderMask / saveLayer).
+/// The cover fitted to cover its box; its lower part melts into a soft,
+/// blurred ("matte") version of itself, then into the page (1.1.1). The
+/// look is baked once per cover and size into a single image (one smooth
+/// alpha gradient on the sharp cover over its blurred self; see
+/// [MatteCoverPainter]), so a frame of motion only draws that image: no live
+/// blur, no saveLayer, no strips. A cheap gradient on top tints the melt
+/// with the cover's palette.
 class _FadedCover extends StatefulWidget {
-  const _FadedCover({super.key, required this.artPath});
+  const _FadedCover({super.key, required this.artPath, this.tint});
 
   final String? artPath;
+
+  /// The cover palette's wash (null: plain dark).
+  final Color? tint;
 
   @override
   State<_FadedCover> createState() => _FadedCoverState();
@@ -388,6 +403,11 @@ class _FadedCoverState extends State<_FadedCover> {
   ImageStream? _stream;
   ImageStreamListener? _listener;
   ImageInfo? _info;
+
+  /// The baked matte cover and what it was baked for.
+  ui.Image? _baked;
+  Object? _bakedFor;
+  Object? _baking;
 
   @override
   void didChangeDependencies() {
@@ -429,10 +449,36 @@ class _FadedCoverState extends State<_FadedCover> {
     _listener = null;
   }
 
+  void _bake(ui.Image src, Size size, double dpr, Object key) {
+    if (_baking == key) return;
+    _baking = key;
+    final int w = (size.width * dpr).round();
+    final int h = (size.height * dpr).round();
+    if (w <= 0 || h <= 0) return;
+    final ui.PictureRecorder rec = ui.PictureRecorder();
+    final Canvas c = Canvas(rec);
+    c.scale(dpr);
+    MatteCoverPainter.paintMatte(c, size, src);
+    final ui.Picture pic = rec.endRecording();
+    pic.toImage(w, h).then((img) {
+      pic.dispose();
+      if (!mounted || _baking != key) {
+        img.dispose();
+        return;
+      }
+      setState(() {
+        _baked?.dispose();
+        _baked = img;
+        _bakedFor = key;
+      });
+    }, onError: (_) => pic.dispose());
+  }
+
   @override
   void dispose() {
     _stop();
     _info?.dispose();
+    _baked?.dispose();
     super.dispose();
   }
 
@@ -440,56 +486,166 @@ class _FadedCoverState extends State<_FadedCover> {
   Widget build(BuildContext context) {
     final image = _info?.image;
     if (image == null) return const SizedBox.expand();
-    return CustomPaint(size: Size.infinite, painter: FadedCoverPainter(image));
+    final double dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final Size size = box.biggest;
+        final Object key = (identityHashCode(image), size, dpr);
+        final ui.Image? baked = _bakedFor == key ? _baked : null;
+        if (baked == null) {
+          // Until the bake lands (a frame or two after a new cover).
+          SchedulerBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _bake(image, size, dpr, key);
+          });
+        }
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (baked != null)
+              RawImage(
+                key: const ValueKey('immersive_cover_baked'),
+                image: baked,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.low,
+              )
+            else
+              CustomPaint(
+                key: const ValueKey('immersive_cover_live'),
+                size: Size.infinite,
+                painter: MatteCoverPainter(image),
+              ),
+            // The palette's tint over the melt (one gradient, dithered by
+            // the engine), darkening a little toward the title.
+            IgnorePointer(
+              child: TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: widget.tint ?? Colors.black),
+                duration: kPaletteFade,
+                builder: (context, c, _) {
+                  final Color base = Color.lerp(
+                    Colors.black,
+                    c ?? Colors.black,
+                    0.45,
+                  )!;
+                  return DecoratedBox(
+                    key: const ValueKey('immersive_cover_tint'),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        // Peaks over the melt and is gone again at the
+                        // box's bottom edge, so no line shows where the
+                        // cover's box ends.
+                        colors: [
+                          base.withValues(alpha: 0),
+                          base.withValues(alpha: 0),
+                          base.withValues(alpha: 0.22),
+                          base.withValues(alpha: 0.14),
+                          base.withValues(alpha: 0),
+                        ],
+                        stops: const [0.0, kImmersiveFadeFrom, 0.8, 0.9, 1.0],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
 /// Paints [image] cover-fitted; from [kImmersiveFadeFrom] of the height down
-/// it fades out over 28 strips (each drawn with its own opacity, an eased
-/// curve), so it melts into whatever is behind without an offscreen layer.
-class FadedCoverPainter extends CustomPainter {
-  FadedCoverPainter(this.image);
+/// the sharp cover gives way, along one smooth eased alpha gradient, to a
+/// blurred copy of itself, which in turn fades out at the bottom into
+/// whatever is behind. Baked once into an image by _FadedCover; painted live
+/// only until that bake lands.
+class MatteCoverPainter extends CustomPainter {
+  MatteCoverPainter(this.image);
 
   final ui.Image image;
 
-  static const int strips = 28;
+  /// Alpha stops of an eased (smoothstep) fall from 1 to 0, sampled finely
+  /// enough that the linear pieces between them read as one curve.
+  static List<double> easedStops(int n) => [
+    for (int i = 0; i < n; i++) i / (n - 1),
+  ];
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  static ui.Gradient _fall(Offset from, Offset to) {
+    const int n = 12;
+    final stops = easedStops(n);
+    return ui.Gradient.linear(from, to, [
+      for (final t in stops)
+        Color.fromRGBO(0, 0, 0, 1 - Curves.easeInOut.transform(t)),
+    ], stops);
+  }
+
+  static void paintMatte(
+    Canvas canvas,
+    Size size,
+    ui.Image image, {
+    double blurSigma = 18,
+  }) {
     if (size.isEmpty) return;
     final double iw = image.width.toDouble(), ih = image.height.toDouble();
     final double scale = math.max(size.width / iw, size.height / ih);
     final double sw = size.width / scale, sh = size.height / scale;
-    final double sx = (iw - sw) / 2, sy = (ih - sh) / 2;
-    final paint = Paint()..filterQuality = FilterQuality.medium;
+    final Rect src = Rect.fromLTWH((iw - sw) / 2, (ih - sh) / 2, sw, sh);
+    final Rect dst = Offset.zero & size;
     final double fadeTop = size.height * kImmersiveFadeFrom;
-    // Solid part.
+    final double fadeH = size.height - fadeTop;
+
+    canvas.saveLayer(dst, Paint());
+    // 1. The blurred self under the lower part.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, fadeTop - 24, size.width, size.height));
     canvas.drawImageRect(
       image,
-      Rect.fromLTWH(sx, sy, sw, fadeTop / scale),
-      Rect.fromLTWH(0, 0, size.width, fadeTop),
-      paint,
+      src,
+      dst,
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: blurSigma,
+          sigmaY: blurSigma,
+          tileMode: TileMode.clamp,
+        ),
     );
-    final double stripH = (size.height - fadeTop) / strips;
-    for (int i = 0; i < strips; i++) {
-      final double t = (i + 0.5) / strips;
-      // Eased: holds a little, then falls off smoothly.
-      final double a = 1 - Curves.easeInOut.transform(t);
-      if (a <= 0.004) break;
-      final double y = fadeTop + i * stripH;
-      // Overlap by half a pixel so no seam shows between strips.
-      final double h = stripH + 0.5;
-      canvas.drawImageRect(
-        image,
-        Rect.fromLTWH(sx, sy + y / scale, sw, h / scale),
-        Rect.fromLTWH(0, y, size.width, h),
-        paint..color = Color.fromRGBO(0, 0, 0, a),
-      );
-    }
+    canvas.restore();
+    // 2. The sharp cover, masked by one smooth gradient.
+    canvas.saveLayer(dst, Paint());
+    canvas.drawImageRect(
+      image,
+      src,
+      dst,
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(0, fadeTop, size.width, size.height),
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..shader = _fall(Offset(0, fadeTop), Offset(0, fadeTop + fadeH * 0.78)),
+    );
+    canvas.restore();
+    // 3. Everything melts into the page at the very bottom.
+    canvas.drawRect(
+      Rect.fromLTRB(0, fadeTop, size.width, size.height),
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..shader = _fall(
+          Offset(0, fadeTop + fadeH * 0.30),
+          Offset(0, size.height),
+        ),
+    );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(FadedCoverPainter old) => !identical(old.image, image);
+  void paint(Canvas canvas, Size size) => paintMatte(canvas, size, image);
+
+  @override
+  bool shouldRepaint(MatteCoverPainter old) => !identical(old.image, image);
 }
 
 class _TitleRow extends ConsumerWidget {
@@ -583,7 +739,7 @@ class _TitleRow extends ConsumerWidget {
           label: l10n.playerMenuQuality,
           onTap: () {
             AppHaptics.light();
-            showQualityDetailsSheet(context, song);
+            showQualityDetailsSheet(context, song, heroFromBadge: false);
           },
         ),
       ],
@@ -831,7 +987,7 @@ class _QualityLabel extends ConsumerWidget {
         : Colors.white.withValues(alpha: 0.6);
     return GestureDetector(
       key: const ValueKey('immersive_quality_label'),
-      onTap: () => showQualityDetailsSheet(context, song),
+      onTap: () => showQualityDetailsSheet(context, song, heroFromBadge: false),
       child: Text(
         text,
         maxLines: 1,
@@ -934,78 +1090,6 @@ class _Transport extends ConsumerWidget {
   }
 }
 
-/// NOVA's own volume (the player's gain, not the phone's), as a thin bar
-/// between a quiet and a loud speaker.
-class _VolumeRow extends ConsumerStatefulWidget {
-  const _VolumeRow({required this.ink, required this.inkMuted});
-
-  final Color ink;
-  final Color inkMuted;
-
-  @override
-  ConsumerState<_VolumeRow> createState() => _VolumeRowState();
-}
-
-class _VolumeRowState extends ConsumerState<_VolumeRow> {
-  bool _dragging = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final double volume = ref.watch(playbackProvider.select((s) => s.volume));
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Semantics(
-        slider: true,
-        label: l10n.playerVolume,
-        value: '${(volume * 100).round()}%',
-        child: Row(
-          children: [
-            Icon(LucideIcons.volume, size: 18, color: widget.inkMuted),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SizedBox(
-                height: 28,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    void set(Offset p) => ref
-                        .read(playbackProvider.notifier)
-                        .setVolume((p.dx / box.maxWidth).clamp(0.0, 1.0));
-                    return GestureDetector(
-                      key: const ValueKey('immersive_volume'),
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (d) => set(d.localPosition),
-                      onHorizontalDragStart: (d) {
-                        setState(() => _dragging = true);
-                        set(d.localPosition);
-                      },
-                      onHorizontalDragUpdate: (d) => set(d.localPosition),
-                      onHorizontalDragEnd: (_) =>
-                          setState(() => _dragging = false),
-                      onHorizontalDragCancel: () =>
-                          setState(() => _dragging = false),
-                      child: CustomPaint(
-                        painter: _ThinBarPainter(
-                          fraction: volume.clamp(0.0, 1.0),
-                          active: _dragging,
-                          fill: widget.ink,
-                          track: widget.ink.withValues(alpha: 0.22),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Icon(LucideIcons.volume2, size: 18, color: widget.inkMuted),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Queue, output device and lyrics.
 class _BottomRow extends StatelessWidget {
   const _BottomRow({
@@ -1052,30 +1136,7 @@ class _BottomRow extends StatelessWidget {
           l10n.queue,
           onQueue,
         ),
-        Tooltip(
-          message: l10n.playerOutputDevice,
-          child: GlassPressable(
-            key: const ValueKey('immersive_output'),
-            semanticLabel: l10n.playerOutputDevice,
-            onTap: () {
-              AppHaptics.light();
-              unawaited(showSystemOutputSwitcher());
-            },
-            child: Container(
-              width: 76,
-              height: 40,
-              decoration: BoxDecoration(
-                color: (light ? Colors.black : Colors.white).withValues(
-                  alpha: 0.10,
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Center(
-                child: Icon(LucideIcons.smartphone, size: 20, color: ink),
-              ),
-            ),
-          ),
-        ),
+        OutputDeviceButton(ink: ink, light: light),
         button(
           const ValueKey('immersive_lyrics'),
           LucideIcons.messageSquareQuote,
@@ -1085,18 +1146,6 @@ class _BottomRow extends StatelessWidget {
       ],
     );
   }
-}
-
-const MethodChannel _audioInfoChannel = MethodChannel(
-  'com.theluciferee.novaplayer/audio_info',
-);
-
-/// Opens Android's media output picker (speaker, headphones, Bluetooth,
-/// cast). Falls back to the Bluetooth settings on older phones.
-Future<void> showSystemOutputSwitcher() async {
-  try {
-    await _audioInfoChannel.invokeMethod<void>('showOutputSwitcher');
-  } catch (_) {}
 }
 
 /// How long the cover tint takes to cross-fade to the next song's.

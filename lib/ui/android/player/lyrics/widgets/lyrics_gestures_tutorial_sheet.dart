@@ -163,7 +163,7 @@ class _LyricsGesturesTutorialSheetState
     }
 
     return AppBottomSheetContainer(
-        alwaysDark: true,
+      alwaysDark: true,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.8,

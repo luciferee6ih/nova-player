@@ -127,11 +127,7 @@ class HomeViewAllPill extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            Icon(
-              LucideIcons.arrowRightDir,
-              size: 16,
-              color: NovaInk.fg,
-            ),
+            Icon(LucideIcons.arrowRightDir, size: 16, color: NovaInk.fg),
           ],
         ),
       ),
@@ -211,11 +207,8 @@ String _titleCase(String s) => s
     .join(' ');
 
 /// The small white play glyph in a 41px section button.
-Icon get homeSectionPlayIcon => Icon(
-  Icons.play_arrow_rounded,
-  size: 22,
-  color: NovaInk.fg,
-);
+Icon get homeSectionPlayIcon =>
+    Icon(Icons.play_arrow_rounded, size: 22, color: NovaInk.fg);
 
 /// A section title as in the design: a bold title (20px), or a grey
 /// [label] over a larger title ("Picks" / "For You"), with [trailing]
@@ -311,21 +304,13 @@ class HomeRowArrows extends StatelessWidget {
         HomeRoundButton(
           semanticLabel: m.previousPageTooltip,
           onTap: () => _page(context, -1),
-          child: Icon(
-            LucideIcons.arrowLeftDir,
-            size: 18,
-            color: NovaInk.fg,
-          ),
+          child: Icon(LucideIcons.arrowLeftDir, size: 18, color: NovaInk.fg),
         ),
         const SizedBox(width: 6),
         HomeRoundButton(
           semanticLabel: m.nextPageTooltip,
           onTap: () => _page(context, 1),
-          child: Icon(
-            LucideIcons.arrowRightDir,
-            size: 18,
-            color: NovaInk.fg,
-          ),
+          child: Icon(LucideIcons.arrowRightDir, size: 18, color: NovaInk.fg),
         ),
       ],
     );

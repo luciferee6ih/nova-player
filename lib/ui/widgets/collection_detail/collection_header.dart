@@ -148,9 +148,7 @@ extension _CollectionHeader on CollectionDetailView {
                 icon: LucideIcons.shuffle,
                 size: 48,
                 semanticLabel: l10n.shuffleTitle,
-                fill: isShuffle
-                    ? NovaInk.fg.withValues(alpha: 0.24)
-                    : null,
+                fill: isShuffle ? NovaInk.fg.withValues(alpha: 0.24) : null,
                 onTap: () {
                   AppHaptics.light();
                   ref

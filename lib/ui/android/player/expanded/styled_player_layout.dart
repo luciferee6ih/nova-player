@@ -1704,7 +1704,7 @@ class _StyledQualityBadge extends ConsumerWidget {
         onTap: () {
           AppHaptics.light();
           if (path.isNotEmpty) {
-            showQualityDetailsSheet(context, song);
+            showQualityDetailsSheet(context, song, heroFromBadge: false);
           }
         },
         child: badgeContent,

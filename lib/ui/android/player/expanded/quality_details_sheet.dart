@@ -1,3 +1,4 @@
+import 'package:nova_player/core/motion/nova_motion.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/core/glass/glass_quality.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -46,7 +47,11 @@ const String qualityBadgeHeroTag = 'quality_badge_hero';
 /// the flight changed the card's size under the hero, so it snapped to a
 /// new size (and position) when the flight ended. Each wait is capped so
 /// a slow channel or first-time analysis never holds the tap up long.
-Future<void> showQualityDetailsSheet(BuildContext context, Song song) async {
+Future<void> showQualityDetailsSheet(
+  BuildContext context,
+  Song song, {
+  bool heroFromBadge = true,
+}) async {
   if (_opening) return;
   _opening = true;
   try {
@@ -61,6 +66,7 @@ Future<void> showQualityDetailsSheet(BuildContext context, Song song) async {
     if (!context.mounted) return;
     await pushQualityHeroDialog(
       context,
+      heroFromBadge: heroFromBadge,
       (_) => _QualityDetailsSheet(
         song: song,
         device: device ?? DeviceAudioInfo.cached,
@@ -85,23 +91,62 @@ Future<T?> _capped<T>(Future<T> future) => future
     .timeout(_prefetchCap, onTimeout: () => null);
 
 /// Pushes [builder]'s page (a [QualityDialogFrame]) over a dimmed barrier.
+///
+/// [heroFromBadge]: the card grows out of a quality badge with the hero
+/// tag (classic / styled players). Without one (the Immersive player's
+/// quality label, 1.1.1) the card used to pop in and out with no motion;
+/// it now rises, scales and fades in on a spring-shaped curve and leaves
+/// along the same path.
 Future<void> pushQualityHeroDialog(
   BuildContext context,
-  WidgetBuilder builder,
-) {
+  WidgetBuilder builder, {
+  bool heroFromBadge = true,
+}) {
+  final bool instant = MediaQuery.disableAnimationsOf(context);
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: false,
       barrierDismissible: true,
       barrierColor: Colors.black54,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      transitionDuration: const Duration(milliseconds: 480),
-      reverseTransitionDuration: const Duration(milliseconds: 380),
+      transitionDuration: heroFromBadge
+          ? const Duration(milliseconds: 480)
+          : NovaMotion.scaled(NovaMotion.sheet, disableAnimations: instant),
+      reverseTransitionDuration: heroFromBadge
+          ? const Duration(milliseconds: 380)
+          : NovaMotion.scaled(NovaMotion.sheet, disableAnimations: instant),
       pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-      // The card itself arrives by its hero flight; nothing else to animate.
-      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-          child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        // With a badge the card arrives by its hero flight.
+        if (heroFromBadge) return child;
+        return qualitySheetTransition(animation, child);
+      },
     ),
+  );
+}
+
+/// The signal-path card's own open/close motion: up from 12 % below with a
+/// slight scale, fading in; the reverse runs the same curve backwards.
+/// Transform and opacity only (one layer).
+Widget qualitySheetTransition(Animation<double> animation, Widget child) {
+  final Animation<double> t = CurvedAnimation(
+    parent: animation,
+    curve: NovaMotion.enter,
+  );
+  return AnimatedBuilder(
+    animation: t,
+    child: HeroMode(enabled: false, child: child),
+    builder: (context, child) {
+      final double v = t.value;
+      return Opacity(
+        key: const ValueKey('quality_sheet_motion'),
+        opacity: (animation.value * 1.6).clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, (1 - v) * MediaQuery.sizeOf(context).height * 0.12),
+          child: Transform.scale(scale: 0.94 + 0.06 * v, child: child),
+        ),
+      );
+    },
   );
 }
 

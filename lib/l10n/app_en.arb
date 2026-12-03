@@ -2974,5 +2974,53 @@
   "immersiveLyricLine": "Lyric line under the cover",
   "immersiveLyricLineDesc": "The synced line being sung; tap it for the full lyrics",
   "appCoverTint": "Cover colours across the app",
-  "appCoverTintDesc": "Buttons, the tab bar and the mini player follow the playing song's cover"
+  "appCoverTintDesc": "Buttons, the tab bar and the mini player follow the playing song's cover",
+  "outputPhone": "This phone",
+  "@outputPhone": {
+    "description": "NOVA v2"
+  },
+  "outputWired": "Wired headphones",
+  "@outputWired": {
+    "description": "NOVA v2"
+  },
+  "outputUsb": "USB-C headphones",
+  "@outputUsb": {
+    "description": "NOVA v2"
+  },
+  "outputBluetooth": "Bluetooth headphones",
+  "@outputBluetooth": {
+    "description": "NOVA v2"
+  },
+  "outputBluetoothSpeaker": "Bluetooth speaker",
+  "@outputBluetoothSpeaker": {
+    "description": "NOVA v2"
+  },
+  "outputCar": "Car",
+  "@outputCar": {
+    "description": "NOVA v2"
+  },
+  "outputHdmi": "HDMI",
+  "@outputHdmi": {
+    "description": "NOVA v2"
+  },
+  "outputCast": "Cast",
+  "@outputCast": {
+    "description": "NOVA v2"
+  },
+  "outputHearingAid": "Hearing aid",
+  "@outputHearingAid": {
+    "description": "NOVA v2"
+  },
+  "outputDock": "Dock",
+  "@outputDock": {
+    "description": "NOVA v2"
+  },
+  "playerVolumeMin": "Mute",
+  "@playerVolumeMin": {
+    "description": "NOVA v2"
+  },
+  "playerVolumeMax": "Full volume",
+  "@playerVolumeMax": {
+    "description": "NOVA v2"
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/services/device_performance.dart';
 import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
 import 'package:nova_player/ui/widgets/common/player_scale.dart';
 import 'package:nova_player/ui/android/player/lyrics/lyrics_route.dart';
@@ -351,6 +352,11 @@ class _AndroidLyricsScreenState extends ConsumerState<AndroidLyricsScreen>
     Widget lyrics,
   ) {
     if (settings.lyricsOwnBackground) return lyrics;
+    // 1.1.1: no ShaderMask on slower phones. It is an offscreen layer the
+    // size of the whole lyrics list, redrawn on every frame of the karaoke
+    // fill and every auto-scroll; there the lyrics simply run under the
+    // controls.
+    if (DevicePerformance.isLowEnd) return lyrics;
     // The lyrics area ends at the safe area; the controls start above that.
     final double fade = controllerHeight - MediaQuery.paddingOf(context).bottom;
     return TweenAnimationBuilder<double>(

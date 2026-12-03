@@ -1874,5 +1874,17 @@
   "immersiveLyricLine": "خط ترانه زیر کاور",
   "immersiveLyricLineDesc": "خطی که هم‌اکنون خوانده می‌شود؛ برای متن کامل رویش بزنید",
   "appCoverTint": "رنگ کاور در همهٔ برنامه",
-  "appCoverTintDesc": "دکمه‌ها، نوار تب‌ها و پخش‌کنندهٔ کوچک از رنگ کاور آهنگ در حال پخش پیروی می‌کنند"
+  "appCoverTintDesc": "دکمه‌ها، نوار تب‌ها و پخش‌کنندهٔ کوچک از رنگ کاور آهنگ در حال پخش پیروی می‌کنند",
+  "outputPhone": "همین گوشی",
+  "outputWired": "هدفون سیمی",
+  "outputUsb": "هدفون USB-C",
+  "outputBluetooth": "هدفون بلوتوثی",
+  "outputBluetoothSpeaker": "اسپیکر بلوتوثی",
+  "outputCar": "ماشین",
+  "outputHdmi": "HDMI",
+  "outputCast": "پخش روی دستگاه دیگر",
+  "outputHearingAid": "سمعک",
+  "outputDock": "پایه",
+  "playerVolumeMin": "بی‌صدا",
+  "playerVolumeMax": "حداکثر صدا"
 }

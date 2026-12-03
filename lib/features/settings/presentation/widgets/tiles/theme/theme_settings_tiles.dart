@@ -1,3 +1,4 @@
+import 'package:nova_player/core/motion/nova_motion.dart';
 import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';

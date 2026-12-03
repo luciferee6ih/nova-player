@@ -36,6 +36,8 @@ class MainActivity : FlutterActivity() {
     private val HAPTICS_CHANNEL = "com.theluciferee.novaplayer/haptics"
     private val APP_ICON_CHANNEL = "com.theluciferee.novaplayer/app_icon"
     private val PERF_CHANNEL = "com.theluciferee.novaplayer/perf"
+    private val AUDIO_ROUTE_CHANNEL = "com.theluciferee.novaplayer/audio_route"
+    private var audioRoute: AudioRouteObserver? = null
     private val APP_ICON_ALIASES = mapOf(
         "black" to "com.theluciferee.novaplayer.IconBlack",
         "white" to "com.theluciferee.novaplayer.IconWhite",
@@ -566,6 +568,20 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        // The player's output-device button and volume row (live route and
+        // STREAM_MUSIC volume, see AudioRouteObserver).
+        audioRoute?.stop()
+        val routeChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_ROUTE_CHANNEL)
+        val routeObserver = AudioRouteObserver(applicationContext, routeChannel)
+        audioRoute = routeObserver
+        routeChannel.setMethodCallHandler { call, result ->
+            try {
+                routeObserver.handle(call.method, call.arguments, result)
+            } catch (e: Exception) {
+                result.error("AUDIO_ROUTE_ERROR", e.message, null)
+            }
+        }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_INFO_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "getOutputInfo") {
                 try {
@@ -866,6 +882,8 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         releaseWakeLock()
         inAppUpdater?.onDestroy()
+        audioRoute?.stop()
+        audioRoute = null
         activeEngine = null
         // The cached engine (and its route receivers) outlives this Activity;
         // the next one reattaches to it via provideFlutterEngine.

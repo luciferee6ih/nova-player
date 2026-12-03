@@ -2,6 +2,24 @@
 
 All notable changes to NOVA Player.
 
+## [1.1.1] - 2026-12
+
+### Changed
+- Light mode is off for now: the app is dark everywhere, the Theme option is hidden and a saved Light or System choice is ignored (it comes back once it is finished).
+
+### Improved
+- Tab bar: folding into three pieces while scrolling down (current tab, mini player, search) and opening back on the way up is one smooth animation, started by the scroll direction with a small threshold instead of following every pixel; the mini player shrinks onto its place in the folded bar and grows back out of it. No overshoot past the bar's full size.
+- Immersive player: the cover melts softly into a blurred, cover-tinted version of itself instead of a striped fade; the effect is made once per cover, so it costs nothing while the player moves.
+- Shared motion timing across the app (sheets, page transitions, the bar fold, chips), shorter on slower phones and with Reduce effects, instant with system animations off.
+- Lyrics: no full-screen fade mask on slower phones.
+
+### Fixed
+- After dragging the player down to close it, the mini player (or the docked mini player in the folded bar) is there at once; it used to vanish for a second or more.
+- Volume in the player is the phone's media volume: it shows its level with a fill and a thumb, follows the volume keys live, sets the volume while dragging, mute / full volume buttons, right to left in Persian.
+- Output device button shows where music is playing now and updates as soon as it changes: phone speaker, wired or USB-C headphones, Bluetooth headphones (with their name), Bluetooth speaker, car, HDMI or cast.
+- The signal path card opens and closes with a motion instead of popping in and out.
+- The mini player rises in when it first appears instead of popping in.
+
 ## [1.1.0] - 2026-12
 
 ### New

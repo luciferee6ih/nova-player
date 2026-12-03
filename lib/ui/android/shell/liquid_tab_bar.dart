@@ -4,6 +4,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
+import 'package:nova_player/core/motion/nova_motion.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/core/utils/responsive.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
@@ -58,6 +59,7 @@ class LiquidTabBar extends StatefulWidget {
     this.onBack,
     this.backLabel,
     this.collapsed,
+    this.collapseAnimation,
     this.keyPrefix = 'liquid_tab_',
     this.keyNames,
     this.searchKey = const ValueKey('liquid_nav_search'),
@@ -73,6 +75,7 @@ class LiquidTabBar extends StatefulWidget {
     required ValueChanged<int> onTap,
     required VoidCallback onSearch,
     ValueNotifier<bool>? collapsed,
+    Animation<double>? collapseAnimation,
     Widget? dockedCenter,
   }) => LiquidTabBar(
     key: key,
@@ -81,6 +84,7 @@ class LiquidTabBar extends StatefulWidget {
     onTap: onTap,
     onSearch: onSearch,
     collapsed: collapsed,
+    collapseAnimation: collapseAnimation,
     dockedCenter: dockedCenter,
   );
 
@@ -131,6 +135,11 @@ class LiquidTabBar extends StatefulWidget {
   /// Whether the page under it is scrolled down (shrinks the bar).
   final ValueListenable<bool>? collapsed;
 
+  /// 1.1.1: the fold amount (0 = full, 1 = folded) from the shell, which
+  /// drives the mini player's docking with the same controller. When null
+  /// the bar runs its own, on the same timing ([NovaMotion.barFold]).
+  final Animation<double>? collapseAnimation;
+
   /// Tab keys are `$keyPrefix$index`, or for the Client the tab's name.
   final String keyPrefix;
 
@@ -156,9 +165,11 @@ class _LiquidTabBarState extends State<LiquidTabBar>
   );
   late final AnimationController _collapse = AnimationController(
     vsync: this,
-    duration: GlassTokens.medium,
+    duration: NovaMotion.barFold,
     value: (widget.collapsed?.value ?? false) ? 1 : 0,
   );
+
+  Animation<double> get _fold => widget.collapseAnimation ?? _collapse;
 
   @override
   void initState() {
@@ -193,12 +204,17 @@ class _LiquidTabBarState extends State<LiquidTabBar>
 
   void _onCollapsed() {
     final bool c = widget.collapsed?.value ?? false;
+    // The shell's controller runs the fold itself.
+    if (widget.collapseAnimation != null) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _collapse.value = c ? 1 : 0;
     } else {
+      // No overshoot either way (the bouncy curve pushed the bar past its
+      // full size on the way back).
       _collapse.animateTo(
         c ? 1 : 0,
-        curve: c ? Curves.easeOutCubic : GlassTokens.curveBouncy,
+        duration: NovaMotion.scaled(NovaMotion.barFold),
+        curve: NovaMotion.fold,
       );
     }
   }
@@ -234,9 +250,9 @@ class _LiquidTabBarState extends State<LiquidTabBar>
       child: SizedBox(
         height: full,
         child: AnimatedBuilder(
-          animation: _collapse,
+          animation: _fold,
           builder: (context, _) {
-            final double c = _collapse.value;
+            final double c = _fold.value.clamp(0.0, 1.0);
             if (widget.dockedCenter != null) {
               return _docked(context, c, compact, colors, l10n);
             }
@@ -352,7 +368,10 @@ extension on _LiquidTabBarState {
             final double searchW = search ? h + g : 0;
             final double tabsFull = (w - backW - searchW).clamp(h, w);
             final double tabsW = tabsFull + (h - tabsFull) * c;
-            final double pillStart = backW + h + g;
+            // The middle piece opens out of the shrinking tabs capsule: its
+            // start follows the capsule's end edge, so the two never
+            // overlap mid-fold and the capsule reads as splitting in two.
+            final double pillStart = backW + tabsW + g;
             final double pillW = (w - pillStart - searchW).clamp(0.0, w);
             final int cur = widget.currentIndex.clamp(
               0,
@@ -364,7 +383,9 @@ extension on _LiquidTabBarState {
                 : colors.onGlass;
             final double fullOpacity = (1 - c * 2).clamp(0.0, 1.0);
             final double iconOpacity = (c * 2 - 1).clamp(0.0, 1.0);
-            final double pillT = ((c - 0.3) / 0.7).clamp(0.0, 1.0);
+            final double pillT = Curves.easeOut.transform(
+              ((c - 0.45) / 0.45).clamp(0.0, 1.0),
+            );
             return BackdropGroup(
               child: Stack(
                 clipBehavior: Clip.none,
@@ -472,12 +493,14 @@ extension on _LiquidTabBarState {
                       width: pillW,
                       child: IgnorePointer(
                         ignoring: c < 0.6,
+                        // Takes over from the mini player, which shrinks
+                        // onto this place with the same controller (see
+                        // the shell's _DockedAway): fades and settles in
+                        // over the second half, no slide of its own.
                         child: Opacity(
                           opacity: pillT,
-                          child: Transform.translate(
-                            // Comes down from where the mini player rests
-                            // above the bar.
-                            offset: Offset(0, -(1 - pillT) * (h + 12)),
+                          child: Transform.scale(
+                            scale: 0.94 + 0.06 * pillT,
                             child: widget.dockedCenter,
                           ),
                         ),

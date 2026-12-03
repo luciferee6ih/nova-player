@@ -1,3 +1,4 @@
+import 'package:nova_player/core/motion/nova_motion.dart';
 import 'package:nova_player/core/theme/cover_tint.dart';
 import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
@@ -103,6 +104,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
   late final AnimationController _miniReveal;
   bool _sheetDrag = false;
   late final ValueNotifier<double> _sheetFraction;
+  late final ValueNotifier<double> _miniDock;
 
   @override
   void initState() {
@@ -120,6 +122,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
           _miniHorizontalOffset = _miniHorizontalController.value;
         });
     _sheetFraction = ref.read(playerSheetDragProvider);
+    _miniDock = ref.read(playerMiniDockProvider);
     _sheet = AnimationController.unbounded(vsync: this, value: 0.0)
       ..addListener(_onSheetTick);
     _miniReveal = AnimationController(
@@ -330,24 +333,35 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
       );
       return;
     }
+    // 1.1.1: a short eased slide off the bottom instead of a critically
+    // damped spring. The spring's tail (sub-pixel creep below the screen
+    // edge) kept the player "open" for about a second after it had left,
+    // and the mini bar only faded in after that. The mini bar is now drawn
+    // under the sheet the whole time it is pulled (see build), so the swap
+    // at the end is invisible and the bar is there at once.
+    final double remaining = math.max(0.0, screenHeight - y);
+    final double speed = math.max(velocityDy, 2400.0);
+    final int ms = (remaining / speed * 1000).clamp(90.0, 240.0).round();
     _sheet
-        .animateWith(
-          SpringSimulation(
-            fluidPlayerSpring,
-            y,
-            screenHeight,
-            math.max(velocityDy, 1200.0),
-            snapToEnd: true,
-          ),
+        .animateTo(
+          screenHeight,
+          duration: Duration(milliseconds: ms),
+          curve: Curves.easeOutCubic,
         )
         .then((_) {
           if (!mounted) return;
-          // Off screen: become the collapsed bar in one frame, then fade
-          // the mini bar in where the sheet just passed.
-          _dragController.value = 0.0;
-          _sheet.value = 0.0;
-          _miniReveal.forward(from: 0.0);
+          _finishSheetClose();
         });
+  }
+
+  /// The sheet has left the screen: become the collapsed bar in this frame.
+  /// Synchronous, no fade: the bar drawn under the sheet is already there.
+  void _finishSheetClose() {
+    _dragController.stop();
+    _dragController.value = 0.0;
+    _sheet.stop();
+    _sheet.value = 0.0;
+    _miniReveal.value = 1.0;
   }
 
   @visibleForTesting
@@ -357,6 +371,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
   void dispose() {
     _sheet.dispose();
     _miniReveal.dispose();
+    _entrance.dispose();
     _dragController.dispose();
     _miniHorizontalController.dispose();
     _restController.dispose();
@@ -412,8 +427,44 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     }
   }
 
+  /// 1.1.1: the bar rises and fades in when it first shows (the shell
+  /// mounts it with the first song; it used to appear in one frame).
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: NovaMotion.short,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final bool hasSong = ref.watch(
+      playbackProvider.select((s) => s.currentSong != null),
+    );
+    if (hasSong && _entrance.value == 0 && !_entrance.isAnimating) {
+      _entrance.animateTo(
+        1,
+        duration: NovaMotion.of(context, NovaMotion.short),
+        curve: NovaMotion.enter,
+      );
+    }
+    final Widget body = _buildBar(context);
+    return AnimatedBuilder(
+      animation: _entrance,
+      child: body,
+      builder: (context, child) {
+        final double v = _entrance.value;
+        if (v >= 1 || !hasSong) return child!;
+        return Opacity(
+          opacity: v,
+          child: Transform.translate(
+            offset: Offset(0, (1 - v) * 36),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBar(BuildContext context) {
     final song = ref.watch(playbackProvider.select((s) => s.currentSong));
     final isPlaying = ref.watch(playbackProvider.select((s) => s.isPlaying));
     final settings = ref.watch(settingsProvider);
@@ -1376,6 +1427,14 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               // the screen beneath (drawn again, see _HiddenUnderFluidPlayer)
               // dims less the further it goes.
               final double frac = (sheetY / windowSize.height).clamp(0.0, 1.0);
+              // The mini bar the sheet becomes, already at rest under it (or
+              // gone into the docked pill when the tab bar is collapsed), so
+              // closing never leaves a gap (1.1.1).
+              final Rect restPanel = geometry.panelRect(0.0);
+              final double dockedAway = (1.0 - _miniDock.value * 1.6).clamp(
+                0.0,
+                1.0,
+              );
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1387,6 +1446,40 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                       ),
                     ),
                   ),
+                  if (dockedAway > 0)
+                    Positioned.fromRect(
+                      key: const ValueKey('fluid_mini_under_sheet'),
+                      rect: restPanel,
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: dockedAway,
+                          child: Transform.translate(
+                            offset: Offset(0, (1 - dockedAway) * 40),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                FluidPlayerGeometry.panelRadiusAt(0.0),
+                              ),
+                              child: ColoredBox(
+                                // No live blur here: an opaque version of
+                                // the bar's own fill.
+                                color: Color.alphaBlend(
+                                  minimizedBgColor,
+                                  glassMini
+                                      ? glassColors.solid
+                                      : Theme.of(
+                                          context,
+                                        ).colorScheme.surfaceContainer,
+                                ),
+                                child: HeroMode(
+                                  enabled: false,
+                                  child: miniContent,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   Transform.translate(
                     key: const ValueKey('fluid_sheet'),
                     offset: Offset(0, sheetY),

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/theme_gate.dart';
 import 'package:nova_player/core/theme/cover_tint.dart';
 import 'package:nova_player/core/theme/artwork_palette.dart';
 import 'package:nova_player/core/theme/nova_ink.dart';
@@ -357,7 +358,7 @@ class MyApp extends ConsumerWidget {
     );
     final textTheme = textThemeFor(Brightness.dark);
     // 1.5: System / Light / Dark (Settings > Appearance > Theme).
-    final AppThemeMode appThemeMode = isInitialized
+    final AppThemeMode appThemeMode = isInitialized && kLightThemeEnabled
         ? ref.watch(novaFeatureSettingsProvider.select((s) => s.themeMode))
         : AppThemeMode.dark;
     final bool perfOverlay =
@@ -417,11 +418,9 @@ class MyApp extends ConsumerWidget {
     Widget buildMaterialApp(ColorScheme colorScheme) {
       return MaterialApp(
         showPerformanceOverlay: perfOverlay,
-        themeMode: switch (appThemeMode) {
-          AppThemeMode.system => ThemeMode.system,
-          AppThemeMode.light => ThemeMode.light,
-          AppThemeMode.dark => ThemeMode.dark,
-        },
+        // 1.1.1: light mode is gated off (kLightThemeEnabled); a saved
+        // Light / System choice is ignored and the app stays dark.
+        themeMode: effectiveThemeMode(appThemeMode),
         darkTheme: themeFor(colorScheme),
         navigatorObservers: AppAmbitReporter.navigatorObservers,
         scaffoldMessengerKey: scaffoldMessengerKey,
@@ -429,7 +428,9 @@ class MyApp extends ConsumerWidget {
         title: 'NOVA Player',
         color: Colors.transparent,
         scrollBehavior: const NovaScrollBehavior(),
-        theme: themeFor(lightScheme),
+        theme: kLightThemeEnabled
+            ? themeFor(lightScheme)
+            : themeFor(colorScheme),
         // No app-wide theme animation: with the accent following the
         // artwork, every song change re-themed the app, and a 1 s theme lerp
         // rebuilt the entire tree on every frame of it (~25 ms frames, ~40
