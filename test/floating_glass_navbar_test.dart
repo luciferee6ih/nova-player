@@ -304,9 +304,59 @@ void main() {
       );
     });
 
-    test('unknown numbers fall back to the core count', () {
+    test('unknown numbers count as slow (1.5: if unsure, slow)', () {
       expect(DevicePerformance.classify(cores: 4), isTrue);
-      expect(DevicePerformance.classify(cores: 8), isFalse);
+      expect(DevicePerformance.classify(cores: 8), isTrue);
+      expect(
+        DevicePerformance.classify(memTotalKb: 11500000, cores: 8),
+        isTrue,
+      );
+    });
+
+    test('the chip name catches Helio / Snapdragon 4-6xx / Unisoc', () {
+      for (final chip in ['MT6769Z', 'mt6769', 'SM6225', 'ums9230', 'sdm450']) {
+        expect(
+          DevicePerformance.classify(
+            memTotalKb: 7700000,
+            maxCpuKhz: 2600000,
+            cores: 8,
+            chip: chip,
+          ),
+          isTrue,
+          reason: chip,
+        );
+      }
+      expect(
+        DevicePerformance.classify(
+          memTotalKb: 7700000,
+          maxCpuKhz: 3200000,
+          cores: 8,
+          chip: 'SM8550 kalama',
+        ),
+        isFalse,
+      );
+    });
+
+    test('Android low-RAM flag is slow', () {
+      expect(
+        DevicePerformance.classify(
+          memTotalKb: 11500000,
+          maxCpuKhz: 3300000,
+          cores: 8,
+          lowRamDevice: true,
+        ),
+        isTrue,
+      );
+    });
+
+    test('frame windows: >25% over 1.5x budget is janky', () {
+      final ok = List.filled(90, (8.0, 10.0));
+      expect(JankWatch.windowIsJanky(ok, 16.7), isFalse);
+      final bad = [
+        ...List.filled(60, (8.0, 10.0)),
+        ...List.filled(30, (8.0, 30.0)),
+      ];
+      expect(JankWatch.windowIsJanky(bad, 16.7), isTrue);
     });
   });
 

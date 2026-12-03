@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +56,7 @@ class _LyricsServicesSheet extends ConsumerWidget {
             Text(
               l10n.lyricsServices,
               style: AppFonts.settingsStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -64,7 +65,7 @@ class _LyricsServicesSheet extends ConsumerWidget {
             Text(
               l10n.lyricsServicesDesc,
               style: AppFonts.settingsStyle(
-                color: Colors.white54,
+                color: NovaInk.fg54,
                 fontSize: 13,
               ),
             ),
@@ -72,7 +73,7 @@ class _LyricsServicesSheet extends ConsumerWidget {
             Text(
               lyricsServiceChain(settings),
               style: AppFonts.settingsStyle(
-                color: Colors.white38,
+                color: NovaInk.fg38,
                 fontSize: 12,
               ),
             ),
@@ -97,10 +98,10 @@ class _LyricsServicesSheet extends ConsumerWidget {
                     key: ValueKey(id),
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: NovaInk.fg.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: NovaInk.fg.withValues(alpha: 0.06),
                       ),
                     ),
                     child: ListTile(
@@ -108,11 +109,11 @@ class _LyricsServicesSheet extends ConsumerWidget {
                       contentPadding: const EdgeInsets.only(left: 8, right: 8),
                       leading: ReorderableDragStartListener(
                         index: index,
-                        child: const Padding(
-                          padding: EdgeInsets.all(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
                           child: Icon(
                             LucideIcons.gripVertical,
-                            color: Colors.white30,
+                            color: NovaInk.fg38,
                             size: 20,
                           ),
                         ),
@@ -120,7 +121,7 @@ class _LyricsServicesSheet extends ConsumerWidget {
                       title: Text(
                         LyricsProviderInfo.of(id)?.label ?? id,
                         style: AppFonts.settingsStyle(
-                          color: isOn ? Colors.white : Colors.white38,
+                          color: isOn ? NovaInk.fg : NovaInk.fg38,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),

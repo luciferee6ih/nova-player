@@ -1,5 +1,6 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
-import 'package:nova_player/features/client/presentation/home_client_card.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
 import 'dart:async';
@@ -432,7 +433,10 @@ class _AndroidHomeTabState extends ConsumerState<AndroidHomeTab>
     );
     final useBlur =
         ref.watch(settingsProvider.select((s) => s.statusBarBlur)) &&
-        !reduceEffects;
+        !reduceEffects &&
+        liveBlurAllowed(context, ref);
+    // Live blur and masks in the hero (off on slower phones).
+    final bool heroEffects = !reduceEffects && liveBlurAllowed(context, ref);
 
     // Switching tabs cancels reorder mode.
     ref.listen(appNavigationProvider.select((s) => s.activeItem), (_, item) {
@@ -440,6 +444,7 @@ class _AndroidHomeTabState extends ConsumerState<AndroidHomeTab>
     });
 
     final header = HomeHero(
+      liveEffects: heroEffects,
       key: const ValueKey('header'),
       mix: allQuickPicks,
       library: songs,
@@ -768,8 +773,6 @@ class _AndroidHomeTabState extends ConsumerState<AndroidHomeTab>
               : header,
         ),
       ),
-      // v2: the Client tab and Top of the week, right under the hero.
-      if (!_reordering) const SliverToBoxAdapter(child: HomeClientCard()),
       SliverFadeTransition(
         opacity: CurvedAnimation(parent: _modeFade, curve: Curves.easeOutCubic),
         sliver: _reordering

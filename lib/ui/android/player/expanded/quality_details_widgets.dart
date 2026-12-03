@@ -390,7 +390,10 @@ class _DialogCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final surface = ref.watch(settingsProvider.select(_surface));
+    final bool allowBlur = liveBlurAllowed(context, ref);
+    final surface = ref.watch(
+      settingsProvider.select((s) => _surface(s, allowBlur: allowBlur)),
+    );
     const radius = BorderRadius.all(Radius.circular(_cardRadius));
     Widget body = ColoredBox(
       color: surface.color,

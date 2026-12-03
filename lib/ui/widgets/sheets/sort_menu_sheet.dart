@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -42,13 +44,13 @@ class SortMenuSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final useBlur = settings.sheetShouldBlur;
+    final useBlur = settings.sheetShouldBlur && liveBlurAllowed(context, ref);
     final isPureBlack = settings.darkTheme;
     final accent = settings.accent;
     // Blur wins over Pure Black, as in AppBottomSheetContainer.
     final sheetBg = useBlur
         ? Colors.black.withValues(alpha: 0.6)
-        : (isPureBlack ? Colors.black : const Color(0xFF1E1E1E));
+        : (isPureBlack ? Colors.black : NovaInk.card);
 
     final rows = [
       for (final item in items)
@@ -79,7 +81,7 @@ class SortMenuSheet extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: NovaInk.fg24,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -94,7 +96,7 @@ class SortMenuSheet extends ConsumerWidget {
                       style: AppFonts.jostStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: NovaInk.fg,
                       ),
                     ),
                   ),
@@ -102,7 +104,7 @@ class SortMenuSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            const Divider(color: Colors.white10, height: 1),
+            Divider(color: NovaInk.fg10, height: 1),
             Flexible(
               child: SingleChildScrollView(
                 physics: const NovaScrollPhysics(),
@@ -120,7 +122,7 @@ class SortMenuSheet extends ConsumerWidget {
                           Divider(
                             height: 1,
                             thickness: 0.8,
-                            color: Colors.white.withValues(alpha: 0.04),
+                            color: NovaInk.fg.withValues(alpha: 0.04),
                             indent: 20,
                             endIndent: 20,
                           ),
@@ -175,16 +177,14 @@ class _SortMenuRow extends StatelessWidget {
             Icon(
               item.icon,
               size: 22,
-              color: item.selected
-                  ? accent
-                  : Colors.white.withValues(alpha: 0.9),
+              color: item.selected ? accent : NovaInk.fg.withValues(alpha: 0.9),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 item.label,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontWeight: item.selected ? FontWeight.w600 : FontWeight.w500,
                   fontSize: 16,
                 ),
@@ -197,11 +197,7 @@ class _SortMenuRow extends StatelessWidget {
                   color: accent,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  LucideIcons.check,
-                  color: Colors.white,
-                  size: 10,
-                ),
+                child: Icon(LucideIcons.check, color: NovaInk.fg, size: 10),
               ),
           ],
         ),

@@ -54,7 +54,7 @@ class _SearchIdle extends ConsumerWidget {
           child: Text(
             l10n.searchScopeHint,
             style: AppFonts.jostStyle(
-              color: Colors.white.withValues(alpha: 0.4),
+              color: NovaInk.fg.withValues(alpha: 0.4),
               fontSize: 13,
             ),
           ),
@@ -78,7 +78,7 @@ class _RecentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.07),
+      color: NovaInk.fg.withValues(alpha: 0.07),
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -91,7 +91,7 @@ class _RecentChip extends StatelessWidget {
               Icon(
                 LucideIcons.history,
                 size: 14,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: NovaInk.fg.withValues(alpha: 0.5),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -99,7 +99,7 @@ class _RecentChip extends StatelessWidget {
                   term,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.jostStyle(color: Colors.white, fontSize: 14),
+                  style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 14),
                 ),
               ),
               InkWell(
@@ -110,7 +110,7 @@ class _RecentChip extends StatelessWidget {
                   child: Icon(
                     LucideIcons.x,
                     size: 14,
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: NovaInk.fg.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -159,13 +159,13 @@ class _CenteredMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: Colors.white.withValues(alpha: 0.18)),
+            Icon(icon, size: 56, color: NovaInk.fg.withValues(alpha: 0.18)),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
               style: AppFonts.jostStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -175,7 +175,7 @@ class _CenteredMessage extends StatelessWidget {
               detail,
               textAlign: TextAlign.center,
               style: AppFonts.jostStyle(
-                color: Colors.white.withValues(alpha: 0.45),
+                color: NovaInk.fg.withValues(alpha: 0.45),
                 fontSize: 13,
               ),
             ),

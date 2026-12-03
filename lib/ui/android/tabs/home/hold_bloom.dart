@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -82,7 +83,7 @@ class _DropPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = Colors.white.withValues(alpha: 0.18 * appear),
+        ..color = NovaInk.fg.withValues(alpha: 0.18 * appear),
     );
     canvas.drawArc(
       rect,
@@ -114,7 +115,7 @@ class _DropPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              Colors.white.withValues(alpha: 0.55 * splash),
+              NovaInk.fg.withValues(alpha: 0.55 * splash),
               accent.withValues(alpha: 0.35 * splash),
               accent.withValues(alpha: 0),
             ],
@@ -153,7 +154,7 @@ class _DropPainter extends CustomPainter {
           ..strokeWidth = width
           ..color = Color.lerp(
             accent,
-            Colors.white,
+            NovaInk.fg,
             0.35,
           )!.withValues(alpha: 0.9 * strength),
       );

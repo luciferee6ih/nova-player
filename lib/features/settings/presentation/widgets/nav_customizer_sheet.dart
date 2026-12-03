@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/theme/nova_colors.dart';
@@ -30,6 +32,10 @@ class NavCustomizerSheet extends StatefulWidget {
 class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
   static const Color _spotifyGreen = kNovaGreen;
   late NavAppearance _current;
+
+  /// The tabs listed for reordering (no Client while it is gated off).
+  List<OfflineTab> get _shownOrder =>
+      visibleOfflineTabs(_current.offlineTabOrder);
 
   @override
   void initState() {
@@ -76,7 +82,7 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
         switchTheme: SwitchThemeData(
           thumbColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? Colors.white
+                ? NovaInk.fg
                 : const Color(0xFF9E9E9E),
           ),
           trackColor: WidgetStateProperty.resolveWith(
@@ -106,7 +112,7 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                   height: 4,
                   margin: const EdgeInsetsDirectional.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.24),
+                    color: NovaInk.fg.withValues(alpha: 0.24),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -180,22 +186,29 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 buildDefaultDragHandles: false,
-                itemCount: _current.offlineTabOrder.length,
+                itemCount: _shownOrder.length,
                 onReorder: (oldIndex, newIndex) {
-                  final updated = List<OfflineTab>.of(_current.offlineTabOrder);
+                  final shown = List<OfflineTab>.of(_shownOrder);
+                  if (oldIndex < 0 || oldIndex >= shown.length) return;
                   if (newIndex > oldIndex) newIndex -= 1;
-                  final moved = updated.removeAt(oldIndex);
-                  updated.insert(newIndex, moved);
+                  final moved = shown.removeAt(oldIndex);
+                  shown.insert(newIndex.clamp(0, shown.length), moved);
+                  // A gated-off Client keeps its stored slot at the end.
+                  final updated = [
+                    ...shown,
+                    for (final t in _current.offlineTabOrder)
+                      if (!shown.contains(t)) t,
+                  ];
                   if (!updated.contains(OfflineTab.client)) return;
                   _emit(_current.copyWith(offlineTabOrder: updated));
                 },
                 itemBuilder: (context, index) {
-                  final tab = _current.offlineTabOrder[index];
+                  final tab = _shownOrder[index];
                   return Container(
                     key: ValueKey('offline_tab_${tab.name}'),
                     margin: const EdgeInsetsDirectional.only(bottom: 6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: NovaInk.fg.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: ListTile(
@@ -209,7 +222,7 @@ class _NavCustomizerSheetState extends State<NavCustomizerSheet> {
                         size: 20,
                         color: tab == OfflineTab.client
                             ? _spotifyGreen
-                            : Colors.white70,
+                            : NovaInk.fg70,
                       ),
                       title: Text(_tabLabel(l10n, tab)),
                       trailing: ReorderableDragStartListener(
@@ -265,7 +278,7 @@ class _SliderRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: enabled ? null : const TextStyle(color: Colors.white38),
+                style: enabled ? null : TextStyle(color: NovaInk.fg38),
               ),
             ),
             Text(valueLabel, style: Theme.of(context).textTheme.bodySmall),

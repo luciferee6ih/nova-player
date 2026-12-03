@@ -10,9 +10,9 @@ class SelectAvatarsTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.userCircle),
       title: Text(l10n.selectAvatars, style: _tileTitleStyle()),
       subtitle: Text(l10n.selectAvatarsDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {

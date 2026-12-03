@@ -64,15 +64,17 @@ void main() {
       final reorderList = tester.widget<ReorderableListView>(
         find.byKey(const Key('nav_tab_reorder_list')),
       );
-      reorderList.onReorder!(0, 4);
+      // Client is gated off in 1.1.0: three tabs shown, Home moved to the
+      // end of them, the hidden Client keeps its stored slot after them.
+      reorderList.onReorder!(0, 3);
       await tester.pump();
       expect(
         latest!.offlineTabOrder,
         equals([
           OfflineTab.replay,
           OfflineTab.library,
-          OfflineTab.client,
           OfflineTab.home,
+          OfflineTab.client,
         ]),
       );
       expect(latest!.offlineTabOrder, contains(OfflineTab.client));

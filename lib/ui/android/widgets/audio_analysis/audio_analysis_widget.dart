@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -334,7 +335,7 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
     if (_analyzing) {
       final isRescan = _data != null || _spectrogramImage != null;
       return Card(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: NovaInk.fg.withValues(alpha: 0.05),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -348,10 +349,7 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
                   isRescan
                       ? context.l10n.reanalyzingAudio
                       : context.l10n.analyzingAudio,
-                  style: AppFonts.jostStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
+                  style: AppFonts.jostStyle(color: NovaInk.fg70, fontSize: 13),
                 ),
               ],
             ),
@@ -391,7 +389,7 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
 
     if (_data == null) {
       return Card(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NovaInk.fg.withValues(alpha: 0.04),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: InkWell(
           onTap: _analyze,
@@ -409,7 +407,7 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
                       Text(
                         l10n.audioQualityAnalysis,
                         style: AppFonts.jostStyle(
-                          color: Colors.white,
+                          color: NovaInk.fg,
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
                         ),
@@ -418,14 +416,14 @@ class _AudioAnalysisCardState extends State<AudioAnalysisCard> {
                       Text(
                         l10n.audioQualityAnalysisDesc,
                         style: AppFonts.jostStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: NovaInk.fg.withValues(alpha: 0.5),
                           fontSize: 12,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.white54),
+                Icon(Icons.chevron_right, color: NovaInk.fg54),
               ],
             ),
           ),

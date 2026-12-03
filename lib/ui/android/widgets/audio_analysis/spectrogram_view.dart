@@ -33,18 +33,12 @@ class _SpectrogramView extends StatelessWidget {
               children: [
                 Text(
                   context.l10n.sampleRateHz(sampleRate),
-                  style: AppFonts.jostStyle(
-                    color: Colors.white54,
-                    fontSize: 11,
-                  ),
+                  style: AppFonts.jostStyle(color: NovaInk.fg54, fontSize: 11),
                 ),
                 const Spacer(),
                 Text(
                   context.l10n.nyquistKhz((maxFreq / 1000).toStringAsFixed(1)),
-                  style: AppFonts.jostStyle(
-                    color: Colors.white54,
-                    fontSize: 11,
-                  ),
+                  style: AppFonts.jostStyle(color: NovaInk.fg54, fontSize: 11),
                 ),
               ],
             ),

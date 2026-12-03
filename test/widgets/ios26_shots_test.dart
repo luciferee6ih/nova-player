@@ -14,6 +14,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/rendering.dart';
+import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +59,12 @@ import 'package:nova_player/ui/android/player/expanded/player_style_picker.dart'
 import 'package:nova_player/core/providers/player_expand_provider.dart';
 import 'package:nova_player/ui/android/shell/pill_navbar.dart';
 import 'package:nova_player/ui/android/tabs/home/android_home_tab.dart';
+import 'package:nova_player/core/services/device_performance.dart';
+import 'package:nova_player/core/theme/light_scheme.dart';
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
+import 'package:nova_player/ui/android/player/expanded/immersive_player_layout.dart';
+import 'package:nova_player/ui/android/shell/music_bar/docked_mini_player.dart';
 
 import 'package:nova_player/features/client/mrtehran/mrt_models.dart';
 import 'package:nova_player/features/client/mrtehran/mrt_providers.dart';
@@ -76,6 +83,14 @@ import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
 import 'package:nova_player/ui/android/tabs/library/android_library_tab.dart';
 import 'package:nova_player/ui/android/tabs/search/android_search_tab.dart';
 import 'package:nova_player/features/client/presentation/client_artist_page.dart';
+import 'package:nova_player/core/theme/artwork_palette.dart' hide contrastRatio;
+import 'package:nova_player/core/theme/cover_tint.dart';
+import 'package:nova_player/features/playback/domain/lyric_models.dart';
+import 'package:nova_player/features/playback/presentation/providers/lyrics/lyrics_notifier.dart';
+import 'package:nova_player/ui/android/player/expanded/player_lyric_line.dart';
+import 'package:nova_player/ui/android/widgets/library_skeletons.dart';
+import 'package:nova_player/ui/widgets/common/app_skeleton.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 const _shotDirEnv = 'NOVA_SHOT_DIR';
 
@@ -128,6 +143,32 @@ Future<bool> _loadFonts() async {
   await _loadFamily('Vazirmatn', persian.toList());
   AppFonts.platformScriptFallback = const ['Vazirmatn'];
   return true;
+}
+
+/// The day theme the app builds (lightColorSchemeFrom), same fonts.
+ThemeData _lightTheme() {
+  final scheme = lightColorSchemeFrom(_appTheme().colorScheme);
+  const fontFamily = 'Stack Sans Text';
+  final fallback = AppFonts.scriptFallbackFor(fontFamily);
+  return liquidGlassTheme(
+    ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fallback,
+      textTheme: AppFonts.adjustTextTheme(
+        ThemeData.light().textTheme.apply(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fallback,
+          displayColor: const Color(0xFF111113),
+          bodyColor: const Color(0xFF3C3C43),
+        ),
+        0,
+        letterSpacingPercent: AppDefaults.letterSpacingPercent,
+      ),
+    ),
+  );
 }
 
 ThemeData _appTheme() {
@@ -206,6 +247,54 @@ class _FakeFeatures extends NovaFeatureSettingsNotifier {
   NovaFeatureSettings build() => initial;
 }
 
+class _FakeLyrics extends Lyrics {
+  _FakeLyrics(this.initial);
+  final LyricsState initial;
+  @override
+  LyricsState build() => initial;
+  @override
+  void fetchForSong(Song song, {bool force = false}) {}
+}
+
+LyricWord _w(int fromMs, int toMs, String text) => LyricWord(
+  startTime: Duration(milliseconds: fromMs),
+  endTime: Duration(milliseconds: toMs),
+  text: text,
+);
+
+/// Word-timed synced lyrics for _songs[0]; at 1:12 (the fake position) the
+/// second line is half sung.
+LyricsState _syncedLyrics() => LyricsState(
+  songId: _songs[0].id,
+  songPath: _songs[0].path,
+  isSynced: true,
+  parsedLines: [
+    LyricLine(
+      startTime: Duration.zero,
+      endTime: const Duration(seconds: 66),
+      text: 'Stars over the city',
+      words: [
+        _w(0, 20000, 'Stars '),
+        _w(20000, 40000, 'over '),
+        _w(40000, 50000, 'the '),
+        _w(50000, 66000, 'city'),
+      ],
+    ),
+    LyricLine(
+      startTime: const Duration(seconds: 66),
+      endTime: const Duration(seconds: 80),
+      text: 'Shine on through the night',
+      words: [
+        _w(66000, 69000, 'Shine '),
+        _w(69000, 71500, 'on '),
+        _w(71500, 74000, 'through '),
+        _w(74000, 77000, 'the '),
+        _w(77000, 80000, 'night'),
+      ],
+    ),
+  ],
+);
+
 class _FakeCrossmix extends CrossmixSettingsNotifier {
   @override
   CrossmixSettings build() => const CrossmixSettings();
@@ -216,6 +305,9 @@ class _FakePlayback extends Playback {
   final PlaybackState initial;
   @override
   PlaybackState build() => initial;
+
+  /// A playback position tick, the way the engine reports one.
+  void tick(Duration position) => state = state.copyWith(position: position);
 }
 
 class _FakeLibrary extends Library {
@@ -442,6 +534,7 @@ Future<void> _pumpApp(
   Widget screen,
   GlobalKey boundary, {
   List<Override>? overrides,
+  bool light = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -450,7 +543,8 @@ Future<void> _pumpApp(
         key: boundary,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: _appTheme(),
+          theme: light ? _lightTheme() : _appTheme(),
+          builder: (context, child) => NovaInkScope(child: child!),
           locale: const Locale('fa'),
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -1631,7 +1725,7 @@ void main() {
     final pages = tester.widget<PageView>(find.byType(PageView));
     expect(
       (pages.childrenDelegate as SliverChildBuilderDelegate).childCount,
-      4,
+      5,
     );
     // Opens on the chosen style, drawn with the glass controls.
     expect(find.byKey(const ValueKey('styled_glass_play')), findsWidgets);
@@ -1672,6 +1766,14 @@ void main() {
       if (style == PlayerLayoutStyle.classic) {
         expect(find.byType(V2PlayerLayout), findsOneWidget);
         expect(find.byType(StyledPlayerLayout), findsNothing);
+      } else if (style == PlayerLayoutStyle.immersive) {
+        expect(find.byType(V2PlayerLayout), findsNothing);
+        expect(find.byType(StyledPlayerLayout), findsNothing);
+        final immersive = tester.widget<ImmersivePlayerLayout>(
+          find.byType(ImmersivePlayerLayout),
+        );
+        expect(immersive.glass, isTrue);
+        expect(find.byKey(const ValueKey('immersive_grabber')), findsOneWidget);
       } else {
         expect(find.byType(V2PlayerLayout), findsNothing);
         final styled = tester.widget<StyledPlayerLayout>(
@@ -1718,10 +1820,19 @@ void main() {
       expect(find.byKey(const ValueKey('styled_glass_play')), findsNothing);
       expect(
         find.byType(StyledPlayerLayout),
-        style == PlayerLayoutStyle.classic ? findsNothing : findsOneWidget,
+        style == PlayerLayoutStyle.classic ||
+                style == PlayerLayoutStyle.immersive
+            ? findsNothing
+            : findsOneWidget,
+      );
+      expect(
+        find.byType(ImmersivePlayerLayout),
+        style == PlayerLayoutStyle.immersive ? findsOneWidget : findsNothing,
       );
     });
   }
+
+  v15Tests(() => hasPersianFont, phone);
 }
 
 void _noop() {}
@@ -1734,3 +1845,768 @@ List<Override> _expanded() => [
     return n;
   }),
 ];
+
+// ---- 1.1.0: Immersive player, light theme, docked bar, slower phones ----
+
+PlaybackState _playing(Song song) => PlaybackState(
+  currentSong: song,
+  isPlaying: true,
+  position: const Duration(minutes: 1, seconds: 12),
+  duration: const Duration(minutes: 3, seconds: 45),
+  queue: _songs,
+);
+
+/// Home under the Liquid Glass bar, on the theme's page colour; the bar
+/// folds into three pieces with the mini player docked when [collapsed].
+Widget _v15Home({ValueNotifier<bool>? collapsed, bool docked = true}) =>
+    Builder(
+      builder: (context) => Scaffold(
+        backgroundColor: NovaInk.page,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: AndroidHomeTab()),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: LiquidTabBar.offline(
+                l10n: AppLocalizations.of(context)!,
+                order: visibleOfflineTabs(kDefaultOfflineTabOrder),
+                currentIndex: 0,
+                onTap: (_) {},
+                onSearch: () {},
+                collapsed: collapsed,
+                dockedCenter: docked ? const DockedMiniPlayer() : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+List<Override> _v15Overrides({
+  String playerStyle = 'immersive',
+  NovaFeatureSettings features = const NovaFeatureSettings(
+    reduceEffects: false,
+  ),
+  PlaybackState? playback,
+  LyricsState? lyrics,
+}) => [
+  ..._overrides(
+    playerStyle: playerStyle,
+    features: features,
+    playback: playback ?? _playing(_songs[0]),
+  ),
+  favoritesProvider.overrideWith((ref) => const AsyncData(<Song>[])),
+  if (lyrics != null) lyricsProvider.overrideWith(() => _FakeLyrics(lyrics)),
+];
+
+/// Lets the cover palette (decoded and quantised off the UI isolate) land.
+Future<void> _settlePalette(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+  await tester.pump(const Duration(milliseconds: 800));
+}
+
+void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
+  tearDown(() {
+    DevicePerformance.debugLowEndOverride = null;
+    NovaInk.isLight = false;
+    debugOnRebuildDirtyWidget = null;
+  });
+
+  for (final light in [false, true]) {
+    final String theme = light ? 'light' : 'dark';
+    testWidgets('v15 home, $theme', (tester) async {
+      phone(tester);
+      final boundary = GlobalKey();
+      await _pumpApp(
+        tester,
+        _v15Home(),
+        boundary,
+        light: light,
+        overrides: _v15Overrides(),
+      );
+      expect(NovaInk.isLight, light);
+      expect(find.byKey(const ValueKey('liquid_docked_piece')), findsNothing);
+      // Client is hidden in 1.1.0: no tab, no Home card.
+      expect(find.text('کلاینت'), findsNothing);
+      expect(find.byKey(const ValueKey('home_client_card')), findsNothing);
+      if (!hasFont()) return;
+      await _save(tester, boundary, 'home_$theme.png');
+    });
+
+    testWidgets('v15 home scrolled: bar folds, mini player docked, $theme', (
+      tester,
+    ) async {
+      phone(tester);
+      final boundary = GlobalKey();
+      final collapsed = ValueNotifier(false);
+      addTearDown(collapsed.dispose);
+      await _pumpApp(
+        tester,
+        _v15Home(collapsed: collapsed),
+        boundary,
+        light: light,
+        overrides: _v15Overrides(),
+      );
+      await tester.drag(
+        find.byType(AndroidHomeTab),
+        const Offset(0, -900),
+        warnIfMissed: false,
+      );
+      collapsed.value = true;
+      await _settle(tester);
+      final docked = find.byKey(const ValueKey('liquid_docked_piece'));
+      expect(docked, findsOneWidget);
+      expect(
+        find.descendant(of: docked, matching: find.byType(DockedMiniPlayer)),
+        findsOneWidget,
+      );
+      // RTL (Persian): search on the left, the current tab on the right,
+      // the docked mini player between them, all inside the screen.
+      final double search = tester
+          .getCenter(find.byKey(const ValueKey('liquid_nav_search')))
+          .dx;
+      final double mini = tester.getCenter(docked).dx;
+      final double tab = tester
+          .getCenter(find.byKey(const ValueKey('liquid_current_tab')))
+          .dx;
+      expect(search, lessThan(mini));
+      expect(mini, lessThan(tab));
+      final Rect dockRect = tester.getRect(docked);
+      expect(dockRect.left, greaterThanOrEqualTo(0));
+      expect(dockRect.right, lessThanOrEqualTo(1080 / 2.75));
+      if (!hasFont()) return;
+      await _save(tester, boundary, 'home_scrolled_$theme.png');
+    });
+
+    for (final glass in [true, false]) {
+      testWidgets(
+        'v15 immersive player, $theme, ${glass ? 'glass' : 'classic'} look',
+        (tester) async {
+          phone(tester);
+          final boundary = GlobalKey();
+          await _pumpApp(
+            tester,
+            Builder(
+              builder: (context) => Scaffold(
+                backgroundColor: NovaInk.page,
+                body: const AndroidExpandedPlayer(),
+              ),
+            ),
+            boundary,
+            light: light,
+            overrides:
+                _expanded() +
+                _v15Overrides(
+                  features: NovaFeatureSettings(
+                    reduceEffects: false,
+                    playerDesign: glass
+                        ? PlayerDesign.v2
+                        : PlayerDesign.classic,
+                  ),
+                  lyrics: _syncedLyrics(),
+                ),
+          );
+          await _settlePalette(tester);
+          final layout = tester.widget<ImmersivePlayerLayout>(
+            find.byType(ImmersivePlayerLayout),
+          );
+          expect(layout.glass, glass);
+          for (final k in [
+            'immersive_grabber',
+            'immersive_seek_bar',
+            'immersive_previous',
+            'immersive_play_pause',
+            'immersive_next',
+          ]) {
+            expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
+          }
+          // As in the owner's reference (RTL): next on the left, previous
+          // on the right.
+          final double next = tester
+              .getCenter(find.byKey(const ValueKey('immersive_next')))
+              .dx;
+          final double prev = tester
+              .getCenter(find.byKey(const ValueKey('immersive_previous')))
+              .dx;
+          expect(next, lessThan(prev));
+          expect(
+            find.byKey(const ValueKey('immersive_lyric_line')),
+            findsOneWidget,
+          );
+          // Light mode: the line's sung and unsung parts are page ink (or
+          // the cover's fitted accent), never white on the light page.
+          final line = tester.widget<PlayerLyricLine>(
+            find.byType(PlayerLyricLine),
+          );
+          if (light) {
+            expect(line.ink, const Color(0xFF111113));
+            expect(line.accent, isNotNull);
+            expect(
+              contrastRatio(line.accent!, NovaInk.page),
+              greaterThanOrEqualTo(3.0),
+            );
+          } else {
+            expect(line.ink, isNull);
+          }
+          // The seek bar spans the content width (it was 0 px wide once).
+          expect(
+            tester
+                .getSize(find.byKey(const ValueKey('immersive_seek_bar')))
+                .width,
+            greaterThan(300),
+          );
+          // The cover's palette tints the background.
+          if (_songs[0].artPath != null) {
+            expect(
+              find.byKey(const ValueKey('immersive_palette_wash')),
+              findsOneWidget,
+            );
+          }
+          if (!hasFont() || !glass) return;
+          await _save(tester, boundary, 'player_immersive_$theme.png');
+        },
+      );
+    }
+  }
+
+  testWidgets('v15 immersive: only the seek bar rebuilds on playback ticks', (
+    tester,
+  ) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    await _pumpApp(
+      tester,
+      const Scaffold(body: AndroidExpandedPlayer()),
+      boundary,
+      overrides: _expanded() + _v15Overrides(),
+    );
+    await _settlePalette(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AndroidExpandedPlayer)),
+    );
+    final rebuilt = <String>[];
+    debugOnRebuildDirtyWidget = (e, builtOnce) =>
+        rebuilt.add(e.widget.runtimeType.toString());
+    for (int i = 1; i <= 5; i++) {
+      (container.read(playbackProvider.notifier) as _FakePlayback).tick(
+        Duration(minutes: 1, seconds: 12 + i),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    debugOnRebuildDirtyWidget = null;
+    expect(rebuilt, contains('_SeekBar'));
+    for (final heavy in [
+      'AndroidExpandedPlayer',
+      'ImmersivePlayerLayout',
+      '_TitleRow',
+      '_Transport',
+      '_ImmersiveBackground',
+      '_FadedCover',
+    ]) {
+      expect(rebuilt, isNot(contains(heavy)), reason: heavy);
+    }
+    // A handful of small widgets per tick, not the player.
+    expect(rebuilt.length, lessThan(5 * 40), reason: rebuilt.toString());
+  });
+
+  testWidgets('v15 slower phone: no live blur on Home or the player', (
+    tester,
+  ) async {
+    phone(tester);
+    DevicePerformance.debugLowEndOverride = true;
+    final boundary = GlobalKey();
+    const auto = NovaFeatureSettings();
+    Iterable<ImageFiltered> blurred() => tester
+        .widgetList<ImageFiltered>(find.byType(ImageFiltered))
+        .where((w) => w.enabled && w.imageFilter.toString().contains('blur'));
+
+    await _pumpApp(
+      tester,
+      _v15Home(),
+      boundary,
+      overrides: _expanded() + _v15Overrides(features: auto),
+    );
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(blurred(), isEmpty);
+
+    for (final style in PlayerLayoutStyle.values) {
+      await tester.pumpWidget(const SizedBox());
+      await _pumpApp(
+        tester,
+        const Scaffold(body: AndroidExpandedPlayer()),
+        boundary,
+        overrides:
+            _expanded() +
+            _v15Overrides(playerStyle: style.name, features: auto),
+      );
+      expect(find.byType(BackdropFilter), findsNothing, reason: style.name);
+      expect(blurred(), isEmpty, reason: style.name);
+    }
+  });
+
+  // Drag-to-dismiss of the open player: the background and the player
+  // (its top bar included) move down together as one sheet.
+  for (final style in PlayerLayoutStyle.values) {
+    for (final glass in [true, false]) {
+      testWidgets(
+        'v15 sheet drag: ${style.name}, ${glass ? 'glass' : 'classic'} look',
+        (tester) async {
+          phone(tester);
+          final boundary = GlobalKey();
+          await _pumpApp(
+            tester,
+            const Stack(
+              children: [
+                Positioned.fill(child: Material(color: Colors.black)),
+                Positioned.fill(
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: PremiumMusicBar(restingBottom: 90),
+                  ),
+                ),
+              ],
+            ),
+            boundary,
+            overrides: _v15Overrides(
+              // Paused: the classic backgrounds only start audio analysis
+              // while playing.
+              playback: PlaybackState(currentSong: _songs[0], queue: _songs),
+              playerStyle: style.name,
+              features: NovaFeatureSettings(
+                reduceEffects: false,
+                playerDesign: glass ? PlayerDesign.v2 : PlayerDesign.classic,
+              ),
+            ),
+          );
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(PremiumMusicBar)),
+          );
+          container.read(playerOpenTriggerProvider.notifier).bump();
+          await _settle(tester);
+          for (int i = 0; i < 15; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(container.read(playerExpandProgressProvider).value, 1.0);
+
+          final topKey = switch (style) {
+            PlayerLayoutStyle.immersive => 'immersive_grabber',
+            PlayerLayoutStyle.classic => glass ? 'v2_player_collapse' : null,
+            _ => 'styled_player_collapse',
+          };
+          final Offset? topBefore =
+              topKey == null || find.byKey(ValueKey(topKey)).evaluate().isEmpty
+              ? null
+              : tester.getTopLeft(find.byKey(ValueKey(topKey)));
+          final double bgBefore = tester
+              .getTopLeft(find.byKey(const ValueKey('fluid_bg_expanded')))
+              .dy;
+
+          // Start on the cover (the owner's complaint: on the v1 classic
+          // look a drag that began on the artwork left the sheet behind).
+          // The cover is the biggest image in the open player.
+          final images = find.descendant(
+            of: find.byKey(const ValueKey('fluid_expanded')),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is OptimizedImage ||
+                  w.runtimeType.toString() == '_FadedCover',
+            ),
+          );
+          expect(images, findsWidgets);
+          Rect cover = Rect.zero;
+          for (final e in images.evaluate()) {
+            final box = e.renderObject! as RenderBox;
+            if (!box.hasSize || !box.attached) continue;
+            final Rect r = box.localToGlobal(Offset.zero) & box.size;
+            if (r.width * r.height > cover.width * cover.height) cover = r;
+          }
+          expect(cover.width, greaterThan(150), reason: 'cover found');
+          final Rect screen =
+              Offset.zero &
+              tester.view.physicalSize / tester.view.devicePixelRatio;
+          // The cover first (with a little sideways wobble, as a real
+          // thumb has), then the top bar.
+          final starts = <(String, Offset)>[
+            ('cover', cover.intersect(screen).center),
+            ('top bar', Offset(screen.width / 2, 60)),
+          ];
+          // Letting go of the sheet gives a light tap (Haptic feedback on).
+          final haptics = <String?>[];
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async {
+              if (call.method == 'HapticFeedback.vibrate') {
+                haptics.add(call.arguments as String?);
+              }
+              return null;
+            },
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+          for (final (where, start) in starts) {
+            haptics.clear();
+            final gesture = await tester.startGesture(start);
+            await gesture.moveBy(const Offset(6, 20));
+            await tester.pump();
+            await gesture.moveBy(const Offset(10, 160));
+            await tester.pump();
+
+            final state = tester.state<PremiumMusicBarState>(
+              find.byType(PremiumMusicBar),
+            );
+            final double dy = state.sheetOffset;
+            expect(
+              dy,
+              greaterThan(100),
+              reason: 'the sheet follows a pull from the $where',
+            );
+            final sheet = find.byKey(const ValueKey('fluid_sheet'));
+            for (final k in ['fluid_bg_expanded', 'fluid_expanded']) {
+              expect(
+                find.descendant(of: sheet, matching: find.byKey(ValueKey(k))),
+                findsOneWidget,
+                reason: k,
+              );
+            }
+            final double bgAfter = tester
+                .getTopLeft(find.byKey(const ValueKey('fluid_bg_expanded')))
+                .dy;
+            expect(
+              bgAfter - bgBefore,
+              moreOrLessEquals(dy, epsilon: 1),
+              reason: where,
+            );
+            if (topBefore != null) {
+              final Offset topAfter = tester.getTopLeft(
+                find.byKey(ValueKey(topKey!)).first,
+              );
+              expect(topAfter.dx, moreOrLessEquals(topBefore.dx, epsilon: 1));
+              expect(
+                topAfter.dy - topBefore.dy,
+                moreOrLessEquals(dy, epsilon: 1),
+              );
+            }
+            if (where == 'cover' &&
+                hasFont() &&
+                glass &&
+                style == PlayerLayoutStyle.immersive) {
+              await _save(tester, boundary, 'player_mid_drag_dark.png');
+            }
+            await gesture.up();
+            for (int i = 0; i < 15; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            expect(
+              haptics,
+              contains('HapticFeedbackType.lightImpact'),
+              reason: 'release haptic after a pull from the $where',
+            );
+            // Let go short of the close distance: back up, still open.
+            expect(state.sheetOffset, moreOrLessEquals(0, epsilon: 0.5));
+            expect(container.read(playerExpandProgressProvider).value, 1.0);
+          }
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 5));
+        },
+      );
+    }
+  }
+
+  testWidgets('v15 settings appearance, light', (tester) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    await _pumpApp(
+      tester,
+      const SettingsCategoryScreen(categoryId: 'theme', title: 'رابط کاربری'),
+      boundary,
+      light: true,
+      overrides: _v15Overrides(),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('settings_theme_mode')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('settings_theme_mode')), findsOneWidget);
+    if (!hasFont()) return;
+    await _save(tester, boundary, 'settings_appearance_light.png');
+  });
+
+  testWidgets('v15 library, light', (tester) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    await _pumpApp(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          backgroundColor: NovaInk.page,
+          body: const AndroidLibraryTab(),
+        ),
+      ),
+      boundary,
+      light: true,
+      overrides: _v15Overrides(),
+    );
+    if (!hasFont()) return;
+    await _save(tester, boundary, 'library_light.png');
+  });
+
+  // ---- Immersive lyric line ----
+  Future<void> pumpImmersive(
+    WidgetTester tester, {
+    LyricsState? lyrics,
+    bool lineSetting = true,
+  }) async {
+    phone(tester);
+    await _pumpApp(
+      tester,
+      const Scaffold(body: AndroidExpandedPlayer()),
+      GlobalKey(),
+      overrides:
+          _expanded() +
+          _v15Overrides(
+            features: NovaFeatureSettings(
+              reduceEffects: false,
+              immersiveLyricLine: lineSetting,
+            ),
+            lyrics: lyrics,
+          ),
+    );
+  }
+
+  testWidgets('v15 immersive lyric line shows with synced lyrics', (
+    tester,
+  ) async {
+    await pumpImmersive(tester, lyrics: _syncedLyrics());
+    expect(find.byKey(const ValueKey('immersive_lyric_line')), findsOneWidget);
+    expect(find.byType(PlayerLyricLine), findsOneWidget);
+  });
+
+  testWidgets('v15 immersive lyric line hidden without synced lyrics', (
+    tester,
+  ) async {
+    // No lyrics at all.
+    await pumpImmersive(tester, lyrics: LyricsState());
+    expect(find.byKey(const ValueKey('immersive_lyric_line')), findsNothing);
+    // Plain (untimed) lyrics.
+    await tester.pumpWidget(const SizedBox());
+    final plain = _syncedLyrics();
+    await pumpImmersive(
+      tester,
+      lyrics: LyricsState(
+        songId: plain.songId,
+        songPath: plain.songPath,
+        parsedLines: plain.parsedLines,
+        isSynced: false,
+      ),
+    );
+    expect(find.byKey(const ValueKey('immersive_lyric_line')), findsNothing);
+    // Synced, but the setting is off.
+    await tester.pumpWidget(const SizedBox());
+    await pumpImmersive(tester, lyrics: _syncedLyrics(), lineSetting: false);
+    expect(find.byKey(const ValueKey('immersive_lyric_line')), findsNothing);
+  });
+
+  testWidgets('v15 immersive lyric line: a tap opens the lyrics', (
+    tester,
+  ) async {
+    await pumpImmersive(tester, lyrics: _syncedLyrics());
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    expect(nav.canPop(), isFalse);
+    await tester.tap(find.byType(PlayerLyricLine));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(nav.canPop(), isTrue, reason: 'the lyrics route was pushed');
+    // The lyrics screen needs the real engine; only the push matters here.
+    tester.takeException();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+    tester.takeException();
+  });
+
+  test('lyric line colours: dark keeps white, light uses the page ink', () {
+    final settings = AppSettings();
+    const accent = Color(0xFF0F7F37);
+    final (_, unsungDark) = playerLyricLineColors(settings, accent: accent);
+    expect(unsungDark.toARGB32() & 0xFFFFFF, 0xFFFFFF);
+    const ink = Color(0xFF111113);
+    final (active, unsung) = playerLyricLineColors(
+      settings,
+      accent: accent,
+      ink: ink,
+    );
+    expect(unsung.toARGB32() & 0xFFFFFF, ink.toARGB32() & 0xFFFFFF);
+    expect(unsung.a, greaterThanOrEqualTo(0.45));
+    expect(active == ink || active == accent, isTrue);
+    expect(active.toARGB32() & 0xFFFFFF, isNot(0xFFFFFF));
+  });
+
+  // ---- App-wide cover tint ----
+  testWidgets('v15 app cover tint: off by default', (tester) async {
+    expect(const NovaFeatureSettings().appCoverTint, isFalse);
+    phone(tester);
+    await _pumpApp(
+      tester,
+      const Scaffold(body: SizedBox()),
+      GlobalKey(),
+      overrides: _v15Overrides(),
+    );
+    await _settlePalette(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    );
+    expect(container.read(appCoverPaletteProvider), isNull);
+  });
+
+  testWidgets('v15 app cover tint: primary follows the palette when on', (
+    tester,
+  ) async {
+    if (_songs[0].artPath == null) return;
+    phone(tester);
+    await _pumpApp(
+      tester,
+      Scaffold(
+        body: Consumer(
+          builder: (context, ref, _) {
+            ref.watch(appCoverPaletteProvider);
+            return const SizedBox();
+          },
+        ),
+      ),
+      GlobalKey(),
+      overrides: _v15Overrides(
+        features: const NovaFeatureSettings(
+          reduceEffects: false,
+          appCoverTint: true,
+        ),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold)),
+    );
+    ArtworkPalette? palette;
+    for (int i = 0; i < 20 && palette == null; i++) {
+      await _settlePalette(tester);
+      palette = container.read(appCoverPaletteProvider);
+    }
+    expect(palette, isNotNull);
+    for (final light in [false, true]) {
+      final base = light
+          ? lightColorSchemeFrom(ColorScheme.fromSeed(seedColor: Colors.green))
+          : ColorScheme.fromSeed(
+              seedColor: Colors.green,
+              brightness: Brightness.dark,
+            );
+      final tinted = CoverTint.apply(base, palette!.accent(light));
+      expect(tinted.primary, palette.accent(light));
+      expect(tinted.secondary, palette.accent(light));
+    }
+    // Widgets reading the accent through CoverTint follow the theme.
+    CoverTint.active = true;
+    addTearDown(() => CoverTint.active = false);
+    final ctx = tester.element(find.byType(Scaffold));
+    expect(
+      CoverTint.accentOf(ctx, const Color(0xFF123456)),
+      Theme.of(ctx).colorScheme.primary,
+    );
+    CoverTint.active = false;
+    expect(
+      CoverTint.accentOf(ctx, const Color(0xFF123456)),
+      const Color(0xFF123456),
+    );
+  });
+
+  // ---- Loading skeletons ----
+  for (final (name, lowEnd, reduce, still) in [
+    ('animated on a normal phone', false, null, false),
+    ('animated with Reduce effects off', true, false, false),
+    ('still on a slower phone', true, null, true),
+    ('still with Reduce effects on', false, true, true),
+  ]) {
+    testWidgets('v15 skeleton shimmer: $name', (tester) async {
+      phone(tester);
+      DevicePerformance.debugLowEndOverride = lowEnd;
+      await _pumpApp(
+        tester,
+        const Scaffold(
+          body: Column(
+            children: [
+              Expanded(child: HomeSkeleton()),
+              Expanded(child: SearchSkeleton()),
+            ],
+          ),
+        ),
+        GlobalKey(),
+        overrides: _v15Overrides(
+          features: NovaFeatureSettings(reduceEffects: reduce),
+        ),
+      );
+      final effects = tester
+          .widgetList<Skeletonizer>(
+            find.byWidgetPredicate((w) => w is Skeletonizer),
+          )
+          .map((s) => s.effect)
+          .toList();
+      expect(effects, hasLength(2));
+      for (final e in effects) {
+        expect(e, still ? isA<SolidColorEffect>() : isA<ShimmerEffect>());
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  test('skeletons are still with system animations off', () {
+    expect(
+      appSkeletonStill(
+        reduceEffects: false,
+        lowEnd: false,
+        reducedMotion: true,
+      ),
+      isTrue,
+    );
+  });
+
+  testWidgets('v15 about: 7 taps on the version show Developer', (
+    tester,
+  ) async {
+    phone(tester);
+    final boundary = GlobalKey();
+    await _pumpApp(
+      tester,
+      const SettingsCategoryScreen(categoryId: 'about', title: 'درباره'),
+      boundary,
+      overrides: _v15Overrides(),
+    );
+    final version = find.byKey(const ValueKey('about_hero_version'));
+    expect(version, findsOneWidget);
+    expect(find.byKey(const ValueKey('about_developer_section')), findsNothing);
+    for (int i = 0; i < 7; i++) {
+      await tester.tap(version);
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('developer_device_class')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.byKey(const ValueKey('developer_perf_overlay')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('developer_device_class')),
+      findsOneWidget,
+    );
+  });
+}

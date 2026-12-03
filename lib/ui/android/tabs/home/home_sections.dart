@@ -177,12 +177,12 @@ extension _HomeTabSections on _AndroidHomeTabState {
                       : artist.artPath,
                   fit: BoxFit.cover,
                   placeholder: Container(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    child: const Center(
+                    color: NovaInk.fg.withValues(alpha: 0.05),
+                    child: Center(
                       child: Icon(
                         LucideIcons.user,
                         size: 22,
-                        color: Colors.white38,
+                        color: NovaInk.fg38,
                       ),
                     ),
                   ),
@@ -192,7 +192,7 @@ extension _HomeTabSections on _AndroidHomeTabState {
             const SizedBox(height: 10),
             Text(
               artist.name,
-              style: AppFonts.jostStyle(color: Colors.white, fontSize: 14),
+              style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 14),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
@@ -283,15 +283,15 @@ extension _HomeTabSections on _AndroidHomeTabState {
               width: circle ? 60 : width,
               height: circle ? 60 : (width > 140 ? _genreCardHeight : width),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NovaInk.fg.withValues(alpha: 0.05),
                 shape: circle ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: circle ? null : BorderRadius.circular(5),
-                border: Border.all(color: Colors.white12),
+                border: Border.all(color: NovaInk.fg12),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   LucideIcons.arrowRightDir,
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   size: 26,
                 ),
               ),
@@ -300,7 +300,7 @@ extension _HomeTabSections on _AndroidHomeTabState {
             Text(
               l10n.viewAll,
               style: AppFonts.jostStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -376,11 +376,7 @@ class _PickRow extends StatelessWidget {
           IconButton(
             onPressed: onMore,
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-            icon: const Icon(
-              Icons.more_vert_rounded,
-              size: 22,
-              color: Colors.white,
-            ),
+            icon: Icon(Icons.more_vert_rounded, size: 22, color: NovaInk.fg),
           ),
         ],
       ),

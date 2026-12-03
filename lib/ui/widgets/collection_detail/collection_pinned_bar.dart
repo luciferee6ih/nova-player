@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/services/storage/db_service.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
@@ -162,7 +163,7 @@ class _PinnedBarState extends State<_PinnedBar> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.06 * t),
+                  color: NovaInk.fg.withValues(alpha: 0.06 * t),
                 ),
               ),
             ),
@@ -181,12 +182,12 @@ class _PinnedBarState extends State<_PinnedBar> {
                       ),
                       width: 48,
                       height: 48,
-                      backgroundColor: Colors.white.withValues(alpha: 0.04),
+                      backgroundColor: NovaInk.fg.withValues(alpha: 0.04),
                       useBlur: true,
                       onTap: d.onBack,
-                      child: const Icon(
+                      child: Icon(
                         LucideIcons.chevronLeftDir,
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         size: 20,
                       ),
                     ),
@@ -218,12 +219,12 @@ class _PinnedBarState extends State<_PinnedBar> {
                         ),
                         width: 48,
                         height: 48,
-                        backgroundColor: Colors.white.withValues(alpha: 0.04),
+                        backgroundColor: NovaInk.fg.withValues(alpha: 0.04),
                         useBlur: true,
                         onTap: d.onAdd,
                         child: Icon(
                           d.actionIcon ?? LucideIcons.plus,
-                          color: Colors.white,
+                          color: NovaInk.fg,
                           size: 20,
                         ),
                       )
@@ -267,7 +268,7 @@ class _MiniTitle extends StatelessWidget {
             borderRadius: radius,
             placeholder: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NovaInk.fg.withValues(alpha: 0.05),
                 borderRadius: radius,
               ),
               child: const Icon(
@@ -290,7 +291,7 @@ class _MiniTitle extends StatelessWidget {
             style: AppFonts.jostStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Colors.white,
+              color: NovaInk.fg,
             ),
           ),
         ),

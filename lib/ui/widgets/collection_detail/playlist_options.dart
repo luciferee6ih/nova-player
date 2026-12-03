@@ -24,7 +24,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
           required Widget child,
           BoxBorder? border,
         }) => Material(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: NovaInk.fg.withValues(alpha: 0.05),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
             side: border is Border ? border.top : BorderSide.none,
@@ -51,12 +51,12 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Stack Sans Text',
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
                         letterSpacing: -0.24,
-                        color: Colors.white,
+                        color: NovaInk.fg,
                       ),
                     ),
                   ],
@@ -83,12 +83,12 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Stack Sans Text',
                     fontWeight: FontWeight.w500,
                     fontSize: 14,
                     letterSpacing: -0.28,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                   ),
                 ),
               ),
@@ -111,7 +111,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                   width: 53,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: NovaInk.fg.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -134,13 +134,13 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                               playlist.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Space Grotesk',
                                 fontWeight: FontWeight.w700,
                                 fontSize: 18,
                                 height: 23 / 18,
                                 letterSpacing: -0.36,
-                                color: Colors.white,
+                                color: NovaInk.fg,
                               ),
                             ),
                             Text(
@@ -153,7 +153,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                                 fontSize: 18,
                                 height: 23 / 18,
                                 letterSpacing: -0.36,
-                                color: Colors.white.withValues(alpha: 0.3),
+                                color: NovaInk.fg.withValues(alpha: 0.3),
                               ),
                             ),
                           ],
@@ -165,7 +165,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                 Container(
                   height: 1,
                   margin: const EdgeInsets.symmetric(horizontal: 30),
-                  color: Colors.white.withValues(alpha: 0.02),
+                  color: NovaInk.fg.withValues(alpha: 0.02),
                 ),
                 Flexible(
                   child: SingleChildScrollView(
@@ -178,10 +178,10 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                           children: [
                             Expanded(
                               child: gridTile(
-                                const Icon(
+                                Icon(
                                   LucideIcons.edit2,
                                   size: 14,
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                 ),
                                 l10n.renamePlaylist,
                                 () {
@@ -194,10 +194,10 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                             const SizedBox(width: 10),
                             Expanded(
                               child: gridTile(
-                                const Icon(
+                                Icon(
                                   LucideIcons.image,
                                   size: 14,
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                 ),
                                 l10n.changePlaylistCover,
                                 () {
@@ -212,10 +212,10 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                         if (playlist.coverPath != null) ...[
                           const SizedBox(height: 13),
                           rowTile(
-                            const Icon(
+                            Icon(
                               LucideIcons.imageOff,
                               size: 18,
-                              color: Colors.white,
+                              color: NovaInk.fg,
                             ),
                             l10n.removePlaylistCover,
                             () {
@@ -236,7 +236,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                             Icon(
                               pinned ? LucideIcons.pinOff : LucideIcons.pin,
                               size: 18,
-                              color: Colors.white,
+                              color: NovaInk.fg,
                             ),
                             pinned ? l10n.unpinFromLibrary : l10n.pinToLibrary,
                             () {
@@ -254,8 +254,8 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
                             'assets/icons/player_styles/menu_delete.svg',
                             width: 18,
                             height: 18,
-                            colorFilter: const ColorFilter.mode(
-                              Colors.white,
+                            colorFilter: ColorFilter.mode(
+                              NovaInk.fg,
                               BlendMode.srcIn,
                             ),
                           ),
@@ -335,7 +335,7 @@ extension _CollectionPlaylistOptions on CollectionDetailView {
             controller: controller,
             decoration: InputDecoration(hintText: l10n.newPlaylist),
             autofocus: true,
-            style: AppFonts.jostStyle(color: Colors.white),
+            style: AppFonts.jostStyle(color: NovaInk.fg),
           ),
           actions: [
             TextButton(

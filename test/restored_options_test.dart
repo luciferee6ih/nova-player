@@ -37,14 +37,14 @@ Widget _app(Widget child) => ProviderScope(
 );
 
 void main() {
-  test('defaults: glass look, glass mini player, Classic style', () {
+  test('defaults: glass look, glass mini player, Immersive style', () {
     const s = NovaFeatureSettings();
     expect(s.playerDesign, PlayerDesign.v2);
     expect(s.glassMiniPlayer, isTrue);
     expect(s.navbarStyle, NavbarStyle.liquid);
     expect(
       PlayerLayoutStyle.fromSetting(AppDefaults.playerStyle),
-      PlayerLayoutStyle.classic,
+      PlayerLayoutStyle.immersive,
     );
   });
 

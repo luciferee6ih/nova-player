@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/cover_tint.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -231,7 +233,10 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = ref.watch(settingsProvider.select((s) => s.accent));
+    final Color accent = CoverTint.accentOf(
+      context,
+      ref.watch(settingsProvider.select((s) => s.accent)),
+    );
     // "Disable Blur Effects" only exists (and only applies) while Dynamic
     // Theming is on; its stored default is true otherwise.
     final bool disableBlur = ref.watch(
@@ -248,6 +253,7 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
     );
     final bool blur =
         !reduceEffects &&
+        liveBlurAllowed(context, ref) &&
         !disableBlur &&
         !MediaQuery.disableAnimationsOf(context);
     final l10n = AppLocalizations.of(context)!;
@@ -309,7 +315,7 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
                       palette: palette,
                       compact: compact,
                       onTap: (index) {
-                        AppHaptics.tick();
+                        AppHaptics.tabSwitch();
                         widget.onTap(index);
                       },
                     ),
@@ -329,7 +335,7 @@ class _FloatingGlassNavbarState extends ConsumerState<FloatingGlassNavbar>
                         key: const ValueKey('glass_nav_search'),
                         customBorder: const CircleBorder(),
                         onTap: () {
-                          AppHaptics.tick();
+                          AppHaptics.tabSwitch();
                           widget.onSearch();
                         },
                         child: Center(

@@ -225,9 +225,12 @@
             </intent-filter>
         </activity>
         <!-- Spotify sign-in redirect (novaplayer://spotify-auth). Invisible:
-             forwards the URI to Dart and brings NOVA back to the front. -->
+             forwards the URI to Dart and brings NOVA back to the front.
+             Disabled in 1.1.0 while the Client is gated off (kClientEnabled):
+             the deep link does not resolve to the app at all. -->
         <activity
             android:name="com.theluciferee.novaplayer.SpotifyAuthCallbackActivity"
+            android:enabled="false"
             android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity="com.theluciferee.novaplayer.auth"

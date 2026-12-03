@@ -46,6 +46,7 @@ import 'position_reporter.dart';
 import 'gesture_artwork.dart';
 import 'player_backgrounds.dart';
 import 'sleep_timer_clock.dart';
+import 'immersive_player_layout.dart';
 import 'styled_player_layout.dart';
 import 'v2_player_layout.dart';
 import 'favorite_button.dart';
@@ -856,7 +857,7 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                         : Theme.of(context).colorScheme.primary,
                     instantPressFeedback: true,
                     onTap: () {
-                      AppHaptics.medium();
+                      AppHaptics.playPause();
                       ref.read(playbackProvider.notifier).togglePlay();
                     },
                     child: Stack(
@@ -1308,7 +1309,10 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
           if (landscape)
             Positioned.fill(
               child: StyledLandscapeLayout(
-                style: layoutStyle,
+                // Immersive is a portrait design; landscape shows Linear.
+                style: layoutStyle == PlayerLayoutStyle.immersive
+                    ? PlayerLayoutStyle.linear
+                    : layoutStyle,
                 song: song,
                 enableSlide: enableSlide,
                 fadeWithSlide: fadeWithSlide,
@@ -1337,6 +1341,36 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                     Navigator.of(context).maybePop();
                   }
                 },
+                onShowLyrics: () => _showLyrics(context),
+                onShowOptions: () => _showMoreOptionsBottomSheet(context, ref),
+                onShowQueue: () => showModalBottomSheet(
+                  context: context,
+                  useRootNavigator: true,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const QueueBottomSheet(),
+                ),
+              ),
+            )
+          else if (layoutStyle == PlayerLayoutStyle.immersive)
+            Positioned.fill(
+              child: ImmersivePlayerLayout(
+                song: song,
+                playerRootKey: _playerRootKey,
+                enableSlide: enableSlide,
+                fadeWithSlide: fadeWithSlide,
+                glass: glassLook,
+                onCollapse: widget.previewStyle != null
+                    ? null
+                    : () {
+                        if (enableSlide) {
+                          ref
+                              .read(playerCollapseTriggerProvider.notifier)
+                              .bump();
+                        } else {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
                 onShowLyrics: () => _showLyrics(context),
                 onShowOptions: () => _showMoreOptionsBottomSheet(context, ref),
                 onShowQueue: () => showModalBottomSheet(

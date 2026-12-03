@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/list_wave.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
 import 'package:flutter/material.dart';
@@ -74,12 +75,12 @@ class ArtistsGridView extends ConsumerWidget {
                           : artist.artPath,
                       fit: BoxFit.cover,
                       placeholder: Container(
-                        color: Colors.white10,
-                        child: const Center(
+                        color: NovaInk.fg10,
+                        child: Center(
                           child: Icon(
                             LucideIcons.user,
                             size: 40,
-                            color: Colors.white38,
+                            color: NovaInk.fg38,
                           ),
                         ),
                       ),

@@ -35,6 +35,7 @@ class MainActivity : FlutterActivity() {
     private val SYSTEM_UI_CHANNEL = "com.theluciferee.novaplayer/system_ui"
     private val HAPTICS_CHANNEL = "com.theluciferee.novaplayer/haptics"
     private val APP_ICON_CHANNEL = "com.theluciferee.novaplayer/app_icon"
+    private val PERF_CHANNEL = "com.theluciferee.novaplayer/perf"
     private val APP_ICON_ALIASES = mapOf(
         "black" to "com.theluciferee.novaplayer.IconBlack",
         "white" to "com.theluciferee.novaplayer.IconWhite",
@@ -457,6 +458,33 @@ class MainActivity : FlutterActivity() {
             }
         }
 
+        // Device class for DevicePerformance (Dart): memory, low-RAM flag
+        // and chip names, read once at startup. Nothing personal.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PERF_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "deviceClass") {
+                try {
+                    val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                    val mi = android.app.ActivityManager.MemoryInfo()
+                    am.getMemoryInfo(mi)
+                    val info = HashMap<String, Any?>()
+                    info["totalMemBytes"] = mi.totalMem
+                    info["lowRamDevice"] = am.isLowRamDevice
+                    info["memoryClassMb"] = am.memoryClass
+                    info["sdkInt"] = Build.VERSION.SDK_INT
+                    info["hardware"] = Build.HARDWARE
+                    info["board"] = Build.BOARD
+                    info["socModel"] = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else null
+                    info["socManufacturer"] = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MANUFACTURER else null
+                    info["mediaPerformanceClass"] = if (Build.VERSION.SDK_INT >= 31) Build.VERSION.MEDIA_PERFORMANCE_CLASS else 0
+                    result.success(info)
+                } catch (e: Exception) {
+                    result.success(null)
+                }
+            } else {
+                result.notImplemented()
+            }
+        }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_UI_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "setSystemBarsHidden") {
                 navBarHidden = call.argument<Boolean>("navigation") ?: false
@@ -545,6 +573,8 @@ class MainActivity : FlutterActivity() {
                 } catch (e: Exception) {
                     result.error("AUDIO_INFO_ERROR", e.message, null)
                 }
+            } else if (call.method == "showOutputSwitcher") {
+                result.success(showOutputSwitcher())
             } else {
                 result.notImplemented()
             }
@@ -1292,5 +1322,44 @@ class MainActivity : FlutterActivity() {
             Log.e("MediaStoreQuery", "Error querying MediaStore", e)
         }
         return audioList
+    }
+
+    /**
+     * Opens the system media output picker (speaker, wired, Bluetooth,
+     * cast). Android 14+: MediaRouter2.showSystemOutputSwitcher(); older:
+     * the System UI media output dialog broadcast; last resort: Bluetooth
+     * settings. Returns false only when nothing could be opened.
+     */
+    private fun showOutputSwitcher(): Boolean {
+        if (Build.VERSION.SDK_INT >= 34) {
+            try {
+                if (android.media.MediaRouter2.getInstance(this).showSystemOutputSwitcher()) {
+                    return true
+                }
+            } catch (e: Exception) {
+                Log.w("NovaAudioInfo", "showSystemOutputSwitcher failed", e)
+            }
+        }
+        try {
+            val intent = Intent("com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG")
+                .setPackage("com.android.systemui")
+                .putExtra("package_name", packageName)
+            sendBroadcast(intent)
+            // The broadcast has no reply; on stock Android 11-13 it opens
+            // the dialog. Some skins ignore it, so the fallback below only
+            // runs when the broadcast itself throws.
+            return true
+        } catch (e: Exception) {
+            Log.w("NovaAudioInfo", "media output dialog broadcast failed", e)
+        }
+        return try {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 }

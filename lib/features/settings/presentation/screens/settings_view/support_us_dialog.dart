@@ -34,7 +34,7 @@ extension _SettingsSupportUsDialog on _SettingsViewState {
                   style: AppFonts.settingsStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -44,7 +44,7 @@ extension _SettingsSupportUsDialog on _SettingsViewState {
                   style: AppFonts.settingsStyle(
                     fontSize: 13,
                     height: 1.5,
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: NovaInk.fg.withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(height: 32),

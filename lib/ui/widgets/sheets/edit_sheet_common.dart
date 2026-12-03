@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -63,7 +65,7 @@ class EditSheetScaffold extends ConsumerWidget {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: NovaInk.fg24,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -91,7 +93,7 @@ class EditSheetScaffold extends ConsumerWidget {
                         Text(
                           title,
                           style: AppFonts.jostStyle(
-                            color: Colors.white,
+                            color: NovaInk.fg,
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
@@ -99,7 +101,7 @@ class EditSheetScaffold extends ConsumerWidget {
                         Text(
                           l10n.tapFieldToEdit,
                           style: AppFonts.jostStyle(
-                            color: Colors.white38,
+                            color: NovaInk.fg38,
                             fontSize: 12,
                           ),
                         ),
@@ -161,7 +163,7 @@ class EditSheetScaffold extends ConsumerWidget {
     );
 
     // Blur wrapper for bottom sheet
-    if (settings.sheetShouldBlur) {
+    if (settings.sheetShouldBlur && liveBlurAllowed(context, ref)) {
       content = ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         child: BackdropFilter(
@@ -210,7 +212,7 @@ class EditSheetArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: Colors.white.withValues(alpha: 0.05),
+      color: NovaInk.fg.withValues(alpha: 0.05),
       child: Icon(
         LucideIcons.imageOff,
         color: accentColor.withValues(alpha: 0.5),
@@ -321,7 +323,7 @@ class EditSheetField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
-    style: AppFonts.jostStyle(color: Colors.white, fontSize: 15),
+    style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 15),
     keyboardType: keyboardType,
     maxLength: maxLength,
     maxLines: maxLines,
@@ -331,22 +333,22 @@ class EditSheetField extends StatelessWidget {
     decoration: InputDecoration(
       labelText: '$label${required ? ' *' : ''}',
       labelStyle: AppFonts.jostStyle(
-        color: Colors.white.withValues(alpha: 0.45),
+        color: NovaInk.fg.withValues(alpha: 0.45),
         fontSize: 13,
       ),
       hintText: hintText,
       hintStyle: AppFonts.jostStyle(
-        color: Colors.white.withValues(alpha: 0.25),
+        color: NovaInk.fg.withValues(alpha: 0.25),
         fontSize: 13,
       ),
       prefixIcon: Icon(icon, color: accentColor, size: 20),
       alignLabelWithHint: maxLines > 1,
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.05),
+      fillColor: NovaInk.fg.withValues(alpha: 0.05),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        borderSide: BorderSide(color: NovaInk.fg.withValues(alpha: 0.1)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),

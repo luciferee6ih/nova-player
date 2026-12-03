@@ -38,9 +38,9 @@ GlassQuality resolveGlassQuality({
     case GlassMode.lens:
       return shaderSupported ? GlassQuality.lens : GlassQuality.blur;
     case GlassMode.auto:
-      // The user's own "Reduce effects" wins over the guess.
-      if (reduceEffects == true) return GlassQuality.solid;
-      if (reduceEffects == null && lowEnd) return GlassQuality.lite;
+      // Slower phones (or unknown ones) never get a live backdrop read on
+      // Auto: the frosted / lens looks are opt-in there (Glass setting).
+      if (reduceEffects == true || lowEnd) return GlassQuality.solid;
       return shaderSupported ? GlassQuality.lens : GlassQuality.blur;
   }
 }
@@ -59,6 +59,23 @@ bool get _shaderSupported {
   }
 }
 
+/// Whether this phone counts as slow; updates if the frame check marks it
+/// slow after startup.
+final deviceLowEndProvider = Provider<bool>((ref) {
+  final listenable = DevicePerformance.lowEndListenable;
+  void onChange() => ref.invalidateSelf();
+  listenable.addListener(onChange);
+  ref.onDispose(() => listenable.removeListener(onChange));
+  return DevicePerformance.isLowEnd;
+});
+
+/// Whether anything may blur what is behind it live (BackdropFilter, a
+/// blurred ImageFiltered) right now: false on slower phones on Auto and
+/// with Reduce effects. Pre-blurred cached images are always fine.
+final liveBlurAllowedProvider = Provider<bool>(
+  (ref) => ref.watch(glassQualityProvider).seesThrough,
+);
+
 /// The glass quality for the whole app. Rebuilds only when the setting
 /// changes.
 final glassQualityProvider = Provider<GlassQuality>((ref) {
@@ -71,7 +88,7 @@ final glassQualityProvider = Provider<GlassQuality>((ref) {
   return resolveGlassQuality(
     mode: mode,
     reduceEffects: reduce,
-    lowEnd: DevicePerformance.isLowEnd,
+    lowEnd: ref.watch(deviceLowEndProvider),
     shaderSupported: _shaderSupported,
   );
 });

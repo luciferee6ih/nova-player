@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 
 enum NavMode { offline, client }
 
@@ -66,6 +67,16 @@ class NavAppearance {
           parsed.toSet().length == OfflineTab.values.length) {
         order = List.unmodifiable(parsed);
       }
+    }
+    // 1.1.0 migration: a saved order from a build with the Client tab keeps
+    // the user's order of the other tabs and parks Client at the end, where
+    // it stays hidden while the Client is gated off.
+    if (!kClientEnabled) {
+      order = List.unmodifiable([
+        for (final t in order)
+          if (t != OfflineTab.client) t,
+        OfflineTab.client,
+      ]);
     }
     const d = initial;
     return NavAppearance(

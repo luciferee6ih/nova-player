@@ -6,6 +6,7 @@
 // the shell: drag to close, Fluid Player expand/collapse, back handling).
 // Settings > Appearance > Player style switches back to the classic player.
 
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -32,6 +33,7 @@ import 'package:nova_player/features/stars/providers/stars_providers.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
 import 'package:nova_player/ui/android/shell/music_bar/fluid_player_motion.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/features/client/data/models/client_models.dart';
 import 'package:nova_player/features/client/playback/client_playback.dart';
 import 'package:nova_player/features/client/presentation/client_play_feedback.dart';
@@ -202,7 +204,7 @@ class _V2PlayerLayoutState extends ConsumerState<V2PlayerLayout> {
                               _afterThisFrame(() => _playback.skipPrevious());
                             },
                             onPlayPause: () {
-                              AppHaptics.medium();
+                              AppHaptics.playPause();
                               _playback.togglePlay();
                             },
                             onNext: () {
@@ -468,15 +470,16 @@ class _TitleRow extends ConsumerWidget {
             ],
           ),
         ),
-        _GlassCircle(
-          child: WeeklyStarButton(
-            key: ValueKey(('v2_star', song.path)),
-            track: v2StarTrackFor(song),
-            size: 22,
-            dimension: 44,
-            idleColor: Colors.white.withValues(alpha: 0.85),
+        if (ref.watch(starsEnabledProvider))
+          _GlassCircle(
+            child: WeeklyStarButton(
+              key: ValueKey(('v2_star', song.path)),
+              track: v2StarTrackFor(song),
+              size: 22,
+              dimension: 44,
+              idleColor: Colors.white.withValues(alpha: 0.85),
+            ),
           ),
-        ),
         if (!OnlineStreamHook.isOnline(song)) ...[
           const SizedBox(width: 10),
           _GlassCircle(child: _FavoriteToggle(song: song)),
@@ -954,9 +957,11 @@ class V2MoreSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final reduce = ref.watch(
-      novaFeatureSettingsProvider.select((s) => s.reduceEffectsActive),
-    );
+    final reduce =
+        ref.watch(
+          novaFeatureSettingsProvider.select((s) => s.reduceEffectsActive),
+        ) ||
+        !liveBlurAllowed(context, ref);
     final online = OnlineStreamHook.isOnline(song);
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final art = song.artPath;
@@ -965,7 +970,9 @@ class V2MoreSheet extends ConsumerWidget {
     final items = <(V2MoreAction, IconData, String)>[
       (V2MoreAction.queue, LucideIcons.listMusic, l10n.queue),
       (V2MoreAction.lyrics, LucideIcons.micVocal, l10n.lyrics),
-      (V2MoreAction.startRadio, LucideIcons.radio, l10n.playerMenuStartRadio),
+      // YouTube Music radio is part of the Client (gated off for now).
+      if (kClientEnabled)
+        (V2MoreAction.startRadio, LucideIcons.radio, l10n.playerMenuStartRadio),
       (V2MoreAction.equalizer, LucideIcons.slidersVertical, l10n.equalizer),
       if (!online)
         (

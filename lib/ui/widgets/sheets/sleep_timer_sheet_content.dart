@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -54,13 +56,13 @@ class _SleepTimerSheetContentState
       ),
     );
     final accentColor = settings.accent;
-    final useBlur = settings.sheetShouldBlur;
+    final useBlur = settings.sheetShouldBlur && liveBlurAllowed(context, ref);
     final isPureBlack = settings.darkTheme;
 
     // Blur wins over Pure Black, as in AppBottomSheetContainer.
     final sheetBg = useBlur
         ? Colors.black.withValues(alpha: 0.6)
-        : (isPureBlack ? Colors.black : const Color(0xFF1E1E1E));
+        : (isPureBlack ? Colors.black : NovaInk.card);
 
     Widget sheetContent = Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
@@ -69,8 +71,8 @@ class _SleepTimerSheetContentState
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(
           color: isPureBlack
-              ? Colors.white10
-              : Colors.white.withValues(alpha: 0.08),
+              ? NovaInk.fg10
+              : NovaInk.fg.withValues(alpha: 0.08),
           width: 1,
         ),
       ),
@@ -84,7 +86,7 @@ class _SleepTimerSheetContentState
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: NovaInk.fg24,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -99,7 +101,7 @@ class _SleepTimerSheetContentState
                   style: AppFonts.jostStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                   ),
                 ),
               ],
@@ -123,7 +125,7 @@ class _SleepTimerSheetContentState
                   : l10n.selectWhenToPause,
               style: AppFonts.jostStyle(
                 fontSize: 14,
-                color: isSleepTimerActive ? accentColor : Colors.white54,
+                color: isSleepTimerActive ? accentColor : NovaInk.fg54,
               ),
             ),
             const SizedBox(height: 24),
@@ -225,9 +227,9 @@ class _SleepTimerSheetContentState
         AppHaptics.light();
         onStep();
       },
-      icon: Icon(icon, color: Colors.white70),
+      icon: Icon(icon, color: NovaInk.fg70),
       style: IconButton.styleFrom(
-        backgroundColor: Colors.white10,
+        backgroundColor: NovaInk.fg10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -238,7 +240,7 @@ class _SleepTimerSheetContentState
         style: AppFonts.jostStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: Colors.white38,
+          color: NovaInk.fg38,
           letterSpacing: 1.5,
         ),
       ),
@@ -259,7 +261,7 @@ class _SleepTimerSheetContentState
                   style: AppFonts.jostStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -322,7 +324,7 @@ class _SleepTimerSheetContentState
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Material(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: NovaInk.fg.withValues(alpha: 0.06),
           child: InkWell(
             onTap: onTap,
             child: Padding(
@@ -330,7 +332,7 @@ class _SleepTimerSheetContentState
               child: Text(
                 label,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),

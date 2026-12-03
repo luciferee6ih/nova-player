@@ -123,6 +123,7 @@ class _PlayerStylePickerScreenState
     PlayerLayoutStyle.arc => l10n.playerStyleArc,
     PlayerLayoutStyle.linear => l10n.playerStyleLinear,
     PlayerLayoutStyle.card => l10n.playerStyleCard,
+    PlayerLayoutStyle.immersive => l10n.playerStyleImmersive,
   };
 
   void _save() {

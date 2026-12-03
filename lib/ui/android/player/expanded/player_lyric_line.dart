@@ -1,3 +1,4 @@
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
@@ -70,7 +71,18 @@ class PlayerLyricLine extends ConsumerStatefulWidget {
     required this.onTap,
     this.scale = 1.0,
     this.edgeInset = 0,
+    this.ink,
+    this.accent,
   });
+
+  /// The page's text colour when the line sits on a page that may be light
+  /// (Immersive in light mode): the sung part takes [accent] (or [ink] with
+  /// white active lyrics) and the unsung part [ink], instead of white.
+  final Color? ink;
+
+  /// The accent for the sung part with [ink] (contrast-fitted to the page);
+  /// the theme's primary when null.
+  final Color? accent;
 
   /// Room the line takes under the cover (gap included) at scale 1.
   static const double rowHeight = 38;
@@ -124,11 +136,16 @@ class _PlayerLyricLineState extends ConsumerState<PlayerLyricLine> {
     );
     final lineHeight =
         (PlayerLyricLine.rowHeight - PlayerLyricLine._gap) * widget.scale;
+    final (Color active, Color unsung) = playerLyricLineColors(
+      settings,
+      accent: widget.accent ?? Theme.of(context).colorScheme.primary,
+      ink: widget.ink,
+    );
     final style = miniLyricStyle(
       settings,
       Theme.of(context).colorScheme.primary,
       PlayerLyricLine.fontSize * widget.scale,
-    );
+    ).copyWith(color: active);
     final reduced = Motion.reducedOf(context);
 
     final align = switch (settings.lyricsAlignment) {
@@ -146,9 +163,7 @@ class _PlayerLyricLineState extends ConsumerState<PlayerLyricLine> {
             line: lines[index],
             mode: LyricsSyncMode.fromSetting(settings.lyricsSyncStyle),
             style: style,
-            unsungColor: Colors.white.withValues(
-              alpha: inactiveLyricsOpacity(settings),
-            ),
+            unsungColor: unsung,
             align: align,
             width: widget.width - inset,
             height: lineHeight,
@@ -208,6 +223,29 @@ class _PlayerLyricLineState extends ConsumerState<PlayerLyricLine> {
       ),
     );
   }
+}
+
+/// The sung and unsung colours of the line under the cover. Without [ink]
+/// (dark pages): the lyrics screen's colours, unsung white at the "Inactive
+/// line opacity". With [ink] (a page that may be light): the sung part in
+/// [accent] (or [ink] when active lyrics are white) and the unsung part in
+/// [ink], never fainter than 45 % so it stays readable on the light page.
+(Color, Color) playerLyricLineColors(
+  AppSettings settings, {
+  required Color accent,
+  Color? ink,
+}) {
+  final double opacity = inactiveLyricsOpacity(settings);
+  if (ink == null) {
+    return (
+      activeLyricsColor(settings, accent: accent),
+      Colors.white.withValues(alpha: opacity),
+    );
+  }
+  return (
+    activeLyricsIsWhite(settings) ? ink : accent,
+    ink.withValues(alpha: math.max(opacity, 0.45)),
+  );
 }
 
 /// The lyrics screen's active-line style at [fontSize].
@@ -303,7 +341,7 @@ class _LineHandOff extends StatelessWidget {
                   // enabled, not a conditional parent: swapping the
                   // parent remounts the line and makes it flash.
                   child: ImageFiltered(
-                    enabled: sigma >= 0.1,
+                    enabled: sigma >= 0.1 && liveBlurAllowedOf(context),
                     imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
                     child: child,
                   ),

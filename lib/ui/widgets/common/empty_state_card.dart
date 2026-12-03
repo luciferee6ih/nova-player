@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/ui/android/widgets/premium_section.dart';
@@ -46,9 +47,9 @@ class EmptyStateCard extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.02),
+                  color: NovaInk.fg.withValues(alpha: 0.02),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.04),
+                    color: NovaInk.fg.withValues(alpha: 0.04),
                     width: 1.5,
                   ),
                 ),
@@ -65,7 +66,7 @@ class EmptyStateCard extends StatelessWidget {
                 style: AppFonts.jostStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   letterSpacing: 2,
                 ),
               ),
@@ -76,7 +77,7 @@ class EmptyStateCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppFonts.jostStyle(
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: NovaInk.fg.withValues(alpha: 0.4),
                     height: 1.5,
                   ),
                 ),

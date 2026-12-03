@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -645,6 +646,21 @@ class _GlassPressableState extends State<GlassPressable>
     value: 0,
   );
 
+  /// Where the finger is relative to where it landed (follows it a little,
+  /// rubber-banded), and the size the press scale is worked out from.
+  final ValueNotifier<Offset> _drag = ValueNotifier(Offset.zero);
+  Offset? _down;
+
+  /// The control's size, read when a finger lands (size can't be read
+  /// during build).
+  Size _size = Size.zero;
+
+  void _onDown(PointerDownEvent e) {
+    _down = e.localPosition;
+    final box = context.findRenderObject();
+    if (box is RenderBox && box.hasSize) _size = box.size;
+  }
+
   void _to(double target) {
     if (MediaQuery.disableAnimationsOf(context)) {
       _c.value = target;
@@ -658,36 +674,81 @@ class _GlassPressableState extends State<GlassPressable>
   @override
   void dispose() {
     _c.dispose();
+    _drag.dispose();
     super.dispose();
+  }
+
+  /// Press growth relative to the control's size (a fixed ~6 px, so a wide
+  /// bar swells as little as a small button does), at most [widget.scale].
+  static double pressGrowth(Size size, double maxScale) {
+    final double side = size.shortestSide;
+    if (side <= 0) return maxScale - 1;
+    return (6 / side).clamp(0.015, maxScale - 1).toDouble();
+  }
+
+  /// The finger's offset as the control shows it: it leans toward the
+  /// finger, softly limited (tanh) to a fraction of its size.
+  static Offset follow(Offset drag, Size size) {
+    final double m = size.shortestSide;
+    if (m <= 0) return Offset.zero;
+    double f(double v) => m * 0.08 * _tanh(v / (m * 1.6));
+    return Offset(f(drag.dx), f(drag.dy));
+  }
+
+  static double _tanh(double x) {
+    final double e = math.exp(2 * x.clamp(-10.0, 10.0));
+    return (e - 1) / (e + 1);
+  }
+
+  void _endDrag() {
+    _down = null;
+    if (_drag.value != Offset.zero) _drag.value = Offset.zero;
   }
 
   @override
   Widget build(BuildContext context) {
     final bool active =
         widget.enabled && (widget.onTap != null || widget.onLongPress != null);
+    final bool still = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       enabled: active,
       label: widget.semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: active ? (_) => _to(1) : null,
-        onTapUp: active ? (_) => _to(0) : null,
-        onTapCancel: active ? () => _to(0) : null,
-        onTap: active ? widget.onTap : null,
-        onLongPress: active ? widget.onLongPress : null,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, child) {
-            final double v = _c.value;
-            return Transform.scale(
-              scale: 1 + (widget.scale - 1) * v,
-              child: v.abs() < 0.001
-                  ? child
-                  : Stack(
-                      fit: StackFit.passthrough,
-                      children: [
-                        child!,
+      child: Listener(
+        onPointerDown: active ? _onDown : null,
+        onPointerMove: active && !still
+            ? (e) {
+                final d = _down;
+                if (d != null) _drag.value = e.localPosition - d;
+              }
+            : null,
+        onPointerUp: active ? (_) => _endDrag() : null,
+        onPointerCancel: active ? (_) => _endDrag() : null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: active ? (_) => _to(1) : null,
+          onTapUp: active ? (_) => _to(0) : null,
+          onTapCancel: active ? () => _to(0) : null,
+          onTap: active ? widget.onTap : null,
+          onLongPress: active ? widget.onLongPress : null,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_c, _drag]),
+            builder: (context, child) {
+              // Same tree at rest and pressed, so a press never remounts
+              // the control.
+              final double v = _c.value;
+              final Size size = _size;
+              final double grow = pressGrowth(size, widget.scale);
+              final Offset lean = follow(_drag.value, size) * v.clamp(0.0, 1.0);
+              return Transform.translate(
+                offset: lean,
+                child: Transform.scale(
+                  scale: 1 + grow * v,
+                  child: Stack(
+                    fit: StackFit.passthrough,
+                    children: [
+                      child!,
+                      if (v.abs() >= 0.001)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: DecoratedBox(
@@ -700,11 +761,13 @@ class _GlassPressableState extends State<GlassPressable>
                             ),
                           ),
                         ),
-                      ],
-                    ),
-            );
-          },
-          child: widget.child,
+                    ],
+                  ),
+                ),
+              );
+            },
+            child: widget.child,
+          ),
         ),
       ),
     );

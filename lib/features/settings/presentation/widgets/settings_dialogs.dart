@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -42,7 +43,7 @@ void showCustomColorPicker(
                     Text(
                       l10n.customAccentColor,
                       style: AppFonts.settingsStyle(
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -53,7 +54,7 @@ void showCustomColorPicker(
                       decoration: BoxDecoration(
                         color: Color(currentAccent),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: NovaInk.fg, width: 2),
                       ),
                     ),
                   ],
@@ -197,7 +198,7 @@ class _ReorderDashboardSectionsSheetState
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppFonts.jostStyle(
-                                color: Colors.white,
+                                color: NovaInk.fg,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -230,7 +231,7 @@ class _ReorderDashboardSectionsSheetState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.jostStyle(
-                          color: Colors.white54,
+                          color: NovaInk.fg54,
                           fontSize: 12,
                         ),
                       ),
@@ -248,26 +249,26 @@ class _ReorderDashboardSectionsSheetState
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
+                        color: NovaInk.fg.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
+                          color: NovaInk.fg.withValues(alpha: 0.08),
                           width: 0.8,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.rotateCcw,
-                            color: Colors.white70,
+                            color: NovaInk.fg70,
                             size: 13,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             l10n.reset,
                             style: AppFonts.jostStyle(
-                              color: Colors.white70,
+                              color: NovaInk.fg70,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -285,7 +286,7 @@ class _ReorderDashboardSectionsSheetState
           Divider(
             height: 1,
             thickness: 0.6,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: NovaInk.fg.withValues(alpha: 0.06),
           ),
 
           // Scrollable list
@@ -353,7 +354,7 @@ class _ReorderDashboardSectionsSheetState
           Divider(
             height: 1,
             thickness: 0.6,
-            color: Colors.white.withValues(alpha: 0.06),
+            color: NovaInk.fg.withValues(alpha: 0.06),
           ),
 
           // Pinned Footer (Done button)
@@ -377,7 +378,7 @@ class _ReorderDashboardSectionsSheetState
                 child: Text(
                   l10n.done,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
@@ -412,10 +413,10 @@ class _SectionReorderTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: NovaInk.fg.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.07),
+          color: NovaInk.fg.withValues(alpha: 0.07),
           width: 0.8,
         ),
       ),
@@ -428,13 +429,13 @@ class _SectionReorderTile extends StatelessWidget {
               height: 24,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
+                color: NovaInk.fg.withValues(alpha: 0.06),
                 shape: BoxShape.circle,
               ),
               child: Text(
                 '${index + 1}',
                 style: AppFonts.jostStyle(
-                  color: Colors.white54,
+                  color: NovaInk.fg54,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -462,7 +463,7 @@ class _SectionReorderTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.jostStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontWeight: FontWeight.w600,
                       fontSize: 14.5,
                     ),
@@ -474,7 +475,7 @@ class _SectionReorderTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.jostStyle(
-                        color: Colors.white38,
+                        color: NovaInk.fg38,
                         fontSize: 11.5,
                       ),
                     ),
@@ -487,9 +488,9 @@ class _SectionReorderTile extends StatelessWidget {
               index: index,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: const Icon(
+                child: Icon(
                   LucideIcons.gripVertical,
-                  color: Colors.white38,
+                  color: NovaInk.fg38,
                   size: 20,
                 ),
               ),
@@ -505,22 +506,22 @@ void showClearDialog(BuildContext context, AppLocalizations l10n) {
   showTaskDialog(
     context: context,
     builder: (context) => AlertDialog(
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: NovaInk.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(
         l10n.resetLibrary,
-        style: AppFonts.settingsStyle(color: Colors.white),
+        style: AppFonts.settingsStyle(color: NovaInk.fg),
       ),
       content: Text(
         l10n.resetLibraryConfirmNew,
-        style: AppFonts.settingsStyle(color: Colors.white70),
+        style: AppFonts.settingsStyle(color: NovaInk.fg70),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
             l10n.cancel,
-            style: AppFonts.settingsStyle(color: Colors.white38),
+            style: AppFonts.settingsStyle(color: NovaInk.fg38),
           ),
         ),
         TextButton(

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/utils/desktop_paths.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -213,25 +214,18 @@ class _EditSongSheetState extends ConsumerState<EditSongSheet> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: NovaInk.fg.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            border: Border.all(color: NovaInk.fg.withValues(alpha: 0.06)),
           ),
           child: Row(
             children: [
-              const Icon(
-                LucideIcons.fileAudio,
-                color: Colors.white38,
-                size: 18,
-              ),
+              Icon(LucideIcons.fileAudio, color: NovaInk.fg38, size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   displayFileName(widget.song.path),
-                  style: AppFonts.jostStyle(
-                    color: Colors.white38,
-                    fontSize: 12,
-                  ),
+                  style: AppFonts.jostStyle(color: NovaInk.fg38, fontSize: 12),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -252,7 +246,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: AppFonts.jostStyle(
-      color: Colors.white38,
+      color: NovaInk.fg38,
       fontSize: 11,
       fontWeight: FontWeight.bold,
       letterSpacing: 1.5,

@@ -182,7 +182,7 @@ class PillNavbar extends StatelessWidget {
                       showLabel: look.showLabels,
                       radius: look.cornerRadius,
                       onTap: (i) {
-                        AppHaptics.tick();
+                        AppHaptics.tabSwitch();
                         onTap(i);
                       },
                     ),
@@ -205,7 +205,7 @@ class PillNavbar extends StatelessWidget {
                         radius: look.cornerRadius,
                       ),
                       onTap: () {
-                        AppHaptics.tick();
+                        AppHaptics.tabSwitch();
                         onSearch();
                       },
                       child: Center(

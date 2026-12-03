@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -188,7 +189,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                             AppFonts.stackSansText,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white.withValues(alpha: 0.25),
+                            color: NovaInk.fg.withValues(alpha: 0.25),
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -202,7 +203,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                                   AppFonts.stackSansText,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                 ),
                               ),
                               TextSpan(
@@ -211,7 +212,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                                   AppFonts.stackSansText,
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                   letterSpacing: -0.4,
                                 ),
                               ),
@@ -240,13 +241,13 @@ class ApkUpdateSheet extends ConsumerWidget {
                         height: 31,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: NovaInk.fg.withValues(alpha: 0.05),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           LucideIcons.info,
                           size: 14,
-                          color: Colors.white,
+                          color: NovaInk.fg,
                         ),
                       ),
                     ),
@@ -267,14 +268,14 @@ class ApkUpdateSheet extends ConsumerWidget {
                       AppFonts.dmSans,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: NovaInk.fg.withValues(alpha: 0.3),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Divider(
                     height: 1,
                     thickness: 1,
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: NovaInk.fg.withValues(alpha: 0.05),
                   ),
                   const SizedBox(height: 12),
                   ConstrainedBox(
@@ -290,7 +291,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.normal,
                           height: 1.6,
-                          color: Colors.white.withValues(alpha: 0.8),
+                          color: NovaInk.fg.withValues(alpha: 0.8),
                           letterSpacing: -0.32,
                         ),
                       ),
@@ -319,7 +320,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                 height: 60,
                 width: double.infinity,
                 child: Material(
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: NovaInk.fg.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10),
                   child: InkWell(
                     onTap: () => _handlePrimaryAction(context, ref, update),
@@ -363,7 +364,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                                 AppFonts.stackSansText,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.6),
+                                color: NovaInk.fg.withValues(alpha: 0.6),
                                 letterSpacing: -0.32,
                               ),
                             ),
@@ -393,7 +394,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                                 AppFonts.stackSansText,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white.withValues(alpha: 0.6),
+                                color: NovaInk.fg.withValues(alpha: 0.6),
                                 letterSpacing: -0.32,
                               ),
                             ),
@@ -437,7 +438,7 @@ class ApkUpdateSheet extends ConsumerWidget {
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 value: update.progress,
-                color: Colors.white,
+                color: NovaInk.fg,
               ),
             ),
             const SizedBox(width: 12),
@@ -447,7 +448,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                 AppFonts.stackSansText,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: NovaInk.fg,
                 letterSpacing: -0.32,
               ),
             ),
@@ -457,12 +458,12 @@ class ApkUpdateSheet extends ConsumerWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: NovaInk.fg,
               ),
             ),
             const SizedBox(width: 12),
@@ -472,7 +473,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                 AppFonts.stackSansText,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: NovaInk.fg,
                 letterSpacing: -0.32,
               ),
             ),
@@ -482,12 +483,12 @@ class ApkUpdateSheet extends ConsumerWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: NovaInk.fg,
               ),
             ),
             const SizedBox(width: 12),
@@ -497,7 +498,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                 AppFonts.stackSansText,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.white,
+                color: NovaInk.fg,
                 letterSpacing: -0.32,
               ),
             ),
@@ -510,7 +511,7 @@ class ApkUpdateSheet extends ConsumerWidget {
             AppFonts.stackSansText,
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: NovaInk.fg,
             letterSpacing: -0.32,
           ),
         );
@@ -524,7 +525,7 @@ class ApkUpdateSheet extends ConsumerWidget {
             AppFonts.stackSansText,
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: NovaInk.fg,
             letterSpacing: -0.32,
           ),
         );
@@ -581,13 +582,13 @@ class ApkUpdateSheet extends ConsumerWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF161616),
+          backgroundColor: NovaInk.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
           title: Row(
             children: [
-              const Icon(LucideIcons.info, color: Colors.white, size: 20),
+              Icon(LucideIcons.info, color: NovaInk.fg, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -596,7 +597,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                     AppFonts.stackSansText,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                   ),
                 ),
               ),
@@ -621,7 +622,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                     style: AppFonts.familyStyle(
                       AppFonts.dmSans,
                       fontSize: 12,
-                      color: Colors.white54,
+                      color: NovaInk.fg54,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -631,7 +632,7 @@ class ApkUpdateSheet extends ConsumerWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
+                      color: NovaInk.fg.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -639,20 +640,20 @@ class ApkUpdateSheet extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             asset.sha256!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 11,
-                              color: Colors.white70,
+                              color: NovaInk.fg70,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             LucideIcons.copy,
                             size: 14,
-                            color: Colors.white70,
+                            color: NovaInk.fg70,
                           ),
                           onPressed: () {
                             Clipboard.setData(
@@ -676,10 +677,7 @@ class ApkUpdateSheet extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                l10n.close,
-                style: const TextStyle(color: Colors.white70),
-              ),
+              child: Text(l10n.close, style: TextStyle(color: NovaInk.fg70)),
             ),
             if (release != null)
               TextButton(
@@ -716,7 +714,7 @@ class ApkUpdateSheet extends ConsumerWidget {
               style: AppFonts.familyStyle(
                 AppFonts.dmSans,
                 fontSize: 13,
-                color: Colors.white38,
+                color: NovaInk.fg38,
               ),
             ),
           ),
@@ -726,7 +724,7 @@ class ApkUpdateSheet extends ConsumerWidget {
               style: AppFonts.familyStyle(
                 AppFonts.dmSans,
                 fontSize: 13,
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -763,7 +761,7 @@ class _UpdateProgressStatus extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 5,
-                backgroundColor: Colors.white10,
+                backgroundColor: NovaInk.fg10,
                 valueColor: const AlwaysStoppedAnimation(Color(0xFFC0E200)),
               ),
             ),
@@ -776,7 +774,7 @@ class _UpdateProgressStatus extends StatelessWidget {
                     style: AppFonts.familyStyle(
                       AppFonts.dmSans,
                       fontSize: 12,
-                      color: Colors.white70,
+                      color: NovaInk.fg70,
                     ),
                   ),
                 ),
@@ -787,7 +785,7 @@ class _UpdateProgressStatus extends StatelessWidget {
                   style: AppFonts.familyStyle(
                     AppFonts.dmSans,
                     fontSize: 12,
-                    color: Colors.white54,
+                    color: NovaInk.fg54,
                   ),
                 ),
               ],
@@ -800,10 +798,10 @@ class _UpdateProgressStatus extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: const LinearProgressIndicator(
+              child: LinearProgressIndicator(
                 value: null,
                 minHeight: 5,
-                backgroundColor: Colors.white10,
+                backgroundColor: NovaInk.fg10,
                 valueColor: AlwaysStoppedAnimation(Color(0xFFC0E200)),
               ),
             ),
@@ -813,7 +811,7 @@ class _UpdateProgressStatus extends StatelessWidget {
               style: AppFonts.familyStyle(
                 AppFonts.dmSans,
                 fontSize: 12,
-                color: Colors.white70,
+                color: NovaInk.fg70,
               ),
             ),
           ],
@@ -824,10 +822,10 @@ class _UpdateProgressStatus extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: const LinearProgressIndicator(
+              child: LinearProgressIndicator(
                 value: null,
                 minHeight: 5,
-                backgroundColor: Colors.white10,
+                backgroundColor: NovaInk.fg10,
                 valueColor: AlwaysStoppedAnimation(Color(0xFFC0E200)),
               ),
             ),
@@ -837,7 +835,7 @@ class _UpdateProgressStatus extends StatelessWidget {
               style: AppFonts.familyStyle(
                 AppFonts.dmSans,
                 fontSize: 12,
-                color: Colors.white70,
+                color: NovaInk.fg70,
               ),
             ),
           ],
@@ -864,7 +862,7 @@ class _UpdateProgressStatus extends StatelessWidget {
                 style: AppFonts.familyStyle(
                   AppFonts.dmSans,
                   fontSize: 11,
-                  color: Colors.white38,
+                  color: NovaInk.fg38,
                 ),
               ),
             ],

@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -85,10 +87,12 @@ class CollectionHero extends ConsumerWidget {
                       fontSize: 36,
                       height: 1.1,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(color: Colors.black38, blurRadius: 12),
-                      ],
+                      color: NovaInk.fg,
+                      shadows: NovaInk.isLight
+                          ? null
+                          : const [
+                              Shadow(color: Colors.black38, blurRadius: 12),
+                            ],
                     ),
                   ),
                 ),
@@ -102,7 +106,7 @@ class CollectionHero extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.jostStyle(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: NovaInk.fg70,
                       ),
                     ),
                   ),
@@ -200,7 +204,7 @@ class CollectionHeroBar extends StatelessWidget {
                                       style: AppFonts.jostStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
-                                        color: Colors.white,
+                                        color: NovaInk.fg,
                                       ),
                                     ),
                                     if (meta.isNotEmpty)
@@ -210,7 +214,7 @@ class CollectionHeroBar extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: AppFonts.jostStyle(
                                           fontSize: 13,
-                                          color: Colors.white.withValues(
+                                          color: NovaInk.fg.withValues(
                                             alpha: 0.65,
                                           ),
                                         ),
@@ -270,8 +274,12 @@ class HeaderBackdrop extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (progress <= 0) return child;
-    final blur = ref.watch(settingsProvider.select((s) => s.statusBarBlur));
+    final blur =
+        ref.watch(settingsProvider.select((s) => s.statusBarBlur)) &&
+        liveBlurAllowed(context, ref);
     final p = progress;
+    // Light theme: the fade is in the page colour, not black.
+    final Color shade = NovaInk.isLight ? NovaInk.page : Colors.black;
     // Faded through color and blur strength, not an Opacity: a
     // BackdropFilter under an Opacity costs an extra offscreen pass.
     final Widget fill = blur
@@ -291,9 +299,9 @@ class HeaderBackdrop extends ConsumerWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.95 * p),
-                  Colors.black.withValues(alpha: 0.8 * p),
-                  Colors.black.withValues(alpha: 0),
+                  shade.withValues(alpha: 0.95 * p),
+                  shade.withValues(alpha: 0.8 * p),
+                  shade.withValues(alpha: 0),
                 ],
                 stops: const [0.0, 0.6, 1.0],
               ),
@@ -316,7 +324,10 @@ class HeaderBackdrop extends ConsumerWidget {
   }
 }
 
-const _buttonFill = Color(0x17FFFFFF);
+// A faint white chip in dark; in light a near-white chip, so the dark
+// glyph reads both over the artwork and over the page.
+Color get _buttonFill =>
+    NovaInk.isLight ? const Color(0xD9FFFFFF) : const Color(0x17FFFFFF);
 
 class HeroRoundButton extends StatelessWidget {
   const HeroRoundButton({
@@ -324,18 +335,18 @@ class HeroRoundButton extends StatelessWidget {
     required this.icon,
     required this.size,
     required this.onTap,
-    this.fill = _buttonFill,
+    this.fill,
     this.semanticLabel,
   });
   final IconData icon;
   final double size;
   final VoidCallback onTap;
-  final Color fill;
+  final Color? fill;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: fill,
+    color: fill ?? _buttonFill,
     shape: const CircleBorder(),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -344,7 +355,7 @@ class HeroRoundButton extends StatelessWidget {
         dimension: size,
         child: Icon(
           icon,
-          color: Colors.white,
+          color: NovaInk.fg,
           size: size * 0.45,
           semanticLabel: semanticLabel,
         ),
@@ -379,7 +390,7 @@ class HeroPillButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Colors.white, size: height * 0.5),
+            Icon(icon, color: NovaInk.fg, size: height * 0.5),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -389,7 +400,7 @@ class HeroPillButton extends StatelessWidget {
                 style: AppFonts.jostStyle(
                   fontSize: height * 0.36,
                   fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                  color: NovaInk.fg,
                 ),
               ),
             ),

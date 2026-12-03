@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
@@ -39,7 +40,7 @@ class _AvatarPickerSheetContent extends ConsumerWidget {
           Text(
             l10n.selectAvatars,
             style: AppFonts.settingsStyle(
-              color: Colors.white,
+              color: NovaInk.fg,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -82,16 +83,13 @@ class _AvatarPickerSheetContent extends ConsumerWidget {
             title: Text(
               l10n.dynamicAvatarColor,
               style: AppFonts.settingsStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontWeight: FontWeight.w600,
               ),
             ),
             subtitle: Text(
               l10n.dynamicAvatarColorDesc,
-              style: AppFonts.settingsStyle(
-                color: Colors.white54,
-                fontSize: 12,
-              ),
+              style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
             ),
             activeThumbColor: accentColor,
             value: dynamicColor,
@@ -128,12 +126,12 @@ class _AvatarOption extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
+          color: NovaInk.fg.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
                 ? Theme.of(context).colorScheme.primary
-                : Colors.white12,
+                : NovaInk.fg12,
             width: isSelected ? 2 : 1,
           ),
         ),

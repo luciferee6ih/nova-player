@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:nova_player/features/library/data/services/artist_catalog.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
@@ -26,7 +27,7 @@ import 'package:nova_player/features/search/domain/artist_credits.dart';
 import 'package:nova_player/features/search/domain/lyric_snippet.dart';
 import 'package:nova_player/features/search/presentation/screens/search_view.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
-import 'package:nova_player/ui/widgets/common/app_loading_indicator.dart';
+import 'package:nova_player/ui/android/widgets/library_skeletons.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -165,7 +166,7 @@ class _AndroidSearchTabState extends ConsumerState<AndroidSearchTab> {
     } else if (results == null) {
       body = resultsAsync.hasError
           ? Center(child: Text(l10n.errorWithDetails('${resultsAsync.error}')))
-          : const AppLoadingIndicator();
+          : const SearchSkeleton(key: ValueKey('search_skeleton'));
     } else if (results.isEmpty) {
       body = _NoResults(query: query);
     } else {

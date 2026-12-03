@@ -79,11 +79,11 @@ class _SectionHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: quiet
                     ? AppFonts.jostStyle(
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: NovaInk.fg.withValues(alpha: 0.55),
                         fontSize: 14,
                       )
                     : AppFonts.jostStyle(
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                       ),
@@ -123,7 +123,7 @@ class _Thumb extends StatelessWidget {
       height: size,
       color: accent
           ? accentColor.withValues(alpha: 0.14)
-          : Colors.white.withValues(alpha: 0.07),
+          : NovaInk.fg.withValues(alpha: 0.07),
       alignment: Alignment.center,
       child: Icon(
         icon,
@@ -188,7 +188,7 @@ class _ResultRow extends StatelessWidget {
                     text: title,
                     query: query,
                     style: AppFonts.jostStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                     ),
@@ -199,7 +199,7 @@ class _ResultRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.jostStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: NovaInk.fg.withValues(alpha: 0.5),
                       fontSize: 13,
                     ),
                   ),
@@ -209,7 +209,7 @@ class _ResultRow extends StatelessWidget {
             Icon(
               LucideIcons.chevronRightDir,
               size: 18,
-              color: Colors.white.withValues(alpha: 0.3),
+              color: NovaInk.fg.withValues(alpha: 0.3),
             ),
           ],
         ),
@@ -251,7 +251,7 @@ class _ArtistBubble extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 12,
                   height: 1.2,
                 ),
@@ -293,7 +293,7 @@ class _AlbumCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -303,7 +303,7 @@ class _AlbumCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppFonts.jostStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: NovaInk.fg.withValues(alpha: 0.5),
                   fontSize: 12,
                 ),
               ),
@@ -344,7 +344,7 @@ class _TopResultCard extends ConsumerWidget {
     return Material(
       color: isCurrent
           ? colorScheme.primary.withValues(alpha: 0.18)
-          : Colors.white.withValues(alpha: 0.05),
+          : NovaInk.fg.withValues(alpha: 0.05),
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -371,7 +371,7 @@ class _TopResultCard extends ConsumerWidget {
                           text: song.title,
                           query: query,
                           style: AppFonts.jostStyle(
-                            color: Colors.white,
+                            color: NovaInk.fg,
                             fontSize: 19,
                             fontWeight: FontWeight.w600,
                           ),
@@ -381,7 +381,7 @@ class _TopResultCard extends ConsumerWidget {
                           text: song.artist ?? l10n.unknownArtist,
                           query: query,
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: NovaInk.fg.withValues(alpha: 0.6),
                             fontSize: 14,
                           ),
                         ),
@@ -391,7 +391,7 @@ class _TopResultCard extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.4),
+                            color: NovaInk.fg.withValues(alpha: 0.4),
                             fontSize: 12,
                           ),
                         ),
@@ -429,7 +429,7 @@ class _TopResultCard extends ConsumerWidget {
                         text: snippet,
                         query: query,
                         style: AppFonts.jostStyle(
-                          color: Colors.white.withValues(alpha: 0.75),
+                          color: NovaInk.fg.withValues(alpha: 0.75),
                           fontSize: 13,
                           fontStyle: FontStyle.italic,
                         ),

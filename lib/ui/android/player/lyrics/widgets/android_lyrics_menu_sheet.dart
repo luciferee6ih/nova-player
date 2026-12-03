@@ -134,6 +134,7 @@ class _LyricsMenuSheetContent extends ConsumerWidget {
     return Theme(
       data: settingsTheme(Theme.of(context)),
       child: AppBottomSheetContainer(
+        alwaysDark: true,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         showDragHandle: !desktop,
         // The sheet shell lays its child out with unbounded height, so the

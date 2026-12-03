@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,7 +89,7 @@ class RecentSongPills extends ConsumerWidget {
             Text(
               song.title,
               style: AppFonts.jostStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),

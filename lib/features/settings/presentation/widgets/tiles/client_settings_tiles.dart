@@ -1,6 +1,7 @@
 // Settings > Network > NOVA Client: Connect Spotify and Top of the week.
 // The same pages open from the Client tab.
 
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -23,7 +24,7 @@ void _push(BuildContext context, Widget page) {
 
 Widget _chevron() => Icon(
   LucideIcons.chevronRightDir,
-  color: Colors.white.withValues(alpha: 0.4),
+  color: NovaInk.fg.withValues(alpha: 0.4),
   size: 18,
 );
 
@@ -42,7 +43,7 @@ class SpotifyConnectTile extends ConsumerWidget {
       title: Text(
         l10n.spotifyConnectTitle,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -52,7 +53,7 @@ class SpotifyConnectTile extends ConsumerWidget {
             : l10n.spotifyConnectTileConnected(name),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+        style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
       ),
       trailing: _chevron(),
       onTap: () => _push(context, const SpotifyConnectPage()),
@@ -74,7 +75,7 @@ class TopWeekTile extends ConsumerWidget {
       title: Text(
         l10n.topWeekTitle,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -82,7 +83,7 @@ class TopWeekTile extends ConsumerWidget {
         l10n.topWeekDesc,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+        style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
       ),
       trailing: _chevron(),
       onTap: () => _push(context, const TopWeekScreen()),

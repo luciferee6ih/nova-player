@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
@@ -85,7 +86,7 @@ class _AnimatedDiceButtonState extends State<AnimatedDiceButton>
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = widget.color ?? Colors.white;
+    final effectiveColor = widget.color ?? NovaInk.fg;
     final reduced = Motion.reducedOf(context);
 
     Widget iconWidget = Icon(
@@ -131,7 +132,7 @@ class _AnimatedDiceButtonState extends State<AnimatedDiceButton>
           padding: widget.padding,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withOpacity(0.06),
+            color: NovaInk.fg.withOpacity(0.06),
           ),
           child: iconWidget,
         ),

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
@@ -24,8 +25,8 @@ import 'package:nova_player/features/settings/presentation/providers/settings_no
 part 'library_pins.dart';
 
 // Panel = the dark rounded group; tile = the lighter card inside it.
-final _tileColor = Colors.white.withValues(alpha: 0.11);
-final _ghostColor = Colors.white.withValues(alpha: 0.16);
+final _tileColor = NovaInk.fg.withValues(alpha: 0.11);
+final _ghostColor = NovaInk.fg.withValues(alpha: 0.16);
 
 class AndroidLibraryTab extends ConsumerWidget {
   const AndroidLibraryTab({super.key});
@@ -244,7 +245,7 @@ class _RecentlyPlayed extends ConsumerWidget {
                     Text(
                       l10n.recentlyPlayed,
                       style: AppFonts.jostStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
+                        color: NovaInk.fg.withValues(alpha: 0.5),
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
                       ),
@@ -253,7 +254,7 @@ class _RecentlyPlayed extends ConsumerWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: NovaInk.fg.withValues(alpha: 0.5),
                     ),
                   ],
                 ),
@@ -266,7 +267,7 @@ class _RecentlyPlayed extends ConsumerWidget {
           thickness: 0.6,
           indent: 12,
           endIndent: 12,
-          color: Colors.white.withValues(alpha: 0.1),
+          color: NovaInk.fg.withValues(alpha: 0.1),
         ),
         const SizedBox(height: 10),
         if (songs.isEmpty)
@@ -276,7 +277,7 @@ class _RecentlyPlayed extends ConsumerWidget {
               child: Text(
                 l10n.noRecentlyPlayedTracks,
                 style: AppFonts.jostStyle(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: NovaInk.fg.withValues(alpha: 0.3),
                   fontSize: 13,
                 ),
               ),
@@ -344,7 +345,7 @@ class _RecentCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.jostStyle(
-                          color: Colors.white,
+                          color: NovaInk.fg,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           height: 1.15,
@@ -356,7 +357,7 @@ class _RecentCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: NovaInk.fg.withValues(alpha: 0.5),
                             fontSize: 13,
                             height: 1.15,
                           ),
@@ -446,14 +447,19 @@ class _CategoryTile extends StatelessWidget {
                   left: 14,
                   top: 16,
                   right: 48,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFonts.jostStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                  // Long titles (Persian "Playlists") shrink a little to
+                  // stay whole instead of ending in "…".
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: AppFonts.jostStyle(
+                        color: NovaInk.fg,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -549,13 +555,13 @@ class _LinkRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Row(
           children: [
-            Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 20),
+            Icon(icon, color: NovaInk.fg.withValues(alpha: 0.9), size: 20),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
@@ -563,7 +569,7 @@ class _LinkRow extends StatelessWidget {
             ),
             Icon(
               LucideIcons.chevronRightDir,
-              color: Colors.white.withValues(alpha: 0.5),
+              color: NovaInk.fg.withValues(alpha: 0.5),
               size: 18,
             ),
           ],

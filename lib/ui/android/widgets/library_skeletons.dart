@@ -236,6 +236,23 @@ class SongsSkeleton extends StatelessWidget {
   }
 }
 
+/// Shown on Search while the first results for a query load: the song rows
+/// the results arrive as.
+class SearchSkeleton extends StatelessWidget {
+  const SearchSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSkeleton(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 8),
+        children: [for (var i = 0; i < 10; i++) SongRowSkeleton(index: i + 2)],
+      ),
+    );
+  }
+}
+
 /// One song row's bones (artwork, title, artist). Wrap in [AppSkeleton].
 class SongRowSkeleton extends StatelessWidget {
   const SongRowSkeleton({super.key, this.index = 0});

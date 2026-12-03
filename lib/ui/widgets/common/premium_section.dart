@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:ui';
@@ -84,10 +86,13 @@ class PremiumSection extends ConsumerWidget {
     final bool isTransitioning = isRouteTransitioning || isTabTransitioning;
 
     final bool isBlurActive =
-        (useBlur || forceBlur) && !disableBlur && !isTransitioning;
+        (useBlur || forceBlur) &&
+        !disableBlur &&
+        !isTransitioning &&
+        liveBlurAllowed(context, ref);
 
     final borderSide = BorderSide(
-      color: Colors.white.withValues(alpha: 0.05),
+      color: NovaInk.fg.withValues(alpha: 0.05),
       width: showBorder ? 0.8 : 0,
     );
 
@@ -97,12 +102,12 @@ class PremiumSection extends ConsumerWidget {
             color:
                 backgroundColor ??
                 (isBlurActive
-                    ? Colors.white.withValues(alpha: 0.05)
+                    ? NovaInk.fg.withValues(alpha: 0.05)
                     : ((useBlur || forceBlur)
                           ? (isTransitioning
                                 ? Colors.black.withValues(alpha: 0.12)
                                 : (disableBlur && !keepSurfaceOnDisableBlur
-                                      ? Colors.white.withValues(alpha: 0.05)
+                                      ? NovaInk.fg.withValues(alpha: 0.05)
                                       : Theme.of(
                                           context,
                                         ).colorScheme.surfaceContainer))

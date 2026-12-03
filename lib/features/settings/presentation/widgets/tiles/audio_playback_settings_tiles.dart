@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -266,7 +267,7 @@ class ShuffleTile extends ConsumerWidget {
           child: Text(
             l10n.shuffleSwitchingDesc,
             style: AppFonts.settingsStyle(
-              color: Colors.white30,
+              color: NovaInk.fg38,
               fontSize: 11,
               fontStyle: FontStyle.italic,
             ),
@@ -302,10 +303,10 @@ class ResumeOnBluetoothConnectTile extends ConsumerWidget {
 }
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);
 
 /// Audio & playback > Queue > Harmonic Queue (off by default).
 class HarmonicQueueTile extends ConsumerWidget {

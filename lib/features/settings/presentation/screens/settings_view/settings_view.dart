@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/pause_when_offscreen.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:io';
@@ -318,12 +319,12 @@ class _SearchField extends StatelessWidget {
           child: TextField(
             controller: controller,
             focusNode: focusNode,
-            cursorColor: Colors.white,
-            style: AppFonts.settingsStyle(color: Colors.white, fontSize: 16),
+            cursorColor: NovaInk.fg,
+            style: AppFonts.settingsStyle(color: NovaInk.fg, fontSize: 16),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: AppFonts.settingsStyle(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: NovaInk.fg.withValues(alpha: 0.1),
                 fontSize: 16,
               ),
               border: InputBorder.none,
@@ -346,7 +347,7 @@ class _SearchField extends StatelessWidget {
               : Icon(
                   LucideIcons.x,
                   size: 18,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: NovaInk.fg.withValues(alpha: 0.4),
                 ),
         ),
       ],

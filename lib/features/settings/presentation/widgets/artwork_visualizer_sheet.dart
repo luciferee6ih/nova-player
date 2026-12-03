@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,7 @@ class _ArtworkVisualizerSheetState
               Text(
                 l10n.artworkVisualizer,
                 style: AppFonts.settingsStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -106,7 +107,7 @@ class _ArtworkVisualizerSheetState
               Text(
                 l10n.artworkVisualizerDesc,
                 style: AppFonts.settingsStyle(
-                  color: Colors.white54,
+                  color: NovaInk.fg54,
                   fontSize: 13,
                 ),
               ),
@@ -282,10 +283,10 @@ class _EffectOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.04),
+              : NovaInk.fg.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? accent : Colors.white10,
+            color: selected ? accent : NovaInk.fg10,
             width: selected ? 1.4 : 0.6,
           ),
         ),
@@ -293,7 +294,7 @@ class _EffectOption extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: selected ? accent : Colors.white70, size: 22),
+            Icon(icon, color: selected ? accent : NovaInk.fg70, size: 22),
             const SizedBox(height: 6),
             Text(
               label,
@@ -301,7 +302,7 @@ class _EffectOption extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: AppFonts.settingsStyle(
-                color: selected ? Colors.white : Colors.white70,
+                color: selected ? NovaInk.fg : NovaInk.fg70,
                 fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),

@@ -95,7 +95,7 @@ extension _MiniPlayerContent on PremiumMusicBarState {
                           child: ScrollingText(
                             text: song.title,
                             style: AppFonts.jostStyle(
-                              color: Colors.white,
+                              color: NovaInk.fg,
                               fontWeight: FontWeight.bold,
                               fontSize: titleFontSize.ts,
                               letterSpacing: 0.3,
@@ -111,7 +111,7 @@ extension _MiniPlayerContent on PremiumMusicBarState {
                               showAlbum: settings.showAlbumNextToArtist as bool,
                             ),
                             style: AppFonts.jostStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: NovaInk.fg.withValues(alpha: 0.5),
                               fontSize: artistFontSize.ts,
                               letterSpacing: 0.2,
                             ),
@@ -155,8 +155,10 @@ extension _MiniPlayerContent on PremiumMusicBarState {
                         Padding(
                           padding: const EdgeInsets.only(right: 2.0),
                           child: AnimatedPlayPauseIcon(
+                            key: const ValueKey('mini_play_pause'),
                             isPlaying: isPlaying,
-                            color: Colors.white,
+                            // The cover's accent with the app-wide tint on.
+                            color: CoverTint.accentOf(context, NovaInk.fg),
                             size:
                                 (compact
                                         ? AppIcons.expandedPlayerPlayPauseIcon *

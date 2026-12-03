@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
@@ -38,7 +39,7 @@ part 'font_tiles.dart';
 part 'feature_tiles.dart';
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);

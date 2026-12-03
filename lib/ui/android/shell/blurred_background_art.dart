@@ -16,7 +16,10 @@ import 'package:nova_player/ui/android/shell/smooth_blur.dart';
 /// player) reuses. A live ImageFiltered re-blurred the whole screen on every
 /// frame: Impeller has no raster cache, so RepaintBoundary didn't help.
 class BlurredBackgroundArt extends StatelessWidget {
-  final Song song;
+  final Song? song;
+
+  /// The art's path or URL when there is no [Song] (a cover on Home).
+  final String? path;
 
   /// Scale applied around the blurred art (the player zooms in slightly).
   final double zoom;
@@ -41,7 +44,7 @@ class BlurredBackgroundArt extends StatelessWidget {
   /// Shows the theme gradient until the image is ready (else nothing).
   final bool placeholder;
   const BlurredBackgroundArt({
-    required this.song,
+    required Song this.song,
     this.zoom = 1.0,
     this.sigma = _kSigma,
     this.saturation = 1.0,
@@ -51,11 +54,25 @@ class BlurredBackgroundArt extends StatelessWidget {
     this.artAlignment = Alignment.center,
     this.placeholder = true,
     super.key,
-  });
+  }) : path = null;
+
+  /// The same, for an art path or URL with no song.
+  const BlurredBackgroundArt.path({
+    required this.path,
+    this.zoom = 1.0,
+    this.sigma = _kSigma,
+    this.saturation = 1.0,
+    this.tileMode = TileMode.clamp,
+    this.resolution,
+    this.artZoom = 1.0,
+    this.artAlignment = Alignment.center,
+    this.placeholder = true,
+    super.key,
+  }) : song = null;
 
   @override
   Widget build(BuildContext context) {
-    final path = song.artPath;
+    final path = song?.artPath ?? this.path;
     return (path != null && path.isNotEmpty)
         ? RepaintBoundary(
             child: LayoutBuilder(

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -120,16 +121,16 @@ class HomeViewAllPill extends StatelessWidget {
             Text(
               label,
               style: homeDisplay(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
+            Icon(
               LucideIcons.arrowRightDir,
               size: 16,
-              color: Colors.white,
+              color: NovaInk.fg,
             ),
           ],
         ),
@@ -143,7 +144,7 @@ class HomeViewAllPill extends StatelessWidget {
 TextStyle homeCardTitle({double size = 16}) => AppFonts.familyStyle(
   AppFonts.dmSans,
   weightDelta: 0,
-  color: Colors.white,
+  color: NovaInk.fg,
   fontSize: size,
   letterSpacing: 0,
 );
@@ -210,10 +211,10 @@ String _titleCase(String s) => s
     .join(' ');
 
 /// The small white play glyph in a 41px section button.
-const homeSectionPlayIcon = Icon(
+Icon get homeSectionPlayIcon => Icon(
   Icons.play_arrow_rounded,
   size: 22,
-  color: Colors.white,
+  color: NovaInk.fg,
 );
 
 /// A section title as in the design: a bold title (20px), or a grey
@@ -240,7 +241,7 @@ class HomeSectionHeader extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: homeDisplay(
-        color: Colors.white,
+        color: NovaInk.fg,
         fontSize: label == null ? 20 : 28,
         fontWeight: FontWeight.bold,
         // Under a label the two lines sit tight, as in the design.
@@ -310,20 +311,20 @@ class HomeRowArrows extends StatelessWidget {
         HomeRoundButton(
           semanticLabel: m.previousPageTooltip,
           onTap: () => _page(context, -1),
-          child: const Icon(
+          child: Icon(
             LucideIcons.arrowLeftDir,
             size: 18,
-            color: Colors.white,
+            color: NovaInk.fg,
           ),
         ),
         const SizedBox(width: 6),
         HomeRoundButton(
           semanticLabel: m.nextPageTooltip,
           onTap: () => _page(context, 1),
-          child: const Icon(
+          child: Icon(
             LucideIcons.arrowRightDir,
             size: 18,
-            color: Colors.white,
+            color: NovaInk.fg,
           ),
         ),
       ],

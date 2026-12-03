@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -95,7 +97,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
               53,
             ).withValues(alpha: isDynamic ? 0.3 : 0.1),
             border: Border.all(
-              color: Colors.white10.withValues(alpha: 0.1),
+              color: NovaInk.fg10.withValues(alpha: 0.1),
               width: 1,
             ),
             boxShadow: [
@@ -108,7 +110,10 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
             ],
           ),
           child: () {
-            final bool enableBlur = isDynamic && !settings.disableBlur;
+            final bool enableBlur =
+                isDynamic &&
+                !settings.disableBlur &&
+                liveBlurAllowed(context, ref);
             final Widget searchBarContent = Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -138,7 +143,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                 decoration: InputDecoration(
                   hintText: l10n.searchSongsHint,
                   hintStyle: AppFonts.jostStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: NovaInk.fg.withValues(alpha: 0.5),
                     fontSize: 14,
                   ),
                   prefixIcon: SizedBox(
@@ -148,8 +153,8 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                       children: [
                         SvgPicture.asset(
                           AppIcons.search,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.white,
+                          colorFilter: ColorFilter.mode(
+                            NovaInk.fg,
                             BlendMode.srcIn,
                           ),
                           width: AppIcons.sizeSmall.s,
@@ -159,7 +164,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                           height: 30,
                           width: 1,
                           margin: const EdgeInsets.symmetric(horizontal: 12),
-                          color: Colors.white10,
+                          color: NovaInk.fg10,
                         ),
                       ],
                     ),
@@ -169,10 +174,10 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                     builder: (context, value, child) {
                       return value.text.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 LucideIcons.x,
                                 size: 18,
-                                color: Colors.white70,
+                                color: NovaInk.fg70,
                               ),
                               onPressed: _clearSearch,
                             )
@@ -182,7 +187,7 @@ class _GlobalSearchBarState extends ConsumerState<GlobalSearchBar> {
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                style: AppFonts.jostStyle(color: Colors.white, fontSize: 14),
+                style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 14),
                 canRequestFocus: true,
               ),
             );

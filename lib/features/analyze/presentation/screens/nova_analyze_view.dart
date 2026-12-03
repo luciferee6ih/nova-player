@@ -1,7 +1,8 @@
+import 'package:nova_player/core/perf/live_blur.dart';
+import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:io';
 import 'package:nova_player/core/utils/ui_utils.dart';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -272,21 +273,7 @@ class _BlurredBackgroundArt extends StatelessWidget {
     // phone, so it needs a wider blur and smooth upscaling to not look blocky.
     final desktop = UiUtils.isDesktop;
     final sigma = desktop ? 48.0 : 18.0;
-    return RepaintBoundary(
-      child: ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: Image.file(
-          File(artPath),
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-          filterQuality: desktop ? FilterQuality.medium : FilterQuality.low,
-          cacheWidth: 80,
-          cacheHeight: 80,
-          gaplessPlayback: true,
-          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-        ),
-      ),
-    );
+    // Blurred once and cached, not on every frame.
+    return BlurredBackgroundArt.path(path: artPath, sigma: sigma);
   }
 }

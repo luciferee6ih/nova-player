@@ -1,9 +1,9 @@
+import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
 import 'package:nova_player/ui/widgets/common/player_scale.dart';
 import 'package:nova_player/ui/android/player/lyrics/lyrics_route.dart';
 import 'dart:io';
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:nova_player/core/utils/song_metadata.dart';
 import 'package:flutter/material.dart';
@@ -446,6 +446,8 @@ class _AndroidLyricsScreenState extends ConsumerState<AndroidLyricsScreen>
       PlayerLayoutStyle.linear => BorderRadius.circular(7.s),
       PlayerLayoutStyle.card => BorderRadius.circular(5.s),
       PlayerLayoutStyle.classic => BorderRadius.circular(14.s),
+      // Immersive draws the cover edge to edge; a small radius here.
+      PlayerLayoutStyle.immersive => BorderRadius.circular(8.s),
     };
 
     final songRow = Row(
@@ -747,24 +749,10 @@ class _AndroidLyricsScreenState extends ConsumerState<AndroidLyricsScreen>
                                         child: Stack(
                                           children: [
                                             Positioned.fill(
-                                              child: ImageFiltered(
-                                                imageFilter: ImageFilter.blur(
-                                                  sigmaX: 25,
-                                                  sigmaY: 25,
-                                                ),
-                                                child: Image(
-                                                  image: ResizeImage(
-                                                    artImage(song.artPath!),
-                                                    width: 100,
-                                                    height: 100,
-                                                  ),
-                                                  fit: BoxFit.cover,
-                                                  filterQuality:
-                                                      FilterQuality.low,
-                                                  gaplessPlayback: true,
-                                                  errorBuilder: (_, _, _) =>
-                                                      const SizedBox.shrink(),
-                                                ),
+                                              // Blurred once and cached.
+                                              child: BlurredBackgroundArt(
+                                                song: song,
+                                                sigma: 25,
                                               ),
                                             ),
                                             Positioned.fill(
@@ -1058,7 +1046,7 @@ class _AndroidLyricsScreenState extends ConsumerState<AndroidLyricsScreen>
                                                         .withValues(alpha: 0.9),
                                               onTap: () {
                                                 _resetHideTimer();
-                                                AppHaptics.medium();
+                                                AppHaptics.playPause();
                                                 ref
                                                     .read(
                                                       playbackProvider.notifier,

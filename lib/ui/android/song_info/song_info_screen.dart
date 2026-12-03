@@ -1,3 +1,6 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
+import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
 import 'package:nova_player/features/playback/domain/lyric_models.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:io';
@@ -63,18 +66,9 @@ class _SongInfoScreenState extends ConsumerState<SongInfoScreen> {
               child: RepaintBoundary(
                 child: Stack(
                   children: [
-                    ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Image.file(
-                        File(widget.song.artPath!),
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                        cacheWidth: 100,
-                        cacheHeight: 100,
-                        gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
+                    // Blurred once and cached (no live blur per frame).
+                    Positioned.fill(
+                      child: BlurredBackgroundArt(song: widget.song),
                     ),
                     Container(color: Colors.black.withValues(alpha: 0.85)),
                   ],
@@ -82,7 +76,13 @@ class _SongInfoScreenState extends ConsumerState<SongInfoScreen> {
               ),
             )
           else
-            Container(color: theme.colorScheme.surface),
+            // The info page is drawn in white (like the player it opens
+            // from), so it keeps a dark page in light mode too.
+            Container(
+              color: NovaInk.isLight
+                  ? const Color(0xFF111113)
+                  : theme.colorScheme.surface,
+            ),
 
           SafeArea(
             child: Column(
@@ -549,9 +549,9 @@ class _SongInfoScreenState extends ConsumerState<SongInfoScreen> {
       ],
     );
 
-    final useBlur = ref.watch(
-      settingsProvider.select((s) => s.sheetShouldBlur),
-    );
+    final useBlur =
+        ref.watch(settingsProvider.select((s) => s.sheetShouldBlur)) &&
+        liveBlurAllowed(context, ref);
     if (!useBlur) return card;
 
     return RepaintBoundary(

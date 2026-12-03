@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
@@ -116,7 +117,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
             style: AppFonts.jostStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: NovaInk.fg,
             ),
           ),
           const SizedBox(height: 16),
@@ -152,7 +153,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                 l10n.noPlaylistsCreated,
                 textAlign: TextAlign.center,
                 style: AppFonts.jostStyle(
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: NovaInk.fg.withValues(alpha: 0.5),
                 ),
               ),
             )
@@ -200,7 +201,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                                   style: AppFonts.jostStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.white,
+                                    color: NovaInk.fg,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -208,7 +209,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                                   l10n.songsCount(playlist.songPaths.length),
                                   style: AppFonts.jostStyle(
                                     fontSize: 13,
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: NovaInk.fg.withValues(alpha: 0.5),
                                   ),
                                 ),
                               ],

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
@@ -83,7 +84,7 @@ class _Pill extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final Color accent = Theme.of(context).colorScheme.primary;
     final TextStyle style = AppFonts.jostStyle(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: NovaInk.fg.withValues(alpha: 0.85),
       fontSize: 11,
       fontWeight: FontWeight.w600,
       letterSpacing: 0.2,
@@ -149,7 +150,7 @@ class _Pill extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: ColoredBox(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: NovaInk.fg.withValues(alpha: 0.06),
                     ),
                   ),
                   TweenAnimationBuilder<double>(

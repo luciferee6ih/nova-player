@@ -1,8 +1,12 @@
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'floating_glass_navbar.dart';
 import 'liquid_tab_bar.dart';
 import 'pill_navbar.dart';
 import 'client_navbar.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
+import 'package:nova_player/ui/android/shell/music_bar/docked_mini_player.dart';
+import 'package:nova_player/core/glass/glass_tokens.dart';
 import 'package:nova_player/features/client/providers/client_nav_provider.dart';
 import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
 import 'package:nova_player/features/client/presentation/client_home_tab.dart';
@@ -12,6 +16,7 @@ import 'package:nova_player/ui/welcome/setup_exit_transition.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,7 +144,30 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
 
   late final _NavDepthObserver _navDepthObserver;
 
+  /// 1.5: how far the mini player is docked into the collapsed tab bar
+  /// (0 = above the bar, 1 = the bar's middle piece). Mirrors the bar's own
+  /// collapse (same notifier, duration and curves).
+  late final AnimationController _dock = AnimationController(
+    vsync: this,
+    duration: GlassTokens.medium,
+  );
+
+  void _onCollapsedForDock() {
+    final bool c = _tabBarCollapsed.value;
+    if (!mounted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _dock.value = c ? 1 : 0;
+    } else {
+      _dock.animateTo(
+        c ? 1 : 0,
+        curve: c ? Curves.easeOutCubic : GlassTokens.curveBouncy,
+      );
+    }
+  }
+
   void _setNavAtRoot(bool atRoot) {
+    // A pushed page has no tab bar: the mini player goes back on its own.
+    if (!atRoot) _tabBarCollapsed.value = false;
     if (_navAtRoot == atRoot) return;
     setState(() => _navAtRoot = atRoot);
   }
@@ -148,7 +176,8 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     const AndroidHomeTab(),
     const AndroidSongsTab(),
     const AndroidLibraryTab(),
-    const ClientHomeTab(),
+    // Not mounted while the Client is gated off (it would start loading).
+    kClientEnabled ? const ClientHomeTab() : const SizedBox.shrink(),
   ];
 
   // The three root tabs stay mounted permanently (see _buildTabStack) so
@@ -207,6 +236,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
   void initState() {
     super.initState();
     _navDepthObserver = _NavDepthObserver(onAtRootChanged: _setNavAtRoot);
+    _tabBarCollapsed.addListener(_onCollapsedForDock);
     WidgetsBinding.instance.addObserver(this);
     _checkAndroidPermissions();
     _tabFadeController =
@@ -275,7 +305,9 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tabFadeController.dispose();
+    _tabBarCollapsed.removeListener(_onCollapsedForDock);
     _tabBarCollapsed.dispose();
+    _dock.dispose();
     super.dispose();
   }
 
@@ -375,6 +407,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     ref.listen(appNavigationProvider.select(_rootNavItem), (previous, next) {
       final int newIndex = _navItemTabIndex(next);
       if (newIndex == _currentTabIndex) return;
+      _tabBarCollapsed.value = false;
       _previousTabIndex = _currentTabIndex;
       _currentTabIndex = newIndex;
       _tabFadeController.forward(from: 0);
@@ -510,6 +543,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     final isWelcomeBypassed = ref.watch(welcomeBypassedProvider);
     // Stable ValueNotifier - watching it never rebuilds this screen.
     final expandProgress = ref.watch(playerExpandProgressProvider);
+    final sheetDrag = ref.watch(playerSheetDragProvider);
     final showSupportUsSheet = ref.watch(supportUsSheetVisibleProvider);
     // Mirrors PremiumNavbar's own compact sizing on a short (landscape
     // phone) window, so the mini player's resting offset and the navbar's
@@ -529,10 +563,13 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     // bar, whatever the offline bar's style; it has the pill's sizes.
     final bool clientMode = rootItem == NavItem.client;
     final NavAppearance appearance = ref.watch(navAppearanceProvider);
-    final List<OfflineTab> tabOrder = appearance.offlineTabOrder;
+    final List<OfflineTab> tabOrder = visibleOfflineTabs(
+      appearance.offlineTabOrder,
+    );
+    // The pill bars' glass is live blur too: never on slower phones.
     final PillBarLook barLook = PillBarLook.resolve(
       appearance,
-      reduceEffects: reduceEffects,
+      reduceEffects: reduceEffects || !liveBlurAllowed(context, ref),
     );
     // The floating bars leave the page visible around them.
     final bool floatingNavbar =
@@ -579,6 +616,11 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
             onTap: onNavTap,
             onSearch: onSearch,
             collapsed: _tabBarCollapsed,
+            // With a song, scrolling folds the bar into three pieces with
+            // the mini player in the middle.
+            dockedCenter: song != null && !showSupportUsSheet
+                ? DockedMiniPlayer(onOpen: () => _tabBarCollapsed.value = false)
+                : null,
           )
         : pillNavbar
         ? PillNavbar(
@@ -853,6 +895,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                     // frame.
                     child: _HiddenUnderFluidPlayer(
                       progress: expandProgress,
+                      sheetDrag: sheetDrag,
                       enabled: settings.enableSlideGesture,
                       child: NotificationListener<ScrollNotification>(
                         onNotification: _onPageScroll,
@@ -971,9 +1014,17 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                                   curve: Curves.easeInOut,
                                   // Only this thin wrapper reruns per expand
                                   // frame; the navbar itself is built once.
-                                  child: ValueListenableBuilder<double>(
-                                    valueListenable: expandProgress,
-                                    builder: (context, progress, child) {
+                                  child: AnimatedBuilder(
+                                    animation: Listenable.merge([
+                                      expandProgress,
+                                      sheetDrag,
+                                    ]),
+                                    builder: (context, child) {
+                                      // The open sheet pulled down reads as
+                                      // the player closing.
+                                      final double progress =
+                                          expandProgress.value *
+                                          (1 - sheetDrag.value);
                                       return Opacity(
                                         opacity: (1.0 - progress * 3.0).clamp(
                                           0.0,
@@ -1006,14 +1057,20 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                                 offstage:
                                     MediaQuery.of(context).viewInsets.bottom >
                                     0,
-                                child: PremiumMusicBar(
-                                  key: const ValueKey('music_bar'),
-                                  restingBottom: _navAtRoot
-                                      ? (navbarHeight + 4.0)
-                                      : (16.0 +
-                                            MediaQuery.of(
-                                              context,
-                                            ).padding.bottom),
+                                child: _DockedAway(
+                                  dock: liquidNavbar && !clientMode
+                                      ? _dock
+                                      : null,
+                                  progress: expandProgress,
+                                  child: PremiumMusicBar(
+                                    key: const ValueKey('music_bar'),
+                                    restingBottom: _navAtRoot
+                                        ? (navbarHeight + 4.0)
+                                        : (16.0 +
+                                              MediaQuery.of(
+                                                context,
+                                              ).padding.bottom),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1057,8 +1114,12 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                               ? 0.0
                               : 1.0,
                           duration: const Duration(milliseconds: 200),
-                          child: const PremiumMusicBar(
-                            key: ValueKey('music_bar'),
+                          child: _DockedAway(
+                            dock: liquidNavbar && !clientMode ? _dock : null,
+                            progress: expandProgress,
+                            child: const PremiumMusicBar(
+                              key: ValueKey('music_bar'),
+                            ),
                           ),
                         ),
                       ),
@@ -1191,25 +1252,70 @@ class _HiddenUnderFluidPlayer extends StatelessWidget {
     required this.progress,
     required this.enabled,
     required this.child,
+    this.sheetDrag,
   });
+
+  static final ValueNotifier<double> _zero = ValueNotifier(0.0);
 
   final ValueNotifier<double> progress;
   final bool enabled;
   final Widget child;
 
+  final ValueListenable<double>? sheetDrag;
+
   @override
   Widget build(BuildContext context) {
     if (!enabled) return child;
-    return ValueListenableBuilder<double>(
-      valueListenable: progress,
-      builder: (context, p, child) {
-        final bool covered = p >= kFluidHandoff;
+    final ValueListenable<double> sheet = sheetDrag ?? _zero;
+    return AnimatedBuilder(
+      animation: Listenable.merge([progress, sheet]),
+      builder: (context, child) {
+        // Drawn again as soon as the open sheet is pulled down, so the
+        // page shows above it (dimmed) instead of a black band.
+        final bool covered =
+            progress.value >= kFluidHandoff && sheet.value <= 0.0;
         return Offstage(
           offstage: covered,
           child: TickerMode(enabled: !covered, child: child!),
         );
       },
       child: child,
+    );
+  }
+}
+
+/// Hides the music bar while the mini player is docked in the collapsed
+/// tab bar (it slides down a little and fades into the bar's middle piece),
+/// and never while the player is open. Only this wrapper reruns per frame.
+class _DockedAway extends StatelessWidget {
+  const _DockedAway({
+    required this.dock,
+    required this.progress,
+    required this.child,
+  });
+
+  final Animation<double>? dock;
+  final ValueListenable<double> progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Animation<double>? d = dock;
+    if (d == null) return child;
+    return AnimatedBuilder(
+      animation: Listenable.merge([d, progress]),
+      child: child,
+      builder: (context, child) {
+        final double p = progress.value;
+        final double f = p > 0.001 ? 0.0 : d.value.clamp(0.0, 1.0);
+        return IgnorePointer(
+          ignoring: f > 0.5,
+          child: Opacity(
+            opacity: (1 - f * 1.6).clamp(0.0, 1.0),
+            child: Transform.translate(offset: Offset(0, f * 40), child: child),
+          ),
+        );
+      },
     );
   }
 }

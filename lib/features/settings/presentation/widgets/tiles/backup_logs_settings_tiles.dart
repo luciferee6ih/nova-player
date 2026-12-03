@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,9 +18,9 @@ class ExportBackupTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.upload),
       title: Text(l10n.exportBackupJson, style: _tileTitleStyle()),
       subtitle: Text(l10n.exportBackupJsonDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -40,9 +41,9 @@ class ImportBackupTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.download),
       title: Text(l10n.importBackupJson, style: _tileTitleStyle()),
       subtitle: Text(l10n.importBackupJsonDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -63,9 +64,9 @@ class ImportM3uPlaylistTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.listMusic),
       title: Text(l10n.importM3uPlaylist, style: _tileTitleStyle()),
       subtitle: Text(l10n.importM3uPlaylistDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -89,9 +90,9 @@ class ExportLogsTile extends ConsumerWidget {
         l10n.exportDiagnosticsLogsDesc,
         style: _tileSubtitleStyle(),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -144,7 +145,7 @@ class ClearLogsTile extends ConsumerWidget {
 }
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);

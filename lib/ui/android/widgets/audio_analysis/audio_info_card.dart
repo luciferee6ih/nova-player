@@ -13,7 +13,7 @@ class _AudioInfoCard extends StatelessWidget {
     final nyquist = data.sampleRate / 2;
 
     return Card(
-      color: Colors.white.withValues(alpha: 0.04),
+      color: NovaInk.fg.withValues(alpha: 0.04),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -28,7 +28,7 @@ class _AudioInfoCard extends StatelessWidget {
                   child: Text(
                     l10n.audioStreamDetails,
                     style: AppFonts.jostStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -39,7 +39,7 @@ class _AudioInfoCard extends StatelessWidget {
                     icon: const Icon(Icons.refresh, size: 20),
                     tooltip: l10n.rescan,
                     visualDensity: VisualDensity.compact,
-                    color: Colors.white70,
+                    color: NovaInk.fg70,
                     onPressed: onRescan,
                   ),
               ],
@@ -117,7 +117,7 @@ class _AudioInfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Divider(color: Colors.white.withValues(alpha: 0.08)),
+            Divider(color: NovaInk.fg.withValues(alpha: 0.08)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
@@ -178,12 +178,12 @@ class _AudioInfoCard extends StatelessWidget {
             ),
             if (data.channelStats.length > 1) ...[
               const SizedBox(height: 8),
-              Divider(color: Colors.white.withValues(alpha: 0.08)),
+              Divider(color: NovaInk.fg.withValues(alpha: 0.08)),
               const SizedBox(height: 8),
               Text(
                 l10n.perChannelMetrics,
                 style: AppFonts.jostStyle(
-                  color: Colors.white60,
+                  color: NovaInk.fg54,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -290,18 +290,18 @@ class _MetricChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: Colors.white54),
+          Icon(icon, size: 14, color: NovaInk.fg54),
           const SizedBox(width: 4),
           Text(
             '$label: ',
-            style: AppFonts.jostStyle(color: Colors.white54, fontSize: 12),
+            style: AppFonts.jostStyle(color: NovaInk.fg54, fontSize: 12),
           ),
           Flexible(
             child: Text(
               value,
               overflow: TextOverflow.ellipsis,
               style: AppFonts.jostStyle(
-                color: Colors.white,
+                color: NovaInk.fg,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

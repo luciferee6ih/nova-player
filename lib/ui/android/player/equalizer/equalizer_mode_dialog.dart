@@ -13,6 +13,7 @@ void _showEqualizerModeDialog(BuildContext context, WidgetRef ref) {
       final isGlobal = settings.equalizerGlobalMode;
 
       return AppBottomSheetContainer(
+        alwaysDark: true,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

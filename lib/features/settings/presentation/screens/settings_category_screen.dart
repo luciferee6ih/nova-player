@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:io';
@@ -27,6 +28,7 @@ import '../widgets/tiles/about_settings_tiles.dart';
 import '../widgets/tiles/backup_logs_settings_tiles.dart';
 import '../widgets/tiles/client_settings_tiles.dart';
 import 'package:nova_player/features/client/config/client_config.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/core/theme/app_assets.dart';
 import 'account_view.dart';
 import 'package:nova_player/ui/widgets/common/setup_kit.dart';
@@ -124,6 +126,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
           tiles: [
             if (Platform.isAndroid) const HighRefreshRateTile(),
             if (!UiUtils.isDesktop) ...[
+              const ThemeModeTile(),
+              const AppCoverTintTile(),
               const GlassModeTile(),
               const NavbarStyleTile(),
               const GlassBarsTile(),
@@ -264,6 +268,12 @@ class SettingsCategoryScreen extends ConsumerWidget {
               tiles: const [PlayerBackgroundStyleTile()],
             ),
         ],
+        // Immersive (the 1.1 default style): its own options.
+        if (!UiUtils.isDesktop && settings.playerStyle == 'immersive')
+          (
+            title: l10n.sectionImmersive,
+            tiles: const [ImmersiveCoverTintTile(), ImmersiveLyricLineTile()],
+          ),
         // The v2 player draws Beat Glass / the blurred cover with the music
         // darkness whatever the classic style is.
         if (v2Player && !classic)
@@ -376,8 +386,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
           title: l10n.sectionSources,
           tiles: const [LyricsProviderTile(), SyncLyricsOfflineTile()],
         ),
-        // Online Client entry points (the Client tab is not wired yet).
-        if (Platform.isAndroid)
+        // Online Client entry points, hidden while the Client is gated off.
+        if (Platform.isAndroid && kClientEnabled)
           (
             title: l10n.sectionClient,
             tiles: [
@@ -442,7 +452,7 @@ class SettingsCategoryScreen extends ConsumerWidget {
                 style: AppFonts.settingsStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white.withValues(alpha: 0.7),
+                  color: NovaInk.fg.withValues(alpha: 0.7),
                 ),
               ),
               const SizedBox(height: 16),
@@ -480,7 +490,7 @@ class SettingsCategoryScreen extends ConsumerWidget {
           endIndent: 20,
           color: kSettingsDivider,
         ), //4
-        LyricsCreditsSection(accentColor: Colors.white), //5
+        LyricsCreditsSection(accentColor: NovaInk.fg), //5
       ];
     }
 
@@ -573,6 +583,8 @@ class SettingsCategoryScreen extends ConsumerWidget {
                                 const OpenSourceLicensesTile(),
                               ],
                             ),
+                            // Hidden until the version is tapped 7 times.
+                            const DeveloperSection(),
                             const SizedBox(height: 120),
                           ]
                         : sections.isNotEmpty
@@ -696,7 +708,7 @@ class _SectionState extends State<_Section> {
     final label = Text(
       widget.title,
       style: AppFonts.settingsStyle(
-        color: Colors.white.withValues(alpha: 0.7),
+        color: NovaInk.fg.withValues(alpha: 0.7),
         fontSize: 16,
         fontWeight: FontWeight.w500,
       ),
@@ -732,7 +744,7 @@ class _SectionState extends State<_Section> {
                       child: Icon(
                         LucideIcons.chevronDown,
                         size: 18,
-                        color: Colors.white.withValues(alpha: 0.7),
+                        color: NovaInk.fg.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -812,7 +824,7 @@ class _SubGroup extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(
                       left: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: NovaInk.fg.withValues(alpha: 0.12),
                         width: 2,
                       ),
                     ),

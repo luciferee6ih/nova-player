@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
 import 'package:nova_player/ui/widgets/common/song_artist_picker.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
@@ -104,7 +105,7 @@ class SongTile extends ConsumerWidget {
         child: Text(
           songSubtitle,
           style: AppFonts.jostStyle(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: NovaInk.fg.withValues(alpha: 0.5),
             fontSize: 14,
             height: 1.2,
           ),
@@ -197,7 +198,7 @@ class SongTile extends ConsumerWidget {
                         '${collectionIndex! + 1}',
                         maxLines: 1,
                         style: AppFonts.jostStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: NovaInk.fg.withValues(alpha: 0.5),
                           fontSize: 11,
                         ),
                       ),
@@ -245,7 +246,7 @@ class SongTile extends ConsumerWidget {
                   text: song.title,
                   query: searchQuery ?? '',
                   baseStyle: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -260,7 +261,7 @@ class SongTile extends ConsumerWidget {
                   style: AppFonts.jostStyle(
                     color: isCurrent
                         ? Theme.of(context).colorScheme.primary
-                        : Colors.white,
+                        : NovaInk.fg,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                   ),
@@ -303,7 +304,7 @@ class SongTile extends ConsumerWidget {
                               text: lyricSnippet,
                               query: searchQuery ?? '',
                               baseStyle: AppFonts.jostStyle(
-                                color: Colors.white.withValues(alpha: 0.75),
+                                color: NovaInk.fg.withValues(alpha: 0.75),
                                 fontSize: 11,
                                 fontStyle: FontStyle.italic,
                               ),

@@ -23,13 +23,15 @@ void main() {
       expect(q(GlassMode.auto, shader: false), GlassQuality.blur);
     });
 
-    test('auto: slower phones get the lighter blur, not solid', () {
-      expect(q(GlassMode.auto, lowEnd: true), GlassQuality.lite);
+    test('auto: slower phones never get live glass (1.5)', () {
+      expect(q(GlassMode.auto, lowEnd: true), GlassQuality.solid);
+      // Even with Reduce effects turned off: Frosted / Lens are opt-in.
+      expect(q(GlassMode.auto, reduce: false, lowEnd: true), GlassQuality.solid);
     });
 
-    test('auto: the user\'s Reduce effects wins both ways', () {
+    test('auto: the user\'s Reduce effects makes it solid', () {
       expect(q(GlassMode.auto, reduce: true), GlassQuality.solid);
-      expect(q(GlassMode.auto, reduce: false, lowEnd: true), GlassQuality.lens);
+      expect(q(GlassMode.auto, reduce: false), GlassQuality.lens);
     });
 
     test('explicit modes', () {

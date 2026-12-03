@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -121,7 +122,7 @@ class _PageBar extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             'Page ${page + 1} of $pageCount',
-            style: AppFonts.jostStyle(color: Colors.white70, fontSize: 13),
+            style: AppFonts.jostStyle(color: NovaInk.fg70, fontSize: 13),
           ),
           const SizedBox(width: 8),
           IconButton(

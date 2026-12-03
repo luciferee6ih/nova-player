@@ -70,7 +70,7 @@ class _SongResultCard extends ConsumerWidget {
                 color: colorScheme.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.play_arrow, color: Colors.white),
+              child: Icon(Icons.play_arrow, color: NovaInk.fg),
             ),
           ],
         ),
@@ -115,7 +115,7 @@ class _SongResultCard extends ConsumerWidget {
                   query: searchQuery ?? '',
                   baseStyle: AppFonts.jostStyle(
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: NovaInk.fg.withValues(alpha: 0.85),
                     fontStyle: FontStyle.italic,
                   ),
                   highlightStyle: AppFonts.jostStyle(
@@ -160,11 +160,9 @@ class _SongResultCard extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.02),
+                color: NovaInk.fg.withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.white10.withValues(alpha: 0.05),
-                ),
+                border: Border.all(color: NovaInk.fg10.withValues(alpha: 0.05)),
               ),
               child: content,
             ),

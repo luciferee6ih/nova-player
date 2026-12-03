@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/ui/android/shell/blurred_background_art.dart';
 import 'package:nova_player/core/services/device_performance.dart';
 import 'dart:async';
 import 'package:nova_player/features/settings/presentation/screens/account_view.dart'
@@ -40,7 +42,12 @@ class HomeHero extends StatefulWidget {
     required this.onPlayMix,
     required this.onPlayCover,
     required this.onSurprise,
+    this.liveEffects = true,
   });
+
+  /// Live blur and the artwork's mask fade. Off on slower phones: the
+  /// artwork fades under a plain gradient and swipes only fade and drift.
+  final bool liveEffects;
 
   final List<Song> mix;
   final List<Song> library;
@@ -383,8 +390,8 @@ class _HomeHeroState extends State<HomeHero> with WidgetsBindingObserver {
                   // masked artwork otherwise leaks a 1px line there.
                   child: ClipRect(
                     clipper: const _InsetBottomClipper(2),
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
+                    child: _HeroFade(
+                      live: widget.liveEffects,
                       shaderCallback: (r) => const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -419,7 +426,7 @@ class _HomeHeroState extends State<HomeHero> with WidgetsBindingObserver {
                                   ).clamp(-1.0, 1.0),
                                   width,
                                   backgrounds[i],
-                                  maxBlur: 26,
+                                  maxBlur: widget.liveEffects ? 26 : 0,
                                   drift: 0.18,
                                 ),
                             ],
@@ -458,7 +465,7 @@ class _HomeHeroState extends State<HomeHero> with WidgetsBindingObserver {
                               : (_page - index).clamp(-1.0, 1.0);
                           // Text blurs and fades with its card (it already slides).
                           return ImageFiltered(
-                            enabled: d.abs() > 0.002,
+                            enabled: widget.liveEffects && d.abs() > 0.002,
                             imageFilter: ui.ImageFilter.blur(
                               sigmaX: d.abs() * 12,
                               sigmaY: d.abs() * 12,
@@ -522,7 +529,7 @@ Widget _blurSlide(
       child: Transform.scale(
         scale: 1 + 0.06 * a,
         child: ImageFiltered(
-          enabled: a > 0.002,
+          enabled: maxBlur > 0 && a > 0.002,
           imageFilter: ui.ImageFilter.blur(
             sigmaX: a * maxBlur,
             sigmaY: a * maxBlur,
@@ -701,40 +708,7 @@ class HomeTopBar extends StatelessWidget {
                       ),
                     DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: blur
-                            ? LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color.lerp(
-                                    const Color(0x59000000),
-                                    const Color(0x80000000),
-                                    t,
-                                  )!,
-                                  const Color(0x00000000),
-                                ],
-                              )
-                            // No blur to hide the page behind the buttons:
-                            // near-solid black at the status bar, holding
-                            // dark past the buttons before it fades.
-                            : LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                stops: const [0, 0.6, 1],
-                                colors: [
-                                  Color.lerp(
-                                    const Color(0x59000000),
-                                    const Color(0xF2000000),
-                                    t,
-                                  )!,
-                                  Color.lerp(
-                                    const Color(0x26000000),
-                                    const Color(0xB3000000),
-                                    t,
-                                  )!,
-                                  const Color(0x00000000),
-                                ],
-                              ),
+                        gradient: _shade(blur: blur, t: t),
                       ),
                     ),
                   ],
@@ -745,6 +719,33 @@ class HomeTopBar extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// The shade behind the buttons. Dark mode: a black fade (stronger with
+  /// no blur). Light mode: the same shape in the page colour, so the bar
+  /// melts into the light page instead of laying a black band over it.
+  static LinearGradient _shade({required bool blur, required double t}) {
+    final Color base = NovaInk.isLight ? NovaInk.page : Colors.black;
+    Color a(double alpha) => base.withValues(alpha: alpha);
+    if (blur) {
+      return LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [a(ui.lerpDouble(0.35, 0.5, t)!), a(0)],
+      );
+    }
+    // No blur to hide the page behind the buttons: near-solid at the
+    // status bar, holding past the buttons before it fades.
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: const [0, 0.6, 1],
+      colors: [
+        a(ui.lerpDouble(0.35, 0.95, t)!),
+        a(ui.lerpDouble(0.15, 0.7, t)!),
+        a(0),
+      ],
     );
   }
 
@@ -786,6 +787,15 @@ class _HeaderRow extends ConsumerWidget {
 
   static const _fill = Color(0x33000000); // black 20%
 
+  /// The white header glyphs in page ink on light mode's light glass
+  /// (white on it was ~1.3:1 once the page scrolled under the bar).
+  static Widget _ink(Widget glyph) => NovaInk.isLight
+      ? ColorFiltered(
+          colorFilter: ColorFilter.mode(NovaInk.fg, BlendMode.srcIn),
+          child: glyph,
+        )
+      : glyph;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -801,7 +811,11 @@ class _HeaderRow extends ConsumerWidget {
             child: LiquidGlass.capsule(
               shadow: false,
               child: Center(
-                child: Semantics(label: 'NOVA Player', child: HomeIcons.logo()),
+                child: Semantics(
+                  label: 'NOVA Player',
+                  // Light glass in light mode: the logo in page ink.
+                  child: _ink(HomeIcons.logo()),
+                ),
               ),
             ),
           )
@@ -817,7 +831,7 @@ class _HeaderRow extends ConsumerWidget {
           frosted: true,
           semanticLabel: l10n.search,
           onTap: onSearch,
-          child: HomeIcons.search(),
+          child: _ink(HomeIcons.search()),
         ),
         const SizedBox(width: 6),
         HomeRoundButton(
@@ -826,7 +840,7 @@ class _HeaderRow extends ConsumerWidget {
           frosted: true,
           semanticLabel: l10n.account,
           onTap: onProfile,
-          child: headerProfilePhoto(ref, 36) ?? HomeIcons.profile(),
+          child: headerProfilePhoto(ref, 36) ?? _ink(HomeIcons.profile()),
         ),
       ],
     );
@@ -965,8 +979,12 @@ class _CoverBackground extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final side = c.maxWidth * 442 / 402;
-        return ShaderMask(
-          blendMode: BlendMode.dstIn,
+        // Same live/still choice as the hero's own fade.
+        final bool live =
+            context.findAncestorWidgetOfExactType<_HeroFade>()?.live ?? true;
+        return _HeroFade(
+          live: live,
+          stops: const [0.49, 1],
           shaderCallback: (r) => const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -1106,15 +1124,73 @@ class _BlurredCover extends StatelessWidget {
 
   final String? imagePath;
 
+  // Blurred once and cached per cover (BlurredBackgroundArt), not on
+  // every frame: this sat under Home's scroll.
   @override
-  Widget build(BuildContext context) => ImageFiltered(
-    imageFilter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-    child: OptimizedImage(
-      imagePath: imagePath,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      cacheWidth: 300,
-    ),
-  );
+  Widget build(BuildContext context) => imagePath == null
+      ? const ColoredBox(color: Color(0xFF272727))
+      : BlurredBackgroundArt.path(path: imagePath, sigma: 40);
+}
+
+/// The hero artwork's fade into the page: a ShaderMask (dstIn) where live
+/// effects are on; on slower phones a plain gradient painted over the
+/// artwork in the page's colour (no offscreen layer per frame).
+class _HeroFade extends StatelessWidget {
+  const _HeroFade({
+    required this.live,
+    required this.shaderCallback,
+    required this.child,
+    this.stops,
+  });
+
+  final bool live;
+
+  /// Where the still gradient goes from clear to the page colour (null: the
+  /// hero's own five stops).
+  final List<double>? stops;
+  final ShaderCallback shaderCallback;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (live) {
+      return ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: shaderCallback,
+        child: child,
+      );
+    }
+    final Color page = Theme.of(context).colorScheme.surface;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: stops != null
+                  ? LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: stops,
+                      colors: [page.withValues(alpha: 0), page],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, 0.45, 0.7, 0.86, 0.95],
+                      colors: [
+                        page.withValues(alpha: 0),
+                        page.withValues(alpha: 0.1),
+                        page.withValues(alpha: 0.5),
+                        page.withValues(alpha: 0.88),
+                        page,
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/providers/navigation_provider.dart';
@@ -66,7 +67,7 @@ class GenreCard extends ConsumerWidget {
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          border: Border.all(color: NovaInk.fg.withValues(alpha: 0.08)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.15),
@@ -117,13 +118,13 @@ class GenreCard extends ConsumerWidget {
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: NovaInk.fg.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       LucideIcons.music,
                       size: 28,
-                      color: Colors.white70,
+                      color: NovaInk.fg70,
                     ),
                   ),
                 ),
@@ -142,6 +143,7 @@ class GenreCard extends ConsumerWidget {
                 children: [
                   Text(
                     genre,
+                    // On the genre's own colour in both themes: white.
                     style: AppFonts.jostStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -154,7 +156,7 @@ class GenreCard extends ConsumerWidget {
                   Text(
                     '${songs.length} ${l10n.songs}',
                     style: AppFonts.jostStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
+                      color: Colors.white.withValues(alpha: 0.8),
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),

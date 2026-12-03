@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/list_wave.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -324,7 +325,7 @@ class _SongsListState extends ConsumerState<SongsList> {
           Text(
             '${widget.loading || widget.footer != null ? (widget.totalCount ?? widget.songs.length) : widget.songs.length} ${l10n.songs}',
             style: AppFonts.jostStyle(
-              color: Colors.white.withValues(alpha: 0.5),
+              color: NovaInk.fg.withValues(alpha: 0.5),
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),

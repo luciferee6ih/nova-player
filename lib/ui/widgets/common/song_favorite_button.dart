@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:isar_community/isar.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
 
@@ -45,7 +46,7 @@ class SongFavoriteButton extends ConsumerWidget {
           width: 16,
           height: 16,
           colorFilter: ColorFilter.mode(
-            favorite ? Colors.red : Colors.white54,
+            favorite ? Colors.red : NovaInk.fg54,
             BlendMode.srcIn,
           ),
         ),
@@ -64,7 +65,7 @@ class SongFavoriteButton extends ConsumerWidget {
         size: 18,
         color: favorite
             ? Theme.of(context).colorScheme.primary
-            : Colors.white.withValues(alpha: 0.5),
+            : NovaInk.fg.withValues(alpha: 0.5),
       ),
       onPressed: () => _toggle(ref),
     );

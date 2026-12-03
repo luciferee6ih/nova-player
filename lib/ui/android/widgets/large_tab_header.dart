@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/providers/navigation_provider.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
 import 'package:nova_player/features/settings/presentation/screens/account_view.dart'
     show headerProfilePhoto;
@@ -35,7 +36,7 @@ class LargeTabHeader extends ConsumerWidget {
                 Text(
                   eyebrow,
                   style: AppFonts.jostStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: NovaInk.fg54,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
                     height: 1.05,
@@ -46,7 +47,7 @@ class LargeTabHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontSize: 32,
                     fontWeight: FontWeight.w700,
                     height: 1.05,
@@ -106,7 +107,7 @@ class RoundIconButton extends StatelessWidget {
           quality: GlassQuality.solid,
           // The photo sits inside the ring, like the icon.
           child: child == null
-              ? Icon(icon, color: Colors.white, size: 22)
+              ? Icon(icon, color: NovaInk.fg, size: 22)
               : Center(child: child),
         ),
       ),

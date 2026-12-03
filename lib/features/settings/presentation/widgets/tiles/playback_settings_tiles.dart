@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -21,119 +22,116 @@ class LanguageTile extends ConsumerWidget {
       title: Text(l10n.language, style: _tileTitleStyle()),
       trailing: DropdownButton<String>(
         value: settings.language,
-        dropdownColor: const Color(0xFF1A1A1A),
+        dropdownColor: NovaInk.card,
         underline: const SizedBox(),
         items: [
           DropdownMenuItem(
             value: '',
             child: Text(
               l10n.systemDefault,
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'en',
             child: Text(
               'English',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'es',
             child: Text(
               'Español',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'fr',
             child: Text(
               'Français',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'de',
             child: Text(
               'Deutsch',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'pt',
             child: Text(
               'Português',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'ru',
             child: Text(
               'Русский',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'it',
             child: Text(
               'Italiano',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'zh',
-            child: Text(
-              '中文',
-              style: AppFonts.settingsStyle(color: Colors.white),
-            ),
+            child: Text('中文', style: AppFonts.settingsStyle(color: NovaInk.fg)),
           ),
           DropdownMenuItem(
             value: 'ja',
             child: Text(
               '日本語',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'ko',
             child: Text(
               '한국어',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'ar',
             child: Text(
               'العربية',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'fa',
             child: Text(
               'فارسی',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'tr',
             child: Text(
               'Türkçe',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'nl',
             child: Text(
               'Nederlands',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
           DropdownMenuItem(
             value: 'hi',
             child: Text(
               'हिन्दी',
-              style: AppFonts.settingsStyle(color: Colors.white),
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
             ),
           ),
         ],
@@ -181,7 +179,7 @@ class HapticFeedbackTile extends ConsumerWidget {
         SwitchListTile(
           secondary: Icon(
             on ? LucideIcons.vibrate : LucideIcons.vibrateOff,
-            color: Colors.white70,
+            color: NovaInk.fg70,
           ),
           title: Text(l10n.hapticFeedback, style: _tileTitleStyle()),
           subtitle: Text(l10n.hapticFeedbackDesc, style: _tileSubtitleStyle()),
@@ -233,20 +231,20 @@ class _HapticStrengthSlider extends ConsumerWidget {
         children: [
           Text(
             l10n.hapticStrength,
-            style: _tileSubtitleStyle().copyWith(color: Colors.white70),
+            style: _tileSubtitleStyle().copyWith(color: NovaInk.fg70),
           ),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 2,
               activeTrackColor: accent,
-              inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
+              inactiveTrackColor: NovaInk.fg.withValues(alpha: 0.12),
               thumbColor: accent,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
               overlayColor: accent.withValues(alpha: 0.15),
               tickMarkShape: const RoundSliderTickMarkShape(tickMarkRadius: 2),
-              activeTickMarkColor: Colors.white.withValues(alpha: 0.7),
-              inactiveTickMarkColor: Colors.white.withValues(alpha: 0.3),
+              activeTickMarkColor: NovaInk.fg.withValues(alpha: 0.7),
+              inactiveTickMarkColor: NovaInk.fg.withValues(alpha: 0.3),
               showValueIndicator: ShowValueIndicator.never,
             ),
             child: Slider(
@@ -362,7 +360,7 @@ class EqualizerTile extends ConsumerWidget {
         settings.equalizerEnabled ? l10n.equalizerEnabled18Band : l10n.disabled,
         style: _tileSubtitleStyle(),
       ),
-      trailing: const Icon(LucideIcons.chevronRightDir, color: Colors.white38),
+      trailing: Icon(LucideIcons.chevronRightDir, color: NovaInk.fg38),
       onTap: () {
         if (UiUtils.isDesktop) {
           showDesktopEqualizer(context);
@@ -381,7 +379,7 @@ class EqualizerTile extends ConsumerWidget {
 }
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);

@@ -61,6 +61,7 @@ class LiquidTabBar extends StatefulWidget {
     this.keyPrefix = 'liquid_tab_',
     this.keyNames,
     this.searchKey = const ValueKey('liquid_nav_search'),
+    this.dockedCenter,
   });
 
   /// The offline bar in the user's tab order.
@@ -72,6 +73,7 @@ class LiquidTabBar extends StatefulWidget {
     required ValueChanged<int> onTap,
     required VoidCallback onSearch,
     ValueNotifier<bool>? collapsed,
+    Widget? dockedCenter,
   }) => LiquidTabBar(
     key: key,
     tabs: [for (final t in order) PillNavbar.tabFor(l10n, t)],
@@ -79,6 +81,7 @@ class LiquidTabBar extends StatefulWidget {
     onTap: onTap,
     onSearch: onSearch,
     collapsed: collapsed,
+    dockedCenter: dockedCenter,
   );
 
   /// The Client bar: back to the offline bar, then Home, Explore, Radio,
@@ -134,6 +137,12 @@ class LiquidTabBar extends StatefulWidget {
   /// Names used in the tab keys instead of the index.
   final List<String>? keyNames;
   final Key searchKey;
+
+  /// 1.5: the mini player. When set, scrolling down folds the bar into
+  /// three pieces on one row: a round button with the current tab, this
+  /// widget as a wide capsule in the middle, and the round Search button.
+  /// Scrolling up opens it back into the full bar.
+  final Widget? dockedCenter;
 
   @override
   State<LiquidTabBar> createState() => _LiquidTabBarState();
@@ -228,6 +237,9 @@ class _LiquidTabBarState extends State<LiquidTabBar>
           animation: _collapse,
           builder: (context, _) {
             final double c = _collapse.value;
+            if (widget.dockedCenter != null) {
+              return _docked(context, c, compact, colors, l10n);
+            }
             final double h = liquidBarHeight(compact: compact, collapse: c);
             final double labelOpacity = (1 - c * 1.6).clamp(0.0, 1.0);
             return Align(
@@ -243,7 +255,7 @@ class _LiquidTabBarState extends State<LiquidTabBar>
                           size: h,
                           tooltip: widget.backLabel,
                           onTap: () {
-                            AppHaptics.tick();
+                            AppHaptics.tabSwitch();
                             widget.onBack!();
                           },
                           child: Icon(
@@ -269,7 +281,7 @@ class _LiquidTabBarState extends State<LiquidTabBar>
                               keyPrefix: widget.keyPrefix,
                               keyNames: widget.keyNames,
                               onTap: (i) {
-                                AppHaptics.tick();
+                                AppHaptics.tabSwitch();
                                 widget.onTap(i);
                               },
                             ),
@@ -284,14 +296,14 @@ class _LiquidTabBarState extends State<LiquidTabBar>
                           tooltip: l10n.search,
                           selected: widget.searchSelected,
                           onTap: () {
-                            AppHaptics.tick();
+                            AppHaptics.tabSwitch();
                             widget.onSearch!();
                           },
                           child: Icon(
                             LucideIcons.search,
                             size: compact ? 20 : 22,
                             color: widget.searchSelected
-                                ? GlassTokens.accent
+                                ? GlassTokens.accentInkOf(context)
                                 : colors.onGlass,
                           ),
                         ),
@@ -299,6 +311,203 @@ class _LiquidTabBarState extends State<LiquidTabBar>
                     ],
                   ),
                 ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Height of the folded bar with the mini player docked in it.
+double liquidDockedHeight({required bool compact}) => compact ? 46 : 54;
+
+extension on _LiquidTabBarState {
+  /// The three-piece fold (see [LiquidTabBar.dockedCenter]) at collapse
+  /// amount [c]: the tabs capsule narrows to a circle at the start showing
+  /// the current tab, the mini player slides down into the middle, Search
+  /// stays at the end. The tabs keep their full-width layout inside the
+  /// narrowing capsule (no relayout of the tabs per frame).
+  Widget _docked(
+    BuildContext context,
+    double c,
+    bool compact,
+    GlassColors colors,
+    AppLocalizations l10n,
+  ) {
+    final double full = PillNavbarMetrics.barHeight(compact: compact);
+    final double h = full + (liquidDockedHeight(compact: compact) - full) * c;
+    const double g = PillNavbarMetrics.gap;
+    final bool back = widget.onBack != null;
+    final bool search = widget.onSearch != null;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: SizedBox(
+        height: h,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final double w = box.maxWidth;
+            final double backW = back ? h + g : 0;
+            final double searchW = search ? h + g : 0;
+            final double tabsFull = (w - backW - searchW).clamp(h, w);
+            final double tabsW = tabsFull + (h - tabsFull) * c;
+            final double pillStart = backW + h + g;
+            final double pillW = (w - pillStart - searchW).clamp(0.0, w);
+            final int cur = widget.currentIndex.clamp(
+              0,
+              widget.tabs.length - 1,
+            );
+            final PillTab tab = widget.tabs[cur];
+            final Color iconColor = widget.currentIndex >= 0
+                ? GlassTokens.accentInkOf(context)
+                : colors.onGlass;
+            final double fullOpacity = (1 - c * 2).clamp(0.0, 1.0);
+            final double iconOpacity = (c * 2 - 1).clamp(0.0, 1.0);
+            final double pillT = ((c - 0.3) / 0.7).clamp(0.0, 1.0);
+            return BackdropGroup(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (back)
+                    PositionedDirectional(
+                      start: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: h,
+                      child: _RoundGlass(
+                        key: const ValueKey('client_nav_back'),
+                        size: h,
+                        tooltip: widget.backLabel,
+                        onTap: () {
+                          AppHaptics.tabSwitch();
+                          widget.onBack!();
+                        },
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          size: compact ? 19 : 21,
+                          color: colors.onGlass,
+                        ),
+                      ),
+                    ),
+                  PositionedDirectional(
+                    key: const ValueKey('liquid_tabs_piece'),
+                    start: backW,
+                    top: 0,
+                    bottom: 0,
+                    width: tabsW,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.deferToChild,
+                      onTap: c > 0.5 ? _expand : null,
+                      child: LiquidGlass.capsule(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (fullOpacity > 0)
+                              IgnorePointer(
+                                ignoring: c > 0.5,
+                                child: Opacity(
+                                  opacity: fullOpacity,
+                                  child: OverflowBox(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    minWidth: tabsFull,
+                                    maxWidth: tabsFull,
+                                    child: _Tabs(
+                                      tabs: widget.tabs,
+                                      currentIndex: widget.currentIndex,
+                                      position: _position,
+                                      labelOpacity: (1 - c * 1.6).clamp(
+                                        0.0,
+                                        1.0,
+                                      ),
+                                      compact: compact || c > 0.3,
+                                      colors: colors,
+                                      keyPrefix: widget.keyPrefix,
+                                      keyNames: widget.keyNames,
+                                      onTap: (i) {
+                                        AppHaptics.tabSwitch();
+                                        widget.onTap(i);
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (iconOpacity > 0)
+                              Opacity(
+                                key: const ValueKey('liquid_current_tab'),
+                                opacity: iconOpacity,
+                                child: Semantics(
+                                  button: true,
+                                  label: tab.label,
+                                  child: Center(
+                                    child: tab.svg != null
+                                        ? SvgPicture.asset(
+                                            tab.svg!,
+                                            width: 23,
+                                            height: 23,
+                                            colorFilter: ColorFilter.mode(
+                                              iconColor,
+                                              BlendMode.srcIn,
+                                            ),
+                                          )
+                                        : Icon(
+                                            tab.icon,
+                                            size: 23,
+                                            color: iconColor,
+                                          ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (pillT > 0 && pillW > h)
+                    PositionedDirectional(
+                      key: const ValueKey('liquid_docked_piece'),
+                      start: pillStart,
+                      top: 0,
+                      bottom: 0,
+                      width: pillW,
+                      child: IgnorePointer(
+                        ignoring: c < 0.6,
+                        child: Opacity(
+                          opacity: pillT,
+                          child: Transform.translate(
+                            // Comes down from where the mini player rests
+                            // above the bar.
+                            offset: Offset(0, -(1 - pillT) * (h + 12)),
+                            child: widget.dockedCenter,
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (search)
+                    PositionedDirectional(
+                      end: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: h,
+                      child: _RoundGlass(
+                        key: widget.searchKey,
+                        size: h,
+                        tooltip: l10n.search,
+                        selected: widget.searchSelected,
+                        onTap: () {
+                          AppHaptics.tabSwitch();
+                          widget.onSearch!();
+                        },
+                        child: Icon(
+                          LucideIcons.search,
+                          size: compact ? 20 : 22,
+                          color: widget.searchSelected
+                              ? GlassTokens.accentInkOf(context)
+                              : colors.onGlass,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             );
           },
@@ -390,9 +599,12 @@ class _Tabs extends StatelessWidget {
                         slotWidth: slot,
                         direction: dir,
                       );
-                      // The lens stretches a little while it travels.
-                      final double stretch =
-                          1 + (position.velocity.abs() / 40).clamp(0.0, 0.22);
+                      // The lens stretches along its travel and thins a
+                      // little across it, by its speed (tabs per second).
+                      final double sv = position.velocity.abs() / 10;
+                      final double stretchX =
+                          1 / (1 - (sv * 0.75).clamp(0.0, 0.2));
+                      final double squashY = 1 - (sv * 0.25).clamp(0.0, 0.2);
                       return Padding(
                         padding: const EdgeInsets.all(inset),
                         child: Align(
@@ -400,8 +612,8 @@ class _Tabs extends StatelessWidget {
                           child: Transform.translate(
                             offset: Offset(x, 0),
                             child: Transform.scale(
-                              scaleX: stretch,
-                              scaleY: 1 / (1 + (stretch - 1) * 0.5),
+                              scaleX: stretchX,
+                              scaleY: squashY,
                               child: SizedBox(
                                 width: slot,
                                 height: double.infinity,
@@ -495,7 +707,9 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? GlassTokens.accent : colors.onGlass;
+    final Color color = selected
+        ? GlassTokens.accentInkOf(context)
+        : colors.onGlass;
     final bool showLabel = labelOpacity > 0.01 && !compact;
     final double iconSize = showLabel ? 22 : 23;
     final Widget icon = tab.svg != null

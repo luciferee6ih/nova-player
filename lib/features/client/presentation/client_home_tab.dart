@@ -15,6 +15,7 @@
 // Worker sections hide when NOVA_API_BASE is empty. Every row plays through
 // the app's own queue (client_playback.dart).
 
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -1823,10 +1824,7 @@ class _ClientHeaderDelegate extends SliverPersistentHeaderDelegate {
       child: RepaintBoundary(
         child: glass && under
             ? ClipRect(
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                  child: body,
-                ),
+                child: MaybeBackdropBlur(sigma: sigma, child: body),
               )
             : body,
       ),

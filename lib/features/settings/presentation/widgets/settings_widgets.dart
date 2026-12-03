@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/core/utils/desktop_paths.dart';
 import 'dart:io';
@@ -44,8 +45,8 @@ class ColorCircle extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
           border: isSelected
-              ? Border.all(color: Colors.white, width: 2)
-              : Border.all(color: Colors.white24, width: 1),
+              ? Border.all(color: NovaInk.fg, width: 2)
+              : Border.all(color: NovaInk.fg24, width: 1),
         ),
       ),
     );
@@ -81,20 +82,20 @@ class MaintainerTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       leading: CircleAvatar(
         radius: 20,
-        backgroundColor: Colors.white10,
+        backgroundColor: NovaInk.fg10,
         backgroundImage: AssetImage(avatar),
       ),
       title: Text(
         name,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w600,
           fontSize: 15,
         ),
       ),
       subtitle: Text(
         role,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+        style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -104,15 +105,12 @@ class MaintainerTile extends StatelessWidget {
               AppAssets.github,
               width: 18,
               height: 18,
-              colorFilter: const ColorFilter.mode(
-                Colors.white54,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(NovaInk.fg54, BlendMode.srcIn),
             ),
             onPressed: () => _launchUrl(github),
           ),
           IconButton(
-            icon: const Icon(LucideIcons.send, size: 18, color: Colors.white54),
+            icon: Icon(LucideIcons.send, size: 18, color: NovaInk.fg54),
             onPressed: () => _launchUrl(telegram),
           ),
         ],
@@ -130,14 +128,14 @@ class LibraryFoldersList extends ConsumerWidget {
 
     if (folders.isEmpty) {
       return ListTile(
-        leading: Icon(LucideIcons.folderSearch, color: Colors.white38),
+        leading: Icon(LucideIcons.folderSearch, color: NovaInk.fg38),
         title: Text(
           context.l10n.noIndexedFoldersYet,
-          style: TextStyle(color: Colors.white54, fontSize: 14),
+          style: TextStyle(color: NovaInk.fg54, fontSize: 14),
         ),
         subtitle: Text(
           context.l10n.noIndexedFoldersYetDesc,
-          style: TextStyle(color: Colors.white38, fontSize: 11),
+          style: TextStyle(color: NovaInk.fg38, fontSize: 11),
         ),
       );
     }
@@ -150,24 +148,17 @@ class LibraryFoldersList extends ConsumerWidget {
               leading: const Icon(LucideIcons.folder),
               title: Text(
                 displayFileName(path),
-                style: AppFonts.settingsStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
+                style: AppFonts.settingsStyle(color: NovaInk.fg, fontSize: 14),
               ),
               subtitle: Text(
                 path,
                 style: AppFonts.settingsStyle(
-                  color: Colors.white54,
+                  color: NovaInk.fg54,
                   fontSize: 11,
                 ),
               ),
               trailing: IconButton(
-                icon: const Icon(
-                  LucideIcons.x,
-                  size: 16,
-                  color: Colors.white60,
-                ),
+                icon: Icon(LucideIcons.x, size: 16, color: NovaInk.fg54),
                 onPressed: () async {
                   if (Platform.isAndroid) {
                     SafFolderService.releaseFolder(path);
@@ -254,7 +245,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(
                 children: [
-                  Icon(widget.icon, color: Colors.white70, size: 22),
+                  Icon(widget.icon, color: NovaInk.fg70, size: 22),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -263,7 +254,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                         Text(
                           widget.title,
                           style: AppFonts.settingsStyle(
-                            color: Colors.white,
+                            color: NovaInk.fg,
                             fontWeight: FontWeight.w500,
                             fontSize: 15,
                           ),
@@ -272,7 +263,7 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                         Text(
                           widget.subtitle,
                           style: AppFonts.settingsStyle(
-                            color: Colors.white54,
+                            color: NovaInk.fg54,
                             fontSize: 12,
                           ),
                         ),
@@ -288,15 +279,13 @@ class _SettingsSliderTileState extends State<SettingsSliderTile> {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(
-                        alpha: _open ? 0.18 : 0.08,
-                      ),
+                      color: NovaInk.fg.withValues(alpha: _open ? 0.18 : 0.08),
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Text(
                       '${value.round()}${widget.suffix}',
                       style: AppFonts.settingsStyle(
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -362,7 +351,7 @@ class SettingsSearchItem {
 
 /// Card fill for the settings screens (Figma design). Neutral on
 /// purpose: settings chrome never takes the accent colour.
-const kSettingsCard = Color(0xFF101010);
+Color get kSettingsCard => NovaInk.card;
 const kSettingsDivider = Color(0x0FFFFFFF);
 
 /// Makes the settings cards below it see-through over an artwork background.
@@ -379,8 +368,11 @@ class SettingsCardTint extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<SettingsCardTint>()?.glass ==
       true;
 
-  static Color of(BuildContext context, Color opaque) =>
-      isGlass(context) ? const Color(0x14FFFFFF) : opaque;
+  /// Light theme: white cards (frosted white over glass) instead of the
+  /// dark fills the settings were drawn with.
+  static Color of(BuildContext context, Color opaque) => isGlass(context)
+      ? (NovaInk.isLight ? const Color(0xB3FFFFFF) : const Color(0x14FFFFFF))
+      : (NovaInk.isLight ? NovaInk.card : opaque);
 
   @override
   bool updateShouldNotify(SettingsCardTint old) => old.glass != glass;
@@ -461,7 +453,7 @@ class SettingsHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: centerTitle ? TextAlign.center : TextAlign.start,
             style: AppFonts.settingsStyle(
-              color: Colors.white,
+              color: NovaInk.fg,
               fontSize: 18,
               fontWeight: FontWeight.w600,
             ),
@@ -559,7 +551,7 @@ class SettingsNavRow extends StatelessWidget {
               child: Center(
                 child: svg != null
                     ? SvgPicture.asset(svg!, width: 20, height: 20)
-                    : Icon(icon, color: Colors.white, size: 22),
+                    : Icon(icon, color: NovaInk.fg, size: 22),
               ),
             ),
             const SizedBox(width: 13),
@@ -573,7 +565,7 @@ class SettingsNavRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.settingsStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontSize: 16,
                     ),
                   ),
@@ -583,7 +575,7 @@ class SettingsNavRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.settingsStyle(
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: NovaInk.fg.withValues(alpha: 0.4),
                       fontSize: 13,
                     ),
                   ),
@@ -591,11 +583,7 @@ class SettingsNavRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(
-              LucideIcons.chevronRightDir,
-              color: Colors.white,
-              size: 18,
-            ),
+            Icon(LucideIcons.chevronRightDir, color: NovaInk.fg, size: 18),
           ],
         ),
       ),
@@ -642,14 +630,14 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
     thumbColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.disabled)
           ? const Color(0xFF2A2A2A)
-          : Colors.white,
+          : NovaInk.fg,
     ),
     trackColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected)
           ? kNovaGreen.withValues(
               alpha: s.contains(WidgetState.disabled) ? 0.35 : 1,
             )
-          : Colors.white.withValues(alpha: 0.16),
+          : NovaInk.fg.withValues(alpha: 0.16),
     ),
     trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     thumbIcon: const WidgetStatePropertyAll(null),
@@ -657,7 +645,7 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
   sliderTheme: base.sliderTheme.copyWith(
     trackHeight: 5,
     activeTrackColor: kNovaGreen,
-    inactiveTrackColor: Colors.white.withValues(alpha: 0.06),
+    inactiveTrackColor: NovaInk.fg.withValues(alpha: 0.06),
     thumbColor: kNovaGreen,
     overlayColor: kNovaGreen.withValues(alpha: 0.12),
     activeTickMarkColor: Colors.transparent,
@@ -665,7 +653,7 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
     valueIndicatorColor: kSettingsCard,
   ),
   listTileTheme: base.listTileTheme.copyWith(
-    iconColor: Colors.white,
+    iconColor: NovaInk.fg,
     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
     // Compact rows so long categories read as fewer options.
     visualDensity: VisualDensity.compact,

@@ -18,6 +18,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nova_player/ui/navigation/models/nav_config.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nova_player/core/services/audio/online_stream_hook.dart';
@@ -398,7 +400,13 @@ Widget _withPillBar(Widget tab, int index) => Scaffold(
         left: 0,
         right: 0,
         bottom: 0,
-        child: PillNavbar(currentIndex: index, onTap: (_) {}, onSearch: () {}),
+        child: PillNavbar(
+          currentIndex: index,
+          onTap: (_) {},
+          onSearch: () {},
+          // As the app shell passes it: the gated Client left out.
+          order: visibleOfflineTabs(kDefaultOfflineTabOrder),
+        ),
       ),
     ],
   ),
@@ -478,15 +486,17 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Home with the v2 pill bar and the Client card', (tester) async {
+  testWidgets('Home with the v2 pill bar: no Client tab or card (gated)', (
+    tester,
+  ) async {
     phone(tester);
     final boundary = GlobalKey();
     await _pumpApp(tester, _withPillBar(const AndroidHomeTab(), 0), boundary);
-    // Screenshot only: CI has no Vazirmatn in /tmp, so nothing to draw.
+    // kClientEnabled is false in 1.1.0: neither the tab nor the card.
+    expect(find.text('کلاینت'), findsNothing);
+    expect(find.text('کلاینت NOVA'), findsNothing);
+    expect(find.textContaining('Client'), findsNothing);
     if (!hasPersianFont) return;
-    expect(find.byKey(const ValueKey('pill_nav_tab_3')), findsOneWidget);
-    expect(find.text('کلاینت'), findsOneWidget); // Client tab label.
-    expect(find.text('کلاینت NOVA'), findsOneWidget); // Home card.
     await _save(tester, boundary, 'v2_home_fa.png');
   });
 

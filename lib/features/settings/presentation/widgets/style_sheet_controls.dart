@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
@@ -76,7 +77,7 @@ class StyleSliderRow extends StatelessWidget {
                       Text(
                         title,
                         style: AppFonts.settingsStyle(
-                          color: Colors.white,
+                          color: NovaInk.fg,
                           fontWeight: FontWeight.w500,
                           fontSize: 15,
                         ),
@@ -86,7 +87,7 @@ class StyleSliderRow extends StatelessWidget {
                         Text(
                           subtitle!,
                           style: AppFonts.settingsStyle(
-                            color: Colors.white54,
+                            color: NovaInk.fg54,
                             fontSize: 12,
                           ),
                         ),
@@ -98,7 +99,7 @@ class StyleSliderRow extends StatelessWidget {
                 Text(
                   valueLabel,
                   style: AppFonts.settingsStyle(
-                    color: Colors.white70,
+                    color: NovaInk.fg70,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -110,7 +111,7 @@ class StyleSliderRow extends StatelessWidget {
               data: SliderTheme.of(context).copyWith(
                 trackHeight: 4,
                 activeTrackColor: accent,
-                inactiveTrackColor: Colors.white10,
+                inactiveTrackColor: NovaInk.fg10,
                 thumbColor: accent,
                 overlayColor: accent.withValues(alpha: 0.12),
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
@@ -163,7 +164,7 @@ class StyleSwitchRow extends StatelessWidget {
           title: Text(
             title,
             style: AppFonts.settingsStyle(
-              color: Colors.white,
+              color: NovaInk.fg,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -172,7 +173,7 @@ class StyleSwitchRow extends StatelessWidget {
               : Text(
                   subtitle!,
                   style: AppFonts.settingsStyle(
-                    color: Colors.white54,
+                    color: NovaInk.fg54,
                     fontSize: 12,
                   ),
                 ),
@@ -211,9 +212,9 @@ class StyleSegmentedChoice<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: NovaInk.fg.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white10, width: 0.5),
+        border: Border.all(color: NovaInk.fg10, width: 0.5),
       ),
       padding: const EdgeInsets.all(3),
       child: Row(
@@ -241,7 +242,7 @@ class StyleSegmentedChoice<T> extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppFonts.settingsStyle(
-                      color: v == selected ? Colors.black : Colors.white70,
+                      color: v == selected ? Colors.black : NovaInk.fg70,
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                     ),

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/utils/l10n.dart';
@@ -21,12 +22,12 @@ Future<String?> pickSongArtist(BuildContext context, Song song) async {
     children: [
       for (final name in names)
         ListTile(
-          leading: const Icon(LucideIcons.userRound, color: Colors.white70),
+          leading: Icon(LucideIcons.userRound, color: NovaInk.fg70),
           title: Text(
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: NovaInk.fg),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -38,8 +39,8 @@ Future<String?> pickSongArtist(BuildContext context, Song song) async {
 
   final title = Text(
     context.l10n.artists,
-    style: const TextStyle(
-      color: Colors.white,
+    style: TextStyle(
+      color: NovaInk.fg,
       fontSize: 18,
       fontWeight: FontWeight.bold,
     ),
@@ -49,7 +50,7 @@ Future<String?> pickSongArtist(BuildContext context, Song song) async {
     return showTaskDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        backgroundColor: const Color(0xFF1F1F1F),
+        backgroundColor: NovaInk.card,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: title,
         contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 16),

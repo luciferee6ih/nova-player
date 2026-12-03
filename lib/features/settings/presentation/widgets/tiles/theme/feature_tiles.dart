@@ -98,6 +98,35 @@ class NavbarStyleTile extends ConsumerWidget {
   }
 }
 
+/// Appearance > Theme: System (follows the phone, default), Light or Dark.
+class ThemeModeTile extends ConsumerWidget {
+  const ThemeModeTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final current = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.themeMode),
+    );
+    return KeyedSubtree(
+      key: const ValueKey('settings_theme_mode'),
+      child: _ChoiceTile<AppThemeMode>(
+        icon: LucideIcons.sunMoon,
+        title: l10n.settingsTheme,
+        subtitle: l10n.settingsThemeDesc,
+        current: current,
+        options: [
+          (AppThemeMode.system, l10n.themeSystem),
+          (AppThemeMode.light, l10n.themeLight),
+          (AppThemeMode.dark, l10n.themeDark),
+        ],
+        onSelected: (v) =>
+            ref.read(novaFeatureSettingsProvider.notifier).setThemeMode(v),
+      ),
+    );
+  }
+}
+
 /// Appearance > Liquid Glass: Auto (lens on capable phones, lighter blur
 /// on slower ones), Lens, Frosted or Solid.
 class GlassModeTile extends ConsumerWidget {
@@ -130,7 +159,7 @@ class GlassModeTile extends ConsumerWidget {
 }
 
 /// Appearance > Customise bars: opens the bar customiser (glass, labels,
-/// blur, tint, corners, tab order) for the offline bar and the Client bar.
+/// blur, tint, corners, tab order) for the bar.
 class NavCustomizeTile extends ConsumerWidget {
   const NavCustomizeTile({super.key});
 
@@ -145,9 +174,9 @@ class NavCustomizeTile extends ConsumerWidget {
         l10n.settingsCustomizeBarsDesc,
         style: _tileSubtitleStyle(),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white38,
+        color: NovaInk.fg38,
         size: 20,
       ),
       onTap: () {
@@ -158,8 +187,8 @@ class NavCustomizeTile extends ConsumerWidget {
   }
 }
 
-/// Appearance > Glass bars: the offline bar and the Client bar as
-/// see-through glass (one backdrop blur per bar). While Reduce effects is
+/// Appearance > Glass bars: the bar as see-through glass (one backdrop
+/// blur). While Reduce effects is
 /// on (by itself on slower phones) the bars stay solid and the tile says so.
 class GlassBarsTile extends ConsumerWidget {
   const GlassBarsTile({super.key});
@@ -204,7 +233,7 @@ class ClassicPlayerNoteTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return ListTile(
       key: const ValueKey('settings_classic_player_note'),
-      leading: const Icon(LucideIcons.info, color: Colors.white54),
+      leading: Icon(LucideIcons.info, color: NovaInk.fg54),
       title: Text(l10n.settingsClassicPlayerNote, style: _tileSubtitleStyle()),
     );
   }
@@ -405,4 +434,83 @@ class _AppIconTileState extends State<AppIconTile> {
       onSelected: _select,
     );
   }
+}
+
+/// A NovaFeatureSettings on/off row (1.1.0 options).
+class _FeatureSwitchTile extends ConsumerWidget {
+  const _FeatureSwitchTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.read,
+    required this.write,
+  });
+
+  final IconData icon;
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) subtitle;
+  final bool Function(NovaFeatureSettings) read;
+  final Future<void> Function(NovaFeatureSettingsNotifier, bool) write;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final value = ref.watch(novaFeatureSettingsProvider.select(read));
+    return SwitchListTile(
+      secondary: Icon(icon),
+      title: Text(title(l10n), style: _tileTitleStyle()),
+      subtitle: Text(subtitle(l10n), style: _tileSubtitleStyle()),
+      value: value,
+      onChanged: (v) {
+        AppHaptics.selection();
+        write(ref.read(novaFeatureSettingsProvider.notifier), v);
+      },
+    );
+  }
+}
+
+/// Now Playing > Immersive: tint the player from the cover.
+class ImmersiveCoverTintTile extends StatelessWidget {
+  const ImmersiveCoverTintTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_immersive_cover_tint'),
+    icon: LucideIcons.palette,
+    title: (l) => l.immersiveCoverTint,
+    subtitle: (l) => l.immersiveCoverTintDesc,
+    read: (s) => s.immersiveCoverTint,
+    write: (n, v) => n.setImmersiveCoverTint(v),
+  );
+}
+
+/// Now Playing > Immersive: the synced lyric line under the cover.
+class ImmersiveLyricLineTile extends StatelessWidget {
+  const ImmersiveLyricLineTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_immersive_lyric_line'),
+    icon: LucideIcons.micVocal,
+    title: (l) => l.immersiveLyricLine,
+    subtitle: (l) => l.immersiveLyricLineDesc,
+    read: (s) => s.immersiveLyricLine,
+    write: (n, v) => n.setImmersiveLyricLine(v),
+  );
+}
+
+/// Appearance: buttons, tab bar and mini player follow the cover.
+class AppCoverTintTile extends StatelessWidget {
+  const AppCoverTintTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_app_cover_tint'),
+    icon: LucideIcons.paintbrush,
+    title: (l) => l.appCoverTint,
+    subtitle: (l) => l.appCoverTintDesc,
+    read: (s) => s.appCoverTint,
+    write: (n, v) => n.setAppCoverTint(v),
+  );
 }

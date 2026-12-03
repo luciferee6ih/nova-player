@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/ui/widgets/common/setup_kit.dart';
 import 'dart:io';
 
@@ -24,7 +25,7 @@ import 'package:nova_player/ui/widgets/common/scrolling_text.dart';
 
 /// Card fill used by the Account and Settings screens (Figma design).
 // Opaque: 5% white over #0A0A0A, so the animated backdrop stays behind it.
-const kAccountCard = Color(0xFF161616);
+Color get kAccountCard => NovaInk.card;
 const _lime = Color(0xFFC0E200);
 
 /// Name greeted on the Account screen: the user's own, else a neutral default.
@@ -72,7 +73,7 @@ class ProfilePhoto extends ConsumerWidget {
     final path = ref.watch(settingsProvider.select((s) => s.userPhotoPath));
     final placeholder = Icon(
       LucideIcons.user,
-      color: Colors.white.withValues(alpha: 0.3),
+      color: NovaInk.fg.withValues(alpha: 0.3),
       size: size * 0.45,
     );
     return ClipRRect(
@@ -282,7 +283,7 @@ class AccountView extends ConsumerWidget {
                     Text(
                       l10n.account,
                       style: AppFonts.jostStyle(
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         letterSpacing: -0.32,
@@ -298,7 +299,7 @@ class AccountView extends ConsumerWidget {
                   child: Text(
                     l10n.settingsGroupTitle,
                     style: AppFonts.jostStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.32,
@@ -393,19 +394,19 @@ class AccountSummary extends ConsumerWidget {
 }
 
 final _big = AppFonts.jostStyle(
-  color: Colors.white,
+  color: NovaInk.fg,
   fontSize: 40,
   fontWeight: FontWeight.bold,
   height: 1,
 );
 final _unit = AppFonts.jostStyle(
-  color: Colors.white,
+  color: NovaInk.fg,
   fontSize: 20,
   fontWeight: FontWeight.bold,
   height: 1,
 );
 final _muted = AppFonts.jostStyle(
-  color: Colors.white.withValues(alpha: 0.3),
+  color: NovaInk.fg.withValues(alpha: 0.3),
   fontSize: 14,
   fontWeight: FontWeight.w500,
 );
@@ -440,7 +441,7 @@ class _HeroCard extends ConsumerWidget {
                         Text(
                           'NOVA Player',
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.02),
+                            color: NovaInk.fg.withValues(alpha: 0.02),
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -496,7 +497,7 @@ class _HeroCard extends ConsumerWidget {
                         Text(
                           l10n.accountHello,
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: NovaInk.fg.withValues(alpha: 0.2),
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             letterSpacing: -0.6,
@@ -507,7 +508,7 @@ class _HeroCard extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppFonts.jostStyle(
-                            color: Colors.white,
+                            color: NovaInk.fg,
                             fontSize: 30,
                             fontWeight: FontWeight.bold,
                             letterSpacing: -0.6,
@@ -599,7 +600,7 @@ class _StatCard extends StatelessWidget {
                 style: _muted,
               ),
             ),
-            Divider(height: 1, color: Colors.white.withValues(alpha: 0.05)),
+            Divider(height: 1, color: NovaInk.fg.withValues(alpha: 0.05)),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -646,7 +647,7 @@ class _NavRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.jostStyle(
-                          color: Colors.white,
+                          color: NovaInk.fg,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.32,
@@ -667,7 +668,7 @@ class _NavRow extends StatelessWidget {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: NovaInk.fg.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Center(

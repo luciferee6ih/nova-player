@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/ui/widgets/common/queue_add_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,8 +79,8 @@ class QueueToggle extends ConsumerWidget {
                   queued: queued,
                   size: 18,
                   color: queued
-                      ? Colors.white
-                      : Colors.white.withValues(alpha: 0.5),
+                      ? NovaInk.fg
+                      : NovaInk.fg.withValues(alpha: 0.5),
                 ),
               ),
             ),

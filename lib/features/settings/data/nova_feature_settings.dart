@@ -41,6 +41,18 @@ enum NavbarStyle {
   );
 }
 
+/// Light or dark app theme (Settings > Appearance > Theme).
+enum AppThemeMode {
+  system,
+  light,
+  dark;
+
+  static AppThemeMode fromName(Object? name) => AppThemeMode.values.firstWhere(
+    (m) => m.name == name,
+    orElse: () => AppThemeMode.system,
+  );
+}
+
 /// How Liquid Glass is drawn (Settings > Appearance > Glass).
 enum GlassMode {
   /// Refraction lens on capable phones, lighter blur on slower ones, solid
@@ -91,7 +103,30 @@ class NovaFeatureSettings {
     this.playerDesign = PlayerDesign.v2,
     this.glassMode = GlassMode.auto,
     this.glassMiniPlayer = true,
+    this.themeMode = AppThemeMode.system,
+    this.performanceOverlay = false,
+    this.immersiveCoverTint = true,
+    this.immersiveLyricLine = true,
+    this.appCoverTint = false,
   });
+
+  /// System / Light / Dark (1.5; default follows the phone).
+  final AppThemeMode themeMode;
+
+  /// Immersive Now Playing: tint the background, seek bar and play button
+  /// from the cover (default on).
+  final bool immersiveCoverTint;
+
+  /// Immersive Now Playing: the current synced lyric line under the cover.
+  final bool immersiveLyricLine;
+
+
+  /// App-wide cover tint: buttons, the tab bar accent and the mini player
+  /// follow the current song's palette (off by default).
+  final bool appCoverTint;
+
+  /// Flutter's frame-time overlay (hidden developer option in About).
+  final bool performanceOverlay;
 
   /// The mini player as a Liquid Glass capsule (1.4 default). Off: the
   /// v1.3 bar, frosted only when "Frosted music bar" is on (or with the
@@ -136,6 +171,11 @@ class NovaFeatureSettings {
     PlayerDesign? playerDesign,
     GlassMode? glassMode,
     bool? glassMiniPlayer,
+    AppThemeMode? themeMode,
+    bool? performanceOverlay,
+    bool? immersiveCoverTint,
+    bool? immersiveLyricLine,
+    bool? appCoverTint,
   }) => NovaFeatureSettings(
     playerBackgroundStyle: playerBackgroundStyle ?? this.playerBackgroundStyle,
     reduceEffects: identical(reduceEffects, _keep)
@@ -146,6 +186,11 @@ class NovaFeatureSettings {
     playerDesign: playerDesign ?? this.playerDesign,
     glassMode: glassMode ?? this.glassMode,
     glassMiniPlayer: glassMiniPlayer ?? this.glassMiniPlayer,
+    themeMode: themeMode ?? this.themeMode,
+    performanceOverlay: performanceOverlay ?? this.performanceOverlay,
+    immersiveCoverTint: immersiveCoverTint ?? this.immersiveCoverTint,
+    immersiveLyricLine: immersiveLyricLine ?? this.immersiveLyricLine,
+    appCoverTint: appCoverTint ?? this.appCoverTint,
   );
 
   Map<String, dynamic> toJson() => {
@@ -158,6 +203,11 @@ class NovaFeatureSettings {
     'playerDesign': playerDesign.name,
     'glassMode': glassMode.name,
     'glassMiniPlayer': glassMiniPlayer,
+    'themeMode': themeMode.name,
+    'performanceOverlay': performanceOverlay,
+    'immersiveCoverTint': immersiveCoverTint,
+    'immersiveLyricLine': immersiveLyricLine,
+    'appCoverTint': appCoverTint,
   };
 
   factory NovaFeatureSettings.fromJson(Map<String, dynamic> json) =>
@@ -179,6 +229,11 @@ class NovaFeatureSettings {
         playerDesign: PlayerDesign.fromName(json['playerDesign']),
         glassMode: GlassMode.fromName(json['glassMode']),
         glassMiniPlayer: json['glassMiniPlayer'] as bool? ?? true,
+        themeMode: AppThemeMode.fromName(json['themeMode']),
+        performanceOverlay: json['performanceOverlay'] as bool? ?? false,
+        immersiveCoverTint: json['immersiveCoverTint'] as bool? ?? true,
+        immersiveLyricLine: json['immersiveLyricLine'] as bool? ?? true,
+        appCoverTint: json['appCoverTint'] as bool? ?? false,
       );
 
   @override
@@ -190,7 +245,12 @@ class NovaFeatureSettings {
       other.navbarStyle == navbarStyle &&
       other.playerDesign == playerDesign &&
       other.glassMode == glassMode &&
-      other.glassMiniPlayer == glassMiniPlayer;
+      other.glassMiniPlayer == glassMiniPlayer &&
+      other.themeMode == themeMode &&
+      other.performanceOverlay == performanceOverlay &&
+      other.immersiveCoverTint == immersiveCoverTint &&
+      other.immersiveLyricLine == immersiveLyricLine &&
+      other.appCoverTint == appCoverTint;
 
   @override
   int get hashCode => Object.hash(
@@ -201,6 +261,11 @@ class NovaFeatureSettings {
     playerDesign,
     glassMode,
     glassMiniPlayer,
+    themeMode,
+    performanceOverlay,
+    immersiveCoverTint,
+    immersiveLyricLine,
+    appCoverTint,
   );
 }
 
@@ -211,6 +276,12 @@ class NovaFeatureSettingsNotifier extends Notifier<NovaFeatureSettings> {
 
   @override
   NovaFeatureSettings build() {
+    // When the frame check marks the phone slow after startup, everything
+    // reading reduceEffectsActive must see it: publish a fresh instance.
+    final perf = DevicePerformance.lowEndListenable;
+    void onPerf() => state = state.copyWith();
+    perf.addListener(onPerf);
+    ref.onDispose(() => perf.removeListener(onPerf));
     final cached = LocalJsonStore.readSync(storeKey);
     if (cached is Map) {
       return NovaFeatureSettings.fromJson(Map<String, dynamic>.from(cached));
@@ -252,6 +323,30 @@ class NovaFeatureSettingsNotifier extends Notifier<NovaFeatureSettings> {
 
   Future<void> setGlassMiniPlayer(bool value) =>
       _update((s) => s.copyWith(glassMiniPlayer: value));
+
+  Future<void> setThemeMode(AppThemeMode mode) =>
+      _update((s) => s.copyWith(themeMode: mode));
+
+  Future<void> setPerformanceOverlay(bool value) =>
+      _update((s) => s.copyWith(performanceOverlay: value));
+
+  Future<void> setImmersiveCoverTint(bool value) =>
+      _update((s) => s.copyWith(immersiveCoverTint: value));
+
+  Future<void> setImmersiveLyricLine(bool value) =>
+      _update((s) => s.copyWith(immersiveLyricLine: value));
+
+  Future<void> setAppCoverTint(bool value) =>
+      _update((s) => s.copyWith(appCoverTint: value));
+
+  /// Always notifies (a new instance), so a device-class change reaches
+  /// every select on reduceEffectsActive even though the stored values are
+  /// equal.
+  @override
+  bool updateShouldNotify(
+    NovaFeatureSettings previous,
+    NovaFeatureSettings next,
+  ) => !identical(previous, next);
 
   Future<void> setHarmonicQueue(bool value) =>
       _update((s) => s.copyWith(harmonicQueue: value));

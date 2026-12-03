@@ -113,14 +113,10 @@ class _AlbumGroupHeader extends ConsumerWidget {
             borderRadius: BorderRadius.circular(8),
             placeholder: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NovaInk.fg.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(
-                LucideIcons.disc3,
-                size: 22,
-                color: Colors.white24,
-              ),
+              child: Icon(LucideIcons.disc3, size: 22, color: NovaInk.fg24),
             ),
           ),
           const SizedBox(width: 14),
@@ -133,7 +129,7 @@ class _AlbumGroupHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -144,7 +140,7 @@ class _AlbumGroupHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: NovaInk.fg.withValues(alpha: 0.5),
                     fontSize: 12,
                   ),
                 ),

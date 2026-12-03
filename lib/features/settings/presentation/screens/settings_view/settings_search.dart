@@ -20,12 +20,12 @@ extension _SettingsSearch on _SettingsViewState {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(LucideIcons.search, size: 48, color: Colors.white24),
+            Icon(LucideIcons.search, size: 48, color: NovaInk.fg24),
             const SizedBox(height: 16),
             Text(
               l10n.typeToSearchSettings,
               style: AppFonts.settingsStyle(
-                color: Colors.white38,
+                color: NovaInk.fg38,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
@@ -40,16 +40,12 @@ extension _SettingsSearch on _SettingsViewState {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              LucideIcons.alertCircle,
-              size: 48,
-              color: Colors.white24,
-            ),
+            Icon(LucideIcons.alertCircle, size: 48, color: NovaInk.fg24),
             const SizedBox(height: 16),
             Text(
               l10n.noSettingsFoundFor(query),
               style: AppFonts.settingsStyle(
-                color: Colors.white38,
+                color: NovaInk.fg38,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),

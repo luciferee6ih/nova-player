@@ -13,9 +13,9 @@ class ProgressBarStyleTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.slidersHorizontal),
       title: Text(l10n.progressBarStyle, style: _tileTitleStyle()),
       subtitle: Text(l10n.progressBarStyleDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white38,
+        color: NovaInk.fg38,
         size: 20,
       ),
       onTap: () {
@@ -47,9 +47,9 @@ class ArtworkVisualizerTile extends ConsumerWidget {
             : artworkVisualizerTypeLabel(l10n, type),
         style: _tileSubtitleStyle(),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white38,
+        color: NovaInk.fg38,
         size: 20,
       ),
       onTap: () {
@@ -261,9 +261,9 @@ class QualityBadgeStyleTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.badgeCheck),
       title: Text(l10n.qualityBadgeStyle, style: _tileTitleStyle()),
       subtitle: Text(l10n.qualityBadgeStyleDesc, style: _tileSubtitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white38,
+        color: NovaInk.fg38,
         size: 20,
       ),
       onTap: () {
@@ -336,6 +336,7 @@ class PlayerStyleTile extends ConsumerWidget {
       ('arc', l10n.playerStyleArc),
       ('linear', l10n.playerStyleLinear),
       ('card', l10n.playerStyleCard),
+      ('immersive', l10n.playerStyleImmersive),
     ];
     final styleTile = _PlayerStylesCard(
       current: current,
@@ -345,7 +346,9 @@ class PlayerStyleTile extends ConsumerWidget {
         ref.read(settingsProvider.notifier).updatePlayerStyle(value);
       },
     );
-    if (current == 'classic') return styleTile;
+    // Classic has its own options below; Immersive always paints its
+    // background from the cover, so the card background options don't apply.
+    if (current == 'classic' || current == 'immersive') return styleTile;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -457,7 +460,7 @@ class PlayerLyricLineTransitionTile extends ConsumerWidget {
                 label: Text(label),
                 selected: current == value,
                 showCheckmark: false,
-                selectedColor: Colors.white.withValues(alpha: 0.15),
+                selectedColor: NovaInk.fg.withValues(alpha: 0.15),
                 onSelected: (_) {
                   AppHaptics.selection();
                   ref
@@ -586,7 +589,7 @@ class _PlayerStylesCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.fromLTRB(21, 20, 20, 25),
       decoration: BoxDecoration(
-        color: SettingsCardTint.of(context, const Color(0xFF101010)),
+        color: SettingsCardTint.of(context, NovaInk.card),
         borderRadius: BorderRadius.circular(UiUtils.cardCorner(15)),
       ),
       child: Column(
@@ -621,7 +624,7 @@ class _PlayerStylesCard extends StatelessWidget {
                           TextSpan(
                             text: label,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: NovaInk.fg.withValues(alpha: 0.2),
                             ),
                           ),
                         ],
@@ -629,15 +632,15 @@ class _PlayerStylesCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppFonts.jostStyle(
-                        color: Colors.white,
+                        color: NovaInk.fg,
                         fontSize: 16,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
+                  Icon(
                     LucideIcons.chevronRightDir,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     size: 18,
                   ),
                 ],
@@ -722,10 +725,10 @@ class _StyleThumb extends StatelessWidget {
                           color: kNovaGreen,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.check_rounded,
                           size: 11,
-                          color: Color(0xFF101010),
+                          color: NovaInk.card,
                         ),
                       ),
                     ),
@@ -812,7 +815,7 @@ class _StyleThumbPainter extends CustomPainter {
       case 2: // Linear: round cover.
         canvas.drawCircle(const Offset(33.5, 35), 29.25, p);
         centred();
-      default: // Card: cover fading out downward.
+      case 3: // Card: cover fading out downward.
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             const Rect.fromLTWH(5.25, 6, 57, 54),
@@ -826,6 +829,27 @@ class _StyleThumbPainter extends CustomPainter {
             ).createShader(const Rect.fromLTWH(5.25, 6, 57, 54)),
         );
         sided();
+      default: // Immersive: cover edge to edge, title on the reading side.
+        canvas.drawRect(
+          const Rect.fromLTWH(0, 0, _w, 58),
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x26D9D9D9), Color(0x00737373)],
+              stops: [0.6, 1],
+            ).createShader(const Rect.fromLTWH(0, 0, _w, 58)),
+        );
+        r(31.5, 60, 29.48, 6);
+        r(41.5, 68, 19.48, 5);
+        for (final x in [6.45, 14.0, 21.5]) {
+          r(x, 61, 6, 6, 3);
+        }
+        r(6.45, 78, 54.35, 2, 1);
+        for (final x in [12.0, 30.6, 49.2]) {
+          r(x, 86, 6.5, 6, 2);
+        }
+        r(6.45, 98, 54.35, 2, 1);
     }
   }
 
@@ -845,7 +869,7 @@ class _PhoneIconPainter extends CustomPainter {
         const Radius.circular(6.5),
       ),
       Paint()
-        ..color = Colors.white
+        ..color = NovaInk.fg
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.3,
     );

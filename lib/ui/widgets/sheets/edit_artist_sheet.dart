@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,7 +127,7 @@ class _EditArtistSheetState extends ConsumerState<EditArtistSheet> {
           child: Text(
             widget.artist.name,
             style: AppFonts.jostStyle(
-              color: Colors.white,
+              color: NovaInk.fg,
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),

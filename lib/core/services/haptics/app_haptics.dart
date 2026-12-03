@@ -42,6 +42,16 @@ class AppHaptics {
   static void light() =>
       _play(const [_Pulse.tick(30, ms: 10, amplitude: 50)], _lightImpact);
 
+  /// Play / pause (every player and the mini player): a light tap.
+  static void playPause() => light();
+
+  /// Switching tabs in the bottom bar: a light tap.
+  static void tabSwitch() => light();
+
+  /// Letting go of the player after dragging it (it springs back, opens or
+  /// closes): a light tap as it lets go.
+  static void playerRelease() => light();
+
   /// The faintest touch, for taps that repeat constantly (navigation bar
   /// tabs, fast-scroll letters).
   static void tick() =>

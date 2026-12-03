@@ -1,3 +1,4 @@
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/features/library/domain/models/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -103,6 +104,8 @@ class AppNavigation extends _$AppNavigation {
 
   void setItem(NavItem item) {
     if (state.activeItem == item) return;
+    // The Client is gated off in this build (kClientEnabled).
+    if (item == NavItem.client && !kClientEnabled) return;
 
     if (item == NavItem.home) {
       state = NavigationState(activeItem: NavItem.home);

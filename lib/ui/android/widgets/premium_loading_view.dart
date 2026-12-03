@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/ui/widgets/common/first_scan_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,10 +62,10 @@ class _PremiumLoadingViewState extends ConsumerState<PremiumLoadingView> {
           child: Container(
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.02),
+              color: NovaInk.fg.withValues(alpha: 0.02),
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.05),
+                color: NovaInk.fg.withValues(alpha: 0.05),
                 width: 1,
               ),
             ),
@@ -83,7 +84,7 @@ class _PremiumLoadingViewState extends ConsumerState<PremiumLoadingView> {
                   style: AppFonts.jostStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     letterSpacing: 2.5,
                   ),
                 ),
@@ -99,7 +100,7 @@ class _PremiumLoadingViewState extends ConsumerState<PremiumLoadingView> {
                     style: AppFonts.jostStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: NovaInk.fg.withValues(alpha: 0.35),
                       letterSpacing: 1.5,
                     ),
                   ),

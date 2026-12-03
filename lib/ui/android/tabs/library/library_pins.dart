@@ -13,7 +13,7 @@ class _Pin {
 Widget _pinIcon(IconData icon) => SizedBox(
   width: 40,
   height: 40,
-  child: Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 20),
+  child: Icon(icon, color: NovaInk.fg.withValues(alpha: 0.9), size: 20),
 );
 
 /// Every shortcut that can be pinned, keyed like
@@ -89,7 +89,7 @@ class _PinnedPanel extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppFonts.jostStyle(
-                            color: Colors.white,
+                            color: NovaInk.fg,
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
@@ -97,7 +97,7 @@ class _PinnedPanel extends ConsumerWidget {
                       ),
                       Icon(
                         LucideIcons.pin,
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: NovaInk.fg.withValues(alpha: 0.35),
                         size: 14,
                       ),
                     ],
@@ -117,7 +117,7 @@ void _showCustomizeLibrary(BuildContext context) {
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF141414),
+    backgroundColor: NovaInk.card,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -155,7 +155,7 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
           pin.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppFonts.jostStyle(color: Colors.white, fontSize: 15),
+          style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 15),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -165,7 +165,7 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
               icon: Icon(
                 pinned ? LucideIcons.pinOff : LucideIcons.pin,
                 size: 18,
-                color: pinned ? Colors.white : Colors.white54,
+                color: pinned ? NovaInk.fg : NovaInk.fg54,
               ),
               onPressed: () {
                 AppHaptics.selection();
@@ -175,12 +175,12 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
             if (index != null)
               ReorderableDragStartListener(
                 index: index,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(
                     LucideIcons.gripVertical,
                     size: 18,
-                    color: Colors.white38,
+                    color: NovaInk.fg38,
                   ),
                 ),
               ),
@@ -197,7 +197,7 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
           fontSize: 11,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.5,
-          color: Colors.white38,
+          color: NovaInk.fg38,
         ),
       ),
     );
@@ -215,7 +215,7 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
               child: Text(
                 l10n.customizeLibrary,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                 ),
@@ -227,7 +227,7 @@ class _CustomizeLibrarySheet extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 l10n.customizeLibraryDesc,
-                style: AppFonts.jostStyle(color: Colors.white54, fontSize: 13),
+                style: AppFonts.jostStyle(color: NovaInk.fg54, fontSize: 13),
               ),
             ),
           ),

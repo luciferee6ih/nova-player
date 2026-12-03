@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show lerpDouble;
@@ -27,6 +28,8 @@ import 'package:nova_player/ui/widgets/sheets/apk_update_sheet.dart';
 import 'package:nova_player/features/settings/presentation/widgets/lyrics_services_sheet.dart';
 import 'package:nova_player/features/settings/presentation/widgets/settings_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:nova_player/core/services/device_performance.dart';
+import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 
 class NovaVersionTile extends ConsumerWidget {
   const NovaVersionTile({super.key});
@@ -43,13 +46,19 @@ class NovaVersionTile extends ConsumerWidget {
       title: Text(
         'NOVA Player',
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w500,
         ),
       ),
-      subtitle: Text(
-        versionStr,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+      // Tapping the version 7 times shows the hidden Developer section.
+      subtitle: GestureDetector(
+        key: const ValueKey('about_version_text'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _countDeveloperTap(context, ref),
+        child: Text(
+          versionStr,
+          style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
+        ),
       ),
       onTap: () async {
         final Uri uri = Uri.parse(AppLinks.githubRepo);
@@ -57,6 +66,128 @@ class NovaVersionTile extends ConsumerWidget {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         } catch (e) {}
       },
+    );
+  }
+}
+
+/// Taps needed on the version to show the Developer section.
+const int kDeveloperTaps = 7;
+
+/// Whether the hidden Developer section in About is shown (this session;
+/// it also stays shown while the performance overlay is on).
+final developerUnlockedProvider = NotifierProvider<DeveloperUnlocked, bool>(
+  DeveloperUnlocked.new,
+);
+
+class DeveloperUnlocked extends Notifier<bool> {
+  int _taps = 0;
+
+  @override
+  bool build() => false;
+
+  /// Counts one tap; returns the taps still needed (0 once unlocked).
+  int tap() {
+    if (state) return 0;
+    _taps++;
+    if (_taps >= kDeveloperTaps) {
+      state = true;
+      return 0;
+    }
+    return kDeveloperTaps - _taps;
+  }
+}
+
+void _countDeveloperTap(BuildContext context, WidgetRef ref) {
+  final bool was = ref.read(developerUnlockedProvider);
+  final int left = ref.read(developerUnlockedProvider.notifier).tap();
+  if (was) return;
+  final l10n = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  AppHaptics.light();
+  if (left == 0) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.developerUnlocked)));
+  } else if (left <= 3) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.developerTapsLeft(left)),
+          duration: const Duration(milliseconds: 900),
+        ),
+      );
+  }
+}
+
+/// About > Developer (hidden until the version is tapped 7 times): the
+/// frame-time overlay and why this phone gets full or lighter effects.
+class DeveloperSection extends ConsumerWidget {
+  const DeveloperSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final bool overlay = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.performanceOverlay),
+    );
+    final bool unlocked = ref.watch(developerUnlockedProvider);
+    if (!unlocked && !overlay) return const SizedBox.shrink();
+    final bool lowEnd = DevicePerformance.isLowEnd;
+    final String reason = DevicePerformance.reason;
+    // Its own Material: the About list paints coloured cards around it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        key: const ValueKey('about_developer_section'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Text(
+              l10n.developerSection.toUpperCase(),
+              style: AppFonts.settingsStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: NovaInk.fg70,
+              ),
+            ),
+          ),
+          SwitchListTile(
+            key: const ValueKey('developer_perf_overlay'),
+            secondary: const Icon(LucideIcons.activity),
+            title: Text(
+              l10n.developerPerfOverlay,
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
+            ),
+            subtitle: Text(
+              l10n.developerPerfOverlayDesc,
+              style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
+            ),
+            value: overlay,
+            onChanged: (v) {
+              AppHaptics.selection();
+              ref
+                  .read(novaFeatureSettingsProvider.notifier)
+                  .setPerformanceOverlay(v);
+            },
+          ),
+          ListTile(
+            key: const ValueKey('developer_device_class'),
+            leading: const Icon(LucideIcons.cpu),
+            title: Text(
+              l10n.developerDeviceClass,
+              style: AppFonts.settingsStyle(color: NovaInk.fg),
+            ),
+            subtitle: Text(
+              lowEnd
+                  ? l10n.developerDeviceClassLowEnd(reason)
+                  : l10n.developerDeviceClassFull(reason),
+              style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -75,7 +206,7 @@ class LyricsProviderTile extends ConsumerWidget {
       title: Text(
         l10n.lyricsServices,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -83,11 +214,11 @@ class LyricsProviderTile extends ConsumerWidget {
         lyricsServiceChain(settings),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+        style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
       ),
       trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white.withValues(alpha: 0.4),
+        color: NovaInk.fg.withValues(alpha: 0.4),
         size: 18,
       ),
       onTap: () {
@@ -111,17 +242,17 @@ class OpenSourceLicensesTile extends ConsumerWidget {
       title: Text(
         l10n.openSourceLicenses,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontWeight: FontWeight.w500,
         ),
       ),
       subtitle: Text(
         l10n.openSourceLicensesDesc,
-        style: AppFonts.settingsStyle(color: Colors.white54, fontSize: 12),
+        style: AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12),
       ),
       trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white.withValues(alpha: 0.4),
+        color: NovaInk.fg.withValues(alpha: 0.4),
         size: 18,
       ),
       onTap: () {
@@ -158,7 +289,7 @@ class GitHubStarTile extends StatelessWidget {
       title: Text(
         l10n.giveStarOnGithub,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
@@ -166,13 +297,13 @@ class GitHubStarTile extends StatelessWidget {
       subtitle: Text(
         l10n.supportProjectLove,
         style: AppFonts.settingsStyle(
-          color: Colors.white.withValues(alpha: 0.4),
+          color: NovaInk.fg.withValues(alpha: 0.4),
           fontSize: 12,
         ),
       ),
       trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white.withValues(alpha: 0.4),
+        color: NovaInk.fg.withValues(alpha: 0.4),
         size: 18,
       ),
       onTap: () async {
@@ -240,7 +371,7 @@ class _CheckForUpdatesTileState extends ConsumerState<CheckForUpdatesTile> {
           width: 33,
           height: 32,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: NovaInk.fg.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.center,
@@ -275,7 +406,7 @@ class _CheckForUpdatesTileState extends ConsumerState<CheckForUpdatesTile> {
       title: Text(
         l10n.checkForUpdates,
         style: AppFonts.settingsStyle(
-          color: Colors.white,
+          color: NovaInk.fg,
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
@@ -285,7 +416,7 @@ class _CheckForUpdatesTileState extends ConsumerState<CheckForUpdatesTile> {
           : Text(
               l10n.updateAvailableOnGithub(release.tag),
               style: AppFonts.settingsStyle(
-                color: Colors.white.withValues(alpha: 0.4),
+                color: NovaInk.fg.withValues(alpha: 0.4),
                 fontSize: 12,
               ),
             ),
@@ -301,7 +432,7 @@ class _CheckForUpdatesTileState extends ConsumerState<CheckForUpdatesTile> {
             )
           : Icon(
               LucideIcons.chevronRightDir,
-              color: Colors.white.withValues(alpha: 0.4),
+              color: NovaInk.fg.withValues(alpha: 0.4),
               size: 18,
             ),
       onTap: _check,
@@ -326,7 +457,7 @@ class InfoSubTile extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16.s, color: Colors.white60),
+        Icon(icon, size: 16.s, color: NovaInk.fg54),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -337,7 +468,7 @@ class InfoSubTile extends StatelessWidget {
                 style: AppFonts.settingsStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: NovaInk.fg,
                 ),
               ),
               const SizedBox(height: 4),
@@ -346,7 +477,7 @@ class InfoSubTile extends StatelessWidget {
                 style: AppFonts.settingsStyle(
                   fontSize: 12,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.5),
+                  color: NovaInk.fg.withValues(alpha: 0.5),
                 ),
               ),
             ],
@@ -395,12 +526,12 @@ class MaintainersRow extends ConsumerWidget {
               },
               child: CircleAvatar(
                 radius: 24,
-                backgroundColor: Colors.white10,
+                backgroundColor: NovaInk.fg10,
                 backgroundImage: image,
                 child: image == null
                     ? Text(
                         person.login.characters.first.toUpperCase(),
-                        style: AppFonts.settingsStyle(color: Colors.white),
+                        style: AppFonts.settingsStyle(color: NovaInk.fg),
                       )
                     : null,
               ),
@@ -520,7 +651,7 @@ class LyricsCreditsSection extends StatelessWidget {
                     Icon(
                       LucideIcons.externalLink,
                       size: 14.s,
-                      color: Colors.white38,
+                      color: NovaInk.fg38,
                     ),
                   ],
                 ),
@@ -533,7 +664,7 @@ class LyricsCreditsSection extends StatelessWidget {
               style: AppFonts.settingsStyle(
                 fontSize: 11,
                 height: 1.5,
-                color: Colors.white.withValues(alpha: 0.35),
+                color: NovaInk.fg.withValues(alpha: 0.35),
               ),
             ),
           ],
@@ -552,7 +683,7 @@ Future<void> _openUrl(String url) async {
 }
 
 // Opaque: 5% white over #0A0A0A, so the animated backdrop stays behind it.
-const _aboutCardFill = Color(0xFF161616);
+Color get _aboutCardFill => NovaInk.card;
 
 TextStyle _dmSans(double size, FontWeight weight, Color color) =>
     AppFonts.settingsStyle(fontSize: size, fontWeight: weight, color: color);
@@ -574,15 +705,17 @@ class AboutHeroCard extends ConsumerWidget {
           color: SettingsCardTint.of(context, Colors.transparent),
           gradient: SettingsCardTint.isGlass(context)
               ? null
-              : const LinearGradient(
+              : LinearGradient(
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                   stops: [0.128, 0.496, 0.872],
-                  colors: [
-                    Color(0xFF101010),
-                    Color(0xFF181818),
-                    Color(0xFF131313),
-                  ],
+                  colors: NovaInk.isLight
+                      ? [NovaInk.card, NovaInk.card, NovaInk.card]
+                      : const [
+                          Color(0xFF101010),
+                          Color(0xFF181818),
+                          Color(0xFF131313),
+                        ],
                 ),
         ),
         child: Stack(
@@ -629,7 +762,7 @@ class AboutHeroCard extends ConsumerWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(28, 29, 28, 26),
-              child: _heroContent(version),
+              child: _heroContent(context, ref, version),
             ),
           ],
         ),
@@ -637,55 +770,63 @@ class AboutHeroCard extends ConsumerWidget {
     );
   }
 
-  Widget _heroContent(String version) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SvgPicture.asset(AppAssets.aboutMark, width: 46, height: 33),
-      const Spacer(),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+  Widget _heroContent(BuildContext context, WidgetRef ref, String version) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 2,
-            height: 12,
-            margin: const EdgeInsets.only(bottom: 3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFC0E200),
-              borderRadius: BorderRadius.circular(0.4),
-            ),
-          ),
-          const SizedBox(width: 3),
-          Text(
-            'NOVA Player',
-            style: GoogleFonts.pixelifySans(
-              fontSize: 16,
-              height: 13 / 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.48,
-              color: Colors.white,
-            ),
-          ),
+          SvgPicture.asset(AppAssets.aboutMark, width: 46, height: 33),
           const Spacer(),
-          if (version.isNotEmpty)
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'v',
-                    style: _dmSans(20, FontWeight.w700, Colors.white),
-                  ),
-                  TextSpan(
-                    text: version,
-                    style: _dmSans(40, FontWeight.w700, Colors.white),
-                  ),
-                ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Container(
+                width: 2,
+                height: 12,
+                margin: const EdgeInsets.only(bottom: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFC0E200),
+                  borderRadius: BorderRadius.circular(0.4),
+                ),
               ),
-              style: const TextStyle(height: 1),
-            ),
+              const SizedBox(width: 3),
+              Text(
+                'NOVA Player',
+                style: GoogleFonts.pixelifySans(
+                  fontSize: 16,
+                  height: 13 / 16,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.48,
+                  color: NovaInk.fg,
+                ),
+              ),
+              const Spacer(),
+              if (version.isNotEmpty)
+                // Tapping the version 7 times shows the hidden Developer
+                // section (the rest of the card opens the project page).
+                GestureDetector(
+                  key: const ValueKey('about_hero_version'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _countDeveloperTap(context, ref),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'v',
+                          style: _dmSans(20, FontWeight.w700, NovaInk.fg),
+                        ),
+                        TextSpan(
+                          text: version,
+                          style: _dmSans(40, FontWeight.w700, NovaInk.fg),
+                        ),
+                      ],
+                    ),
+                    style: const TextStyle(height: 1),
+                  ),
+                ),
+            ],
+          ),
         ],
-      ),
-    ],
-  );
+      );
 }
 
 /// Animated alternating diagonal marquee texture for [AboutHeroCard].
@@ -859,7 +1000,7 @@ class _AboutStatCard extends StatelessWidget {
                   '$title >',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _dmSans(14, FontWeight.w500, Colors.white30),
+                  style: _dmSans(14, FontWeight.w500, NovaInk.fg38),
                 ),
                 const SizedBox(height: 15),
                 const Divider(height: 1, thickness: 1, color: kSettingsDivider),
@@ -899,7 +1040,7 @@ class AboutMaintainersCard extends ConsumerWidget {
                 url: p.profileUrl,
                 icon: CircleAvatar(
                   radius: 28,
-                  backgroundColor: Colors.white10,
+                  backgroundColor: NovaInk.fg10,
                   backgroundImage: _avatarImage(p, 144),
                 ),
               ),
@@ -923,11 +1064,8 @@ class AboutMaintainersCard extends ConsumerWidget {
                         height: 35,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white10,
-                          border: Border.all(
-                            color: const Color(0xFF151515),
-                            width: 3,
-                          ),
+                          color: NovaInk.fg10,
+                          border: Border.all(color: NovaInk.card, width: 3),
                           image: switch (_avatarImage(person, 96)) {
                             final image? => DecorationImage(
                               fit: BoxFit.cover,
@@ -957,7 +1095,7 @@ ImageProvider? _avatarImage(GithubContributor person, int size) =>
 
 const _maintainersHeroTag = 'about-maintainers';
 const _socialsHeroTag = 'about-socials';
-const _dialogFill = Color(0xFF151515);
+Color get _dialogFill => NovaInk.card;
 const double _dialogRadius = 20;
 
 /// Social channels shown on the Socials card and in its dialog.
@@ -987,7 +1125,7 @@ class AboutSocialsCard extends StatelessWidget {
   // Bordered so overlapping icons stay separated, as in the design.
   static Widget _ringed(String asset) => Container(
     decoration: BoxDecoration(
-      color: const Color(0xFF151515),
+      color: NovaInk.card,
       borderRadius: BorderRadius.circular(11),
     ),
     padding: const EdgeInsets.all(3),
@@ -1099,7 +1237,7 @@ class _AboutGridDialog extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: _dmSans(16, FontWeight.w500, Colors.white),
+                      style: _dmSans(16, FontWeight.w500, NovaInk.fg),
                     ),
                     const SizedBox(height: 15),
                     const Divider(
@@ -1135,7 +1273,7 @@ class _AboutGridDialog extends StatelessWidget {
                                       style: _dmSans(
                                         13,
                                         FontWeight.w500,
-                                        Colors.white70,
+                                        NovaInk.fg70,
                                       ),
                                     ),
                                   ),
@@ -1221,7 +1359,7 @@ class AboutStarsCard extends ConsumerWidget {
               style: _dmSans(
                 40,
                 FontWeight.w700,
-                Colors.white,
+                NovaInk.fg,
               ).copyWith(height: 1),
             ),
           ],
@@ -1263,7 +1401,7 @@ class AboutActionCard extends StatelessWidget {
                     '$label >',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: _dmSans(16, FontWeight.w500, Colors.white),
+                    style: _dmSans(16, FontWeight.w500, NovaInk.fg),
                   ),
                 ),
                 icon,

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:nova_player/features/library/data/services/artist_catalog.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
@@ -222,7 +223,7 @@ class SearchView extends ConsumerWidget {
               size: 18,
               color: Colors.grey,
             ),
-            title: Text(term, style: AppFonts.jostStyle(color: Colors.white)),
+            title: Text(term, style: AppFonts.jostStyle(color: NovaInk.fg)),
             trailing: IconButton(
               icon: const Icon(LucideIcons.x, size: 16, color: Colors.grey),
               onPressed: () =>

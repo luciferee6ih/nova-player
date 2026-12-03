@@ -2741,7 +2741,7 @@
   "@settingsCustomizeBars": {
     "description": "NOVA v2"
   },
-  "settingsCustomizeBarsDesc": "Glass, labels, blur, tint, corners and tab order of both bars",
+  "settingsCustomizeBarsDesc": "Glass, labels, blur, tint, corners and tab order of the bar",
   "@settingsCustomizeBarsDesc": {
     "description": "NOVA v2"
   },
@@ -2813,7 +2813,7 @@
   "@settingsGlassBars": {
     "description": "NOVA v2"
   },
-  "settingsGlassBarsDesc": "See-through glass for the main bar and the Client bar",
+  "settingsGlassBarsDesc": "See-through glass for the main bar",
   "@settingsGlassBarsDesc": {
     "description": "NOVA v2"
   },
@@ -2930,5 +2930,49 @@
   "playerLook": "Player look",
   "playerLookDesc": "Liquid Glass puts glass controls on every player style. Classic keeps the v1 look.",
   "glassMiniPlayer": "Liquid Glass mini player",
-  "glassMiniPlayerDesc": "The mini player as a glass capsule. Off: the previous bar (Frosted music bar applies)."
+  "glassMiniPlayerDesc": "The mini player as a glass capsule. Off: the previous bar (Frosted music bar applies).",
+  "playerStyleImmersive": "Immersive",
+  "playerVolume": "Volume",
+  "playerOutputDevice": "Output device",
+  "settingsTheme": "Theme",
+  "settingsThemeDesc": "Follow the phone, or always light or dark",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "developerSection": "Developer",
+  "developerUnlocked": "Developer options are on",
+  "developerTapsLeft": "{count} more taps to developer options",
+  "@developerTapsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "developerPerfOverlay": "Performance overlay",
+  "developerPerfOverlayDesc": "Show frame timing graphs on top of the app",
+  "developerDeviceClass": "Device class",
+  "developerDeviceClassLowEnd": "Lighter effects ({reason})",
+  "@developerDeviceClassLowEnd": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "developerDeviceClassFull": "Full effects ({reason})",
+  "@developerDeviceClassFull": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionImmersive": "Immersive",
+  "immersiveCoverTint": "Tint from the cover",
+  "immersiveCoverTintDesc": "The background, seek bar and play button take the cover's colours",
+  "immersiveLyricLine": "Lyric line under the cover",
+  "immersiveLyricLineDesc": "The synced line being sung; tap it for the full lyrics",
+  "appCoverTint": "Cover colours across the app",
+  "appCoverTintDesc": "Buttons, the tab bar and the mini player follow the playing song's cover"
 }

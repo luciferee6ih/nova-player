@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/features/library/domain/models/models.dart';
 import 'package:intl/intl.dart';
@@ -37,7 +38,7 @@ class SongDetailsBottomSheet extends StatelessWidget {
           Text(
             l10n.songDetails,
             style: AppFonts.jostStyle(
-              color: Colors.white,
+              color: NovaInk.fg,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -62,7 +63,7 @@ class SongDetailsBottomSheet extends StatelessWidget {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-                foregroundColor: Colors.white,
+                foregroundColor: NovaInk.fg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -91,7 +92,7 @@ class SongDetailsBottomSheet extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value,
-            style: AppFonts.jostStyle(color: Colors.white, fontSize: 14),
+            style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 14),
           ),
         ],
       ),

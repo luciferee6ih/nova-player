@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,9 +24,9 @@ class AddFolderTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(LucideIcons.plus),
       title: Text(l10n.addFolder, style: _tileTitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () async {
@@ -52,9 +53,9 @@ class ExcludedFoldersTile extends ConsumerWidget {
             : context.l10n.foldersSkippedCount(excluded.length),
         style: _tileSubtitleStyle(),
       ),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -72,7 +73,7 @@ class ExcludedFoldersTile extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF1F1F1F),
+      backgroundColor: NovaInk.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -89,7 +90,7 @@ class ExcludedFoldersTile extends ConsumerWidget {
                   Text(
                     context.l10n.excludedFolders,
                     style: AppFonts.settingsStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -117,10 +118,10 @@ class ExcludedFoldersTile extends ConsumerWidget {
                           final folder = excluded[index];
                           return ListTile(
                             dense: true,
-                            leading: const Icon(
+                            leading: Icon(
                               LucideIcons.folder,
                               size: 18,
-                              color: Colors.white54,
+                              color: NovaInk.fg54,
                             ),
                             title: Text(
                               folder,
@@ -176,9 +177,9 @@ class SyncLyricsOfflineTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(LucideIcons.downloadCloud),
       title: Text(l10n.syncLyricsOffline, style: _tileTitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -246,9 +247,9 @@ class RescanLibraryTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(LucideIcons.refreshCcw),
       title: Text(l10n.rescanLibrary, style: _tileTitleStyle()),
-      trailing: const Icon(
+      trailing: Icon(
         LucideIcons.chevronRightDir,
-        color: Colors.white30,
+        color: NovaInk.fg38,
         size: 18,
       ),
       onTap: () {
@@ -323,7 +324,7 @@ class ResetLibraryTile extends ConsumerWidget {
 }
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);

@@ -268,6 +268,7 @@ class _LyricsShareSheetContentState
     ];
 
     return AppBottomSheetContainer(
+        alwaysDark: true,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -411,6 +411,7 @@ class _HeadphoneCorrectionCardState
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => AppBottomSheetContainer(
+        alwaysDark: true,
         height: MediaQuery.sizeOf(context).height * 0.75,
         child: _AutoEqSearchSheetContent(
           accentColor: widget.accentColor,

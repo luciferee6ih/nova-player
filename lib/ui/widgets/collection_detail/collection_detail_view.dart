@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/list_wave.dart';
 import 'package:nova_player/core/motion/scroll_stage.dart';
 import 'package:nova_player/core/motion/app_routes.dart';

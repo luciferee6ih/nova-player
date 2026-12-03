@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/ui/widgets/common/queue_add_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/features/harmonic/presentation/harmonic_widgets.dart';
@@ -193,7 +194,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                               child: Text(
                                 l10n.nowPlayingAllCaps,
                                 style: AppFonts.jostStyle(
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.6,
@@ -204,7 +205,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                             Text(
                               currentSong.title,
                               style: AppFonts.jostStyle(
-                                color: Colors.white,
+                                color: NovaInk.fg,
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -215,7 +216,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                             Text(
                               currentSong.artist ?? context.l10n.unknownArtist,
                               style: AppFonts.jostStyle(
-                                color: Colors.white60,
+                                color: NovaInk.fg54,
                                 fontSize: 11,
                               ),
                               maxLines: 1,
@@ -231,6 +232,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                           size: 22,
                         ),
                         onPressed: () {
+                          AppHaptics.playPause();
                           ref.read(playbackProvider.notifier).togglePlay();
                         },
                       ),
@@ -254,7 +256,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.jostStyle(
-                          color: Colors.white54,
+                          color: NovaInk.fg54,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.8,
@@ -281,12 +283,12 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                         decoration: BoxDecoration(
                           color: _isReorderMode
                               ? accentColor.withOpacity(0.2)
-                              : Colors.white.withOpacity(0.06),
+                              : NovaInk.fg.withOpacity(0.06),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: _isReorderMode
                                 ? accentColor
-                                : Colors.white.withOpacity(0.1),
+                                : NovaInk.fg.withOpacity(0.1),
                           ),
                         ),
                         child: Row(
@@ -297,7 +299,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                               size: 13,
                               color: _isReorderMode
                                   ? accentColor
-                                  : Colors.white70,
+                                  : NovaInk.fg70,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -305,7 +307,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                               style: AppFonts.jostStyle(
                                 color: _isReorderMode
                                     ? accentColor
-                                    : Colors.white70,
+                                    : NovaInk.fg70,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -327,7 +329,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                           child: Text(
                             l10n.queueIsEmpty,
                             style: AppFonts.jostStyle(
-                              color: Colors.white38,
+                              color: NovaInk.fg38,
                               fontSize: 13,
                             ),
                           ),
@@ -380,7 +382,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                               title: Text(
                                 song.title,
                                 style: AppFonts.jostStyle(
-                                  color: Colors.white,
+                                  color: NovaInk.fg,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 maxLines: 1,
@@ -464,9 +466,9 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                                 horizontal: 20,
                               ),
                               color: Colors.red.withOpacity(0.85),
-                              child: const Icon(
+                              child: Icon(
                                 LucideIcons.trash2,
-                                color: Colors.white,
+                                color: NovaInk.fg,
                                 size: 20,
                               ),
                             ),
@@ -476,9 +478,9 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                                 horizontal: 20,
                               ),
                               color: Colors.red.withOpacity(0.85),
-                              child: const Icon(
+                              child: Icon(
                                 LucideIcons.trash2,
-                                color: Colors.white,
+                                color: NovaInk.fg,
                                 size: 20,
                               ),
                             ),
@@ -502,7 +504,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                     Text(
                       l10n.relatedLabel.toUpperCase(),
                       style: AppFonts.jostStyle(
-                        color: Colors.white54,
+                        color: NovaInk.fg54,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
@@ -536,13 +538,13 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
     final l10n = AppLocalizations.of(context)!;
     final isAccentDark =
         ThemeData.estimateBrightnessForColor(accentColor) == Brightness.dark;
-    final selectedTextColor = isAccentDark ? Colors.white : Colors.black;
+    final selectedTextColor = isAccentDark ? NovaInk.fg : Colors.black;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
+        color: NovaInk.fg.withOpacity(0.06),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.08), width: 0.5),
+        border: Border.all(color: NovaInk.fg.withOpacity(0.08), width: 0.5),
       ),
       padding: const EdgeInsets.all(3),
       child: Row(
@@ -607,7 +609,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
             Text(
               title,
               style: AppFonts.jostStyle(
-                color: isSelected ? selectedTextColor : Colors.white70,
+                color: isSelected ? selectedTextColor : NovaInk.fg70,
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
               ),
@@ -622,13 +624,13 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                 decoration: BoxDecoration(
                   color: isSelected
                       ? selectedTextColor.withOpacity(0.18)
-                      : Colors.white.withOpacity(0.08),
+                      : NovaInk.fg.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '$badgeCount',
                   style: AppFonts.jostStyle(
-                    color: isSelected ? selectedTextColor : Colors.white60,
+                    color: isSelected ? selectedTextColor : NovaInk.fg54,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -653,7 +655,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 32),
           child: Text(
             l10n.noRelatedTracks,
-            style: AppFonts.jostStyle(color: Colors.white38, fontSize: 13),
+            style: AppFonts.jostStyle(color: NovaInk.fg38, fontSize: 13),
             textAlign: TextAlign.center,
           ),
         ),
@@ -679,7 +681,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 32),
           child: Text(
             l10n.noRelatedTracks,
-            style: AppFonts.jostStyle(color: Colors.white38, fontSize: 13),
+            style: AppFonts.jostStyle(color: NovaInk.fg38, fontSize: 13),
             textAlign: TextAlign.center,
           ),
         ),
@@ -691,7 +693,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 32),
               child: Text(
                 l10n.noRelatedTracks,
-                style: AppFonts.jostStyle(color: Colors.white38, fontSize: 13),
+                style: AppFonts.jostStyle(color: NovaInk.fg38, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -717,7 +719,7 @@ class _QueueBottomSheetState extends ConsumerState<QueueBottomSheet>
                 title: Text(
                   song.title,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,

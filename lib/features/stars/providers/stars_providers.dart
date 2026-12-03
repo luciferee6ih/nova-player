@@ -1,3 +1,4 @@
+import 'package:nova_player/features/client/config/client_gate.dart';
 // Weekly stars / "Top of the week" providers. Hand-written Notifier /
 // AsyncNotifier like the Client engine (no codegen).
 //
@@ -25,7 +26,7 @@ class StarsConfig {
 
 /// From --dart-define NOVA_API_BASE / NOVA_APP_KEY; null hides the feature.
 final starsConfigProvider = Provider<StarsConfig?>(
-  (ref) => ClientConfig.starsEnabled
+  (ref) => kClientEnabled && ClientConfig.starsEnabled
       ? const StarsConfig(
           baseUrl: ClientConfig.novaApiBase,
           appKey: ClientConfig.novaAppKey,

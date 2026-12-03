@@ -58,7 +58,7 @@ extension _CollectionHeader on CollectionDetailView {
       width: double.infinity,
       height: double.infinity,
       placeholder: ColoredBox(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: NovaInk.fg.withValues(alpha: 0.05),
         child: const Center(
           child: Icon(LucideIcons.music, size: 64, color: Colors.grey),
         ),
@@ -86,7 +86,7 @@ extension _CollectionHeader on CollectionDetailView {
       borderRadius: radius,
       placeholder: Container(
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: NovaInk.fg.withValues(alpha: 0.05),
           borderRadius: radius,
         ),
         child: const Icon(LucideIcons.music, size: 16, color: Colors.grey),
@@ -149,8 +149,8 @@ extension _CollectionHeader on CollectionDetailView {
                 size: 48,
                 semanticLabel: l10n.shuffleTitle,
                 fill: isShuffle
-                    ? Colors.white.withValues(alpha: 0.24)
-                    : const Color(0x17FFFFFF),
+                    ? NovaInk.fg.withValues(alpha: 0.24)
+                    : null,
                 onTap: () {
                   AppHaptics.light();
                   ref

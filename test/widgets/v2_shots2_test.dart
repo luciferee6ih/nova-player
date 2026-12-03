@@ -20,6 +20,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:nova_player/core/services/audio/online_stream_hook.dart';
@@ -180,6 +181,12 @@ final List<Song> _songs = [
 class _FakeSettings extends Settings {
   @override
   AppSettings build() => AppSettings();
+}
+
+/// The Classic player style picked (1.1.0 defaults to Immersive).
+class _ClassicSettings extends Settings {
+  @override
+  AppSettings build() => AppSettings()..playerStyle = 'classic';
 }
 
 class _FakeFeatures extends NovaFeatureSettingsNotifier {
@@ -359,8 +366,11 @@ List<Override> _overrides({
   PlaybackState? playback,
   NovaFeatureSettings features = const NovaFeatureSettings(),
   bool base = true,
+  bool classic = false,
 }) => [
-  settingsProvider.overrideWith(_FakeSettings.new),
+  classic
+      ? settingsProvider.overrideWith(_ClassicSettings.new)
+      : settingsProvider.overrideWith(_FakeSettings.new),
   novaFeatureSettingsProvider.overrideWith(() => _FakeFeatures(features)),
   crossmixSettingsProvider.overrideWith(_FakeCrossmix.new),
   playbackProvider.overrideWith(
@@ -413,7 +423,13 @@ Widget _withPillBar(Widget tab, int index) => Scaffold(
         left: 0,
         right: 0,
         bottom: 0,
-        child: PillNavbar(currentIndex: index, onTap: (_) {}, onSearch: () {}),
+        child: PillNavbar(
+          currentIndex: index,
+          onTap: (_) {},
+          onSearch: () {},
+          // As the app shell passes it: the gated Client left out.
+          order: visibleOfflineTabs(kDefaultOfflineTabOrder),
+        ),
       ),
     ],
   ),
@@ -914,7 +930,9 @@ void main() {
     await _pumpApp(tester, _withPillBar(const AndroidHomeTab(), 0), boundary);
     // Screenshot only: CI has no Vazirmatn in /tmp, so nothing to draw.
     if (!hasPersianFont) return;
-    expect(find.byKey(const ValueKey('pill_nav_tab_3')), findsOneWidget);
+    // Home, Songs, Library: the Client tab is gated off in 1.1.0.
+    expect(find.byKey(const ValueKey('pill_nav_tab_2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pill_nav_tab_3')), findsNothing);
     await _save(tester, boundary, 'home.png');
   });
 
@@ -1143,9 +1161,11 @@ void main() {
     await _save(tester, boundary, 'player.png');
     await tester.tap(find.byKey(const ValueKey('v2_player_more')));
     await _settle(tester);
-    for (final k in ['startRadio', 'equalizer', 'quality', 'options']) {
+    for (final k in ['equalizer', 'quality', 'options']) {
       expect(find.byKey(ValueKey('v2_more_$k')), findsOneWidget, reason: k);
     }
+    // Start radio is part of the Client, gated off in 1.1.0.
+    expect(find.byKey(const ValueKey('v2_more_startRadio')), findsNothing);
     await _save(tester, boundary, 'player_more.png');
   });
 
@@ -1196,6 +1216,7 @@ void main() {
         title: 'در حال پخش',
       ),
       boundary,
+      overrides: _overrides(classic: true),
     );
     expect(
       find.byKey(const ValueKey('settings_classic_player_note')),

@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/cover_tint.dart';
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 
 /// Design tokens of NOVA's iOS 26 style Liquid Glass: one place for the
@@ -57,6 +59,17 @@ abstract final class GlassTokens {
   /// NOVA's selection colour.
   static const Color accent = Color(0xFF1ED760);
 
+  /// The accent as text / icon colour on glass or the page: #1ED760 on
+  /// dark, #0F7F37 on light (4.6:1 on the light page; #1ED760 is 1.7:1).
+  /// With the app-wide cover tint on, the cover's accent instead (already
+  /// contrast-fitted per theme by ArtworkPalette).
+  static Color accentInkOf(BuildContext context) => CoverTint.accentOf(
+    context,
+    Theme.of(context).brightness == Brightness.light
+        ? const Color(0xFF0F7F37)
+        : accent,
+  );
+
   // Motion: iOS-like springs.
   /// Quick, slightly bouncy: presses, toggles, tab selection.
   static const SpringDescription springSnappy = SpringDescription(
@@ -76,7 +89,7 @@ abstract final class GlassTokens {
   static const SpringDescription springBouncy = SpringDescription(
     mass: 1,
     stiffness: 380,
-    damping: 22,
+    damping: 28,
   );
 
   static const Duration fast = Duration(milliseconds: 180);

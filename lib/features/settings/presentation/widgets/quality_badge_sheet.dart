@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +81,7 @@ class _QualityBadgeSheet extends ConsumerWidget {
               Text(
                 l10n.qualityBadgeStyle,
                 style: AppFonts.settingsStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -89,7 +90,7 @@ class _QualityBadgeSheet extends ConsumerWidget {
               Text(
                 l10n.qualityBadgeStyleDesc,
                 style: AppFonts.settingsStyle(
-                  color: Colors.white54,
+                  color: NovaInk.fg54,
                   fontSize: 13,
                 ),
               ),
@@ -102,7 +103,7 @@ class _QualityBadgeSheet extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white10, width: 0.5),
+                  border: Border.all(color: NovaInk.fg10, width: 0.5),
                 ),
                 child: QualityBadge(info: info, style: style),
               ),
@@ -252,15 +253,15 @@ class _IconOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? accent.withValues(alpha: 0.16)
-              : Colors.white.withValues(alpha: 0.04),
+              : NovaInk.fg.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? accent : Colors.white10,
+            color: selected ? accent : NovaInk.fg10,
             width: selected ? 1.4 : 0.6,
           ),
         ),
         alignment: Alignment.center,
-        child: icon(selected ? accent : Colors.white70),
+        child: icon(selected ? accent : NovaInk.fg70),
       ),
     );
   }

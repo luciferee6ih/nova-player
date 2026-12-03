@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/features/library/data/services/artist_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/ui/widgets/common/app_loading_indicator.dart';
@@ -145,7 +146,7 @@ class _AlbumCard extends ConsumerWidget {
                       offset: const Offset(0, 8),
                     ),
                   ],
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: NovaInk.fg.withValues(alpha: 0.05),
                 ),
                 child: PlayingOverlay(
                   isCurrent: isCurrentAlbum,
@@ -303,7 +304,7 @@ class _ArtistCard extends ConsumerWidget {
                       offset: const Offset(0, 10),
                     ),
                   ],
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: NovaInk.fg.withValues(alpha: 0.05),
                 ),
                 child: ClipOval(
                   child: OptimizedImage(

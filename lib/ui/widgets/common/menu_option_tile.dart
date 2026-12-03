@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -34,7 +35,7 @@ class MenuOptionTile extends StatelessWidget {
               child: Text(
                 label,
                 style: AppFonts.jostStyle(
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
                 ),
@@ -42,7 +43,7 @@ class MenuOptionTile extends StatelessWidget {
             ),
             Icon(
               LucideIcons.chevronRightDir,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: NovaInk.fg.withValues(alpha: 0.9),
               size: 18,
             ),
           ],

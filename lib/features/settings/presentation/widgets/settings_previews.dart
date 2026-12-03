@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -67,9 +68,9 @@ class _PreviewFrame extends StatelessWidget {
     height: height,
     width: double.infinity,
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.04),
+      color: NovaInk.fg.withValues(alpha: 0.04),
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white10, width: 0.5),
+      border: Border.all(color: NovaInk.fg10, width: 0.5),
     ),
     clipBehavior: Clip.antiAlias,
     child: child,

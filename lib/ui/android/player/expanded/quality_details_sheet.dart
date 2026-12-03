@@ -1,3 +1,5 @@
+import 'package:nova_player/core/perf/live_blur.dart';
+import 'package:nova_player/core/glass/glass_quality.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:async';
 import 'package:nova_player/core/motion/pause_when_offscreen.dart';
@@ -106,8 +108,9 @@ Future<void> pushQualityHeroDialog(
 /// Same surface rules as [AppBottomSheetContainer]: frosted blur when
 /// "Always blur sheets" (or Dynamic Theming's blur) is on, otherwise the
 /// solid sheet color.
-({bool blur, Color color}) _surface(AppSettings s) {
-  final bool blur = s.sheetShouldBlur;
+({bool blur, Color color}) _surface(AppSettings s, {bool allowBlur = true}) {
+  // No live blur on slower phones (liveBlurAllowedProvider).
+  final bool blur = s.sheetShouldBlur && allowBlur;
   return (
     blur: blur,
     color: blur
@@ -146,8 +149,10 @@ Widget _morphShuttle(
   // The top bar is drawn enlarged at a low display density (PlayerScaled);
   // pillSize is its layout size, so the pill is drawn at that scale too.
   final double pillScale = PlayerScale.of(pillContext);
+  final container = ProviderScope.containerOf(flightContext);
   final surface = _surface(
-    ProviderScope.containerOf(flightContext).read(settingsProvider),
+    container.read(settingsProvider),
+    allowBlur: container.read(liveBlurAllowedProvider),
   );
 
   // The shuttle's own box starts invisible with the badge's corners (the

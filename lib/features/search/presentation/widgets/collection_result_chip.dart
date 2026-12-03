@@ -56,7 +56,7 @@ class _ResultChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final accentColor = Theme.of(context).colorScheme.primary;
     return Material(
-      color: Colors.white.withValues(alpha: 0.06),
+      color: NovaInk.fg.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -82,7 +82,7 @@ class _ResultChip extends StatelessWidget {
                         style: AppFonts.jostStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: NovaInk.fg,
                         ),
                       ),
                       if (detail != null)

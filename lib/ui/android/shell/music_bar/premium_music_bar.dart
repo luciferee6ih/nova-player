@@ -1,3 +1,6 @@
+import 'package:nova_player/core/theme/cover_tint.dart';
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -6,6 +9,7 @@ import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
 
 import 'package:nova_player/core/utils/song_metadata.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
@@ -90,6 +94,16 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
   bool _hapticTriggered = false;
   late final AnimationController _miniHorizontalController;
 
+  // Drag-to-dismiss of the open player: the whole sheet (background, top
+  // bar, controls) follows the finger down by [_sheet] px as one composited
+  // layer; the expand progress stays 1 meanwhile, so nothing inside fades
+  // or re-lays out. Released far enough, it slides off and the player
+  // settles collapsed; otherwise it springs back.
+  late final AnimationController _sheet;
+  late final AnimationController _miniReveal;
+  bool _sheetDrag = false;
+  late final ValueNotifier<double> _sheetFraction;
+
   @override
   void initState() {
     super.initState();
@@ -105,6 +119,14 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
         AnimationController.unbounded(vsync: this, value: 0.0)..addListener(() {
           _miniHorizontalOffset = _miniHorizontalController.value;
         });
+    _sheetFraction = ref.read(playerSheetDragProvider);
+    _sheet = AnimationController.unbounded(vsync: this, value: 0.0)
+      ..addListener(_onSheetTick);
+    _miniReveal = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+      value: 1.0,
+    );
     _barX = AnimationController.unbounded(vsync: this);
     _barY = AnimationController.unbounded(vsync: this);
     _restFrom = _restTo = widget.restingBottom;
@@ -283,8 +305,58 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     });
   }
 
+  void _onSheetTick() {
+    final double h = MediaQuery.sizeOf(context).height;
+    _sheetFraction.value = h <= 0
+        ? 0.0
+        : (_sheet.value / h).clamp(0.0, 1.0).toDouble();
+  }
+
+  /// The open sheet let go: off the bottom (then collapsed) or back up.
+  void _releaseSheet(double velocityDy, double screenHeight) {
+    _sheetDrag = false;
+    AppHaptics.playerRelease();
+    final double y = _sheet.value;
+    final bool close = y > screenHeight * 0.22 || velocityDy > 800.0;
+    if (!close) {
+      _sheet.animateWith(
+        SpringSimulation(
+          fluidPlayerSpring,
+          y,
+          0.0,
+          velocityDy,
+          snapToEnd: true,
+        ),
+      );
+      return;
+    }
+    _sheet
+        .animateWith(
+          SpringSimulation(
+            fluidPlayerSpring,
+            y,
+            screenHeight,
+            math.max(velocityDy, 1200.0),
+            snapToEnd: true,
+          ),
+        )
+        .then((_) {
+          if (!mounted) return;
+          // Off screen: become the collapsed bar in one frame, then fade
+          // the mini bar in where the sheet just passed.
+          _dragController.value = 0.0;
+          _sheet.value = 0.0;
+          _miniReveal.forward(from: 0.0);
+        });
+  }
+
+  @visibleForTesting
+  double get sheetOffset => _sheet.value;
+
   @override
   void dispose() {
+    _sheet.dispose();
+    _miniReveal.dispose();
     _dragController.dispose();
     _miniHorizontalController.dispose();
     _restController.dispose();
@@ -352,6 +424,11 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     // art without app-wide Dynamic Theming.
     final showArtBackground =
         (useBlur || settings.playerDynamicBackground) && song?.artPath != null;
+    // The mini player docked in the collapsed tab bar was tapped.
+    ref.listen<int>(playerOpenTriggerProvider, (prev, next) {
+      if (song != null) _pushExpandedPlayer(context, settings);
+    });
+
     ref.listen<int>(playerCollapseTriggerProvider, (prev, next) {
       if (settings.enableSlideGesture) {
         _isDragging = false;
@@ -437,7 +514,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
             final width = box.size.width;
 
             if (localX > width * 0.75) {
-              AppHaptics.light();
+              AppHaptics.playPause();
               ref.read(playbackProvider.notifier).togglePlay();
             } else {
               _pushExpandedPlayer(context, settings);
@@ -518,9 +595,11 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     );
     final GlassQuality glassQuality = ref.watch(glassQualityProvider);
     final GlassColors glassColors = GlassColors.of(context);
+    // The v1.3 bar's frost is live blur too: never on slower phones.
     final bool isBlurActive = glassMini
         ? glassQuality.seesThrough
-        : (useBlur ? !settings.disableBlur : settings.frostedMusicBar);
+        : (useBlur ? !settings.disableBlur : settings.frostedMusicBar) &&
+              liveBlurAllowed(context, ref);
     final double glassSigma = !glassMini
         ? 3.0
         : glassQuality == GlassQuality.lite
@@ -529,7 +608,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     final Color minimizedBgColor = glassMini
         ? (isBlurActive ? glassColors.tint : glassColors.solid)
         : (isBlurActive
-              ? Colors.white.withValues(alpha: 0.05)
+              ? NovaInk.fg.withValues(alpha: 0.05)
               : Theme.of(context).colorScheme.surfaceContainer);
     final Size windowSize = MediaQuery.sizeOf(context);
     final double musicDarkness = settings.musicDarkness.isNaN
@@ -608,7 +687,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
       onTapUp: (details) {
         if (_isDragging) return;
         if (details.localPosition.dx > _geometry(windowSize).miniWidth * 0.75) {
-          AppHaptics.light();
+          AppHaptics.playPause();
           ref.read(playbackProvider.notifier).togglePlay();
         } else {
           _pushExpandedPlayer(context, settings);
@@ -731,7 +810,10 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
       onPointerCancel: (event) => _releaseCatch(event.pointer),
       child: GestureDetector(
         // Only the drag lives up here; taps are handled by the mini bar and
-        // the expanded player's own controls.
+        // the expanded player's own controls. From the touch-down point: a
+        // pull won after the cover's swipe stepped aside still moves the
+        // sheet by the whole finger travel, slop included.
+        dragStartBehavior: DragStartBehavior.down,
         onPanStart: (details) {
           _isDragging = true;
           _dragAxis = _FluidDragAxis.none;
@@ -764,14 +846,22 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                 }
               } else {
                 _dragAxis = _FluidDragAxis.vertical;
-                final double travel = _geometry(windowSize).travel;
-                _dragController.value -= _accumulatedDy / travel;
+                if (isExpanded && r >= 1.0 && _accumulatedDy > 0) {
+                  // Pulling the open player down: the sheet follows.
+                  _sheetDrag = true;
+                  _sheet.value = _accumulatedDy;
+                } else {
+                  final double travel = _geometry(windowSize).travel;
+                  _dragController.value -= _accumulatedDy / travel;
+                }
               }
             }
             return;
           }
 
-          if (_dragAxis == _FluidDragAxis.vertical) {
+          if (_dragAxis == _FluidDragAxis.vertical && _sheetDrag) {
+            _sheet.value = math.max(0.0, _sheet.value + details.delta.dy);
+          } else if (_dragAxis == _FluidDragAxis.vertical) {
             final double travel = _geometry(windowSize).travel;
             _dragController.value -= details.delta.dy / travel;
           } else if (_dragAxis == _FluidDragAxis.horizontal) {
@@ -827,6 +917,13 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
         },
         onPanEnd: (details) {
           _isDragging = false;
+          if (_sheetDrag) {
+            _releaseSheet(
+              details.velocity.pixelsPerSecond.dy,
+              windowSize.height,
+            );
+            return;
+          }
           final FluidPlayerGeometry geometry = _geometry(windowSize);
           final double vx = details.velocity.pixelsPerSecond.dx;
           final double dy = details.velocity.pixelsPerSecond.dy;
@@ -901,11 +998,17 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
             _dismiss(geometry);
             return;
           }
+          // Letting go of a vertical drag of the player (open or mini).
+          if (_dragAxis == _FluidDragAxis.vertical) AppHaptics.playerRelease();
           _settle(_releaseTarget(dy), velocity: geometry.progressVelocity(dy));
         },
         onPanCancel: () {
           if (!_isDragging) return;
           _isDragging = false;
+          if (_sheetDrag) {
+            _releaseSheet(0.0, windowSize.height);
+            return;
+          }
           if (_dragAxis == _FluidDragAxis.horizontal) {
             _settleMiniHorizontal();
             _expandedHorizontalDx = 0.0;
@@ -929,6 +1032,8 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               _restController,
               _dismissController,
               _miniHorizontalController,
+              _sheet,
+              _miniReveal,
             ]),
             builder: (context, _) {
               final double r = _dragController.value;
@@ -948,13 +1053,27 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                 horizontalOffset: hOffset,
               );
               final double cornerRadius = FluidPlayerGeometry.panelRadiusAt(p);
-              final RRect panelRRect = RRect.fromRectAndRadius(
-                panel,
-                Radius.circular(cornerRadius),
-              );
+              // The open sheet pulled down: rounded top corners grow in
+              // over the first 24 px.
+              final double sheetY = _sheet.value;
+              final double sheetCorner = sheetY <= 0
+                  ? 0.0
+                  : FluidPlayerGeometry.panelRadius *
+                        (sheetY / 24.0).clamp(0.0, 1.0);
+              final RRect panelRRect = sheetY > 0
+                  ? RRect.fromRectAndCorners(
+                      panel,
+                      topLeft: Radius.circular(sheetCorner),
+                      topRight: Radius.circular(sheetCorner),
+                    )
+                  : RRect.fromRectAndRadius(
+                      panel,
+                      Radius.circular(cornerRadius),
+                    );
               final double shadowAlpha = 0.3 * (1.0 - p * 5.0).clamp(0.0, 1.0);
+              final double miniReveal = _miniReveal.value;
 
-              return Stack(
+              final Widget sheet = Stack(
                 fit: StackFit.expand,
                 children: [
                   // Shadow + hairline border of the panel. Fades out in the
@@ -968,7 +1087,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(cornerRadius),
                             border: Border.all(
-                              color: Colors.white.withValues(
+                              color: NovaInk.fg.withValues(
                                 alpha: p < 0.02 ? 0 : 0.05 * (1.0 - p),
                               ),
                               width: 1.2,
@@ -1089,10 +1208,9 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                       visible: p < 0.34,
                                       tickers: p < 0.34,
                                       child: Opacity(
-                                        opacity: (1.0 - p * 3.0).clamp(
-                                          0.0,
-                                          1.0,
-                                        ),
+                                        opacity:
+                                            (1.0 - p * 3.0).clamp(0.0, 1.0) *
+                                            miniReveal,
                                         child: miniContent,
                                       ),
                                     ),
@@ -1250,6 +1368,29 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                             ),
                           ),
                         ),
+                  ),
+                ],
+              );
+              if (sheetY <= 0) return sheet;
+              // The open sheet follows the finger as one composited layer;
+              // the screen beneath (drawn again, see _HiddenUnderFluidPlayer)
+              // dims less the further it goes.
+              final double frac = (sheetY / windowSize.height).clamp(0.0, 1.0);
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  IgnorePointer(
+                    child: ColoredBox(
+                      key: const ValueKey('fluid_sheet_scrim'),
+                      color: Colors.black.withValues(
+                        alpha: 0.55 * (1.0 - frac),
+                      ),
+                    ),
+                  ),
+                  Transform.translate(
+                    key: const ValueKey('fluid_sheet'),
+                    offset: Offset(0, sheetY),
+                    child: sheet,
                   ),
                 ],
               );

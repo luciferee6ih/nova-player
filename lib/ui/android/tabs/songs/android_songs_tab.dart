@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
@@ -193,9 +194,7 @@ class _AndroidSongsTabState extends ConsumerState<AndroidSongsTab> {
                             useBlur: true,
                             useExpanded: false,
                             // forceNoBlur: true,
-                            backgroundColor: Colors.white.withValues(
-                              alpha: 0.04,
-                            ),
+                            backgroundColor: NovaInk.fg.withValues(alpha: 0.04),
                             onTap: () {
                               AppHaptics.medium();
                               if (songs.isNotEmpty) {

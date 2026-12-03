@@ -1,5 +1,10 @@
+import 'package:nova_player/core/theme/cover_tint.dart';
+import 'package:nova_player/core/theme/artwork_palette.dart';
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/theme/light_scheme.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/features/client/data/spotify_prefs_store.dart';
 import 'package:nova_player/features/client/providers/spotify_connect_providers.dart';
 import 'package:nova_player/features/harmonic/data/harmonic_analysis_service.dart';
@@ -258,6 +263,9 @@ void main(List<String> args) async {
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     final firstFrame = startup.elapsedMilliseconds;
+    // Measures real frames for a few minutes; marks the phone slow if they
+    // keep missing their budget (never the other way).
+    JankWatch.start();
     // Wait for the reporter so its own time is in the line too.
     await reporterInit;
     LoggerHelper.write(
@@ -286,7 +294,8 @@ class MyApp extends ConsumerWidget {
     // Listens for the novaplayer://spotify-auth redirect from app start, so
     // a sign-in finishes even when MIUI restarted the app meanwhile. Cheap:
     // a channel handler and one read of the pending attempt.
-    if (isInitialized && Platform.isAndroid) {
+    // Not while the Client is gated off: nothing of it starts at launch.
+    if (isInitialized && Platform.isAndroid && kClientEnabled) {
       ref.listen(spotifyConnectProvider, (_, _) {});
     }
 
@@ -310,7 +319,7 @@ class MyApp extends ConsumerWidget {
     }
 
     // Build the MaterialApp using either dynamic/loaded settings or fallback values.
-    final ColorScheme colorScheme = (themeState != null)
+    ColorScheme colorScheme = (themeState != null)
         ? themeState.colorScheme
         : ColorScheme.fromSeed(
             seedColor: Colors.deepPurple,
@@ -331,54 +340,96 @@ class MyApp extends ConsumerWidget {
         : 'Stack Sans Text';
 
     final fontFallback = AppFonts.scriptFallbackFor(fontFamily);
-    final textTheme = AppFonts.adjustTextTheme(
-      ThemeData.dark().textTheme.apply(
-        fontFamily: fontFamily,
-        fontFamilyFallback: fontFallback,
-        displayColor: Colors.white,
-        bodyColor: Colors.white70,
-      ),
+    TextTheme textThemeFor(Brightness b) => AppFonts.adjustTextTheme(
+      (b == Brightness.light ? ThemeData.light() : ThemeData.dark()).textTheme
+          .apply(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+            displayColor: b == Brightness.light
+                ? const Color(0xFF111113)
+                : Colors.white,
+            bodyColor: b == Brightness.light
+                ? const Color(0xFF3C3C43)
+                : Colors.white70,
+          ),
       useNewFont ? customFontWeightDelta : 0,
       letterSpacingPercent: letterSpacingPercent,
+    );
+    final textTheme = textThemeFor(Brightness.dark);
+    // 1.5: System / Light / Dark (Settings > Appearance > Theme).
+    final AppThemeMode appThemeMode = isInitialized
+        ? ref.watch(novaFeatureSettingsProvider.select((s) => s.themeMode))
+        : AppThemeMode.dark;
+    final bool perfOverlay =
+        isInitialized &&
+        ref.watch(
+          novaFeatureSettingsProvider.select((s) => s.performanceOverlay),
+        );
+
+    // Settings > Appearance > Cover colours across the app: the playing
+    // cover's accent (cached palette, one rebuild per song).
+    final ArtworkPalette? coverPalette = isInitialized
+        ? ref.watch(appCoverPaletteProvider)
+        : null;
+    CoverTint.active = coverPalette != null;
+
+    // The day theme: the same accent, darkened where it is text on the light
+    // page (see lightColorSchemeFrom).
+    ColorScheme lightScheme = lightColorSchemeFrom(colorScheme);
+    if (coverPalette != null) {
+      colorScheme = CoverTint.apply(colorScheme, coverPalette.accent(false));
+      lightScheme = CoverTint.apply(lightScheme, coverPalette.accent(true));
+    }
+
+    ThemeData themeFor(ColorScheme scheme) => liquidGlassTheme(
+      ThemeData(
+        useMaterial3: true,
+        colorScheme: scheme,
+        scaffoldBackgroundColor: scheme.surface,
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFallback,
+        textTheme: scheme.brightness == Brightness.dark
+            ? textTheme
+            : textThemeFor(scheme.brightness),
+        // Material 3 defaults snackbars to inverseSurface, a near-white
+        // block on this dark theme. Use a plain near-black instead. Their
+        // bottom inset clears the navbar / music bar (AndroidMainScreen).
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: Colors.black.withValues(alpha: 0.9),
+          contentTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+          ),
+          actionTextColor: GlassTokens.accent,
+          closeIconColor: Colors.white70,
+          behavior: SnackBarBehavior.floating,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          ),
+        ),
+      ),
     );
 
     Widget buildMaterialApp(ColorScheme colorScheme) {
       return MaterialApp(
+        showPerformanceOverlay: perfOverlay,
+        themeMode: switch (appThemeMode) {
+          AppThemeMode.system => ThemeMode.system,
+          AppThemeMode.light => ThemeMode.light,
+          AppThemeMode.dark => ThemeMode.dark,
+        },
+        darkTheme: themeFor(colorScheme),
         navigatorObservers: AppAmbitReporter.navigatorObservers,
         scaffoldMessengerKey: scaffoldMessengerKey,
         debugShowCheckedModeBanner: false,
         title: 'NOVA Player',
         color: Colors.transparent,
         scrollBehavior: const NovaScrollBehavior(),
-        theme: liquidGlassTheme(
-          ThemeData(
-            useMaterial3: true,
-            colorScheme: colorScheme,
-            fontFamily: fontFamily,
-            fontFamilyFallback: fontFallback,
-            textTheme: textTheme,
-            // Material 3 defaults snackbars to inverseSurface, a near-white
-            // block on this dark theme. Use a plain near-black instead. Their
-            // bottom inset clears the navbar / music bar (AndroidMainScreen).
-            snackBarTheme: SnackBarThemeData(
-              backgroundColor: Colors.black.withValues(alpha: 0.9),
-              contentTextStyle: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontFamily: fontFamily,
-                fontFamilyFallback: fontFallback,
-              ),
-              actionTextColor: colorScheme.primary,
-              closeIconColor: Colors.white70,
-              behavior: SnackBarBehavior.floating,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-            ),
-          ),
-        ),
+        theme: themeFor(lightScheme),
         // No app-wide theme animation: with the accent following the
         // artwork, every song change re-themed the app, and a 1 s theme lerp
         // rebuilt the entire tree on every frame of it (~25 ms frames, ~40
@@ -395,10 +446,12 @@ class MyApp extends ConsumerWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => DesktopUiScale(
-          scale: settings?.desktopUiScale ?? 1.0,
-          // Lets background jobs wait out scrolls (see UiActivity).
-          child: UiActivityListener(child: child!),
+        builder: (context, child) => NovaInkScope(
+          child: DesktopUiScale(
+            scale: settings?.desktopUiScale ?? 1.0,
+            // Lets background jobs wait out scrolls (see UiActivity).
+            child: UiActivityListener(child: child!),
+          ),
         ),
         home: buildHome(),
       );

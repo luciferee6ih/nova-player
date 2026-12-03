@@ -1,3 +1,5 @@
+import 'package:nova_player/core/gestures/artwork_swipe.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
 import 'dart:async';
@@ -36,6 +38,7 @@ import 'favorite_button.dart';
 import 'player_lyric_line.dart';
 import 'player_style_picker.dart';
 import 'quality_details_sheet.dart';
+import 'package:nova_player/core/theme/artwork_palette.dart';
 import 'package:nova_player/features/playback/data/audio_analyzer.dart';
 import 'package:nova_player/features/settings/domain/quality_badge_style.dart';
 import 'package:nova_player/ui/widgets/player/quality_badge.dart';
@@ -48,12 +51,17 @@ enum PlayerLayoutStyle {
   classic,
   arc,
   linear,
-  card;
+  card,
+
+  /// NOVA 1.1: the cover edge to edge with the controls below it
+  /// (ImmersivePlayerLayout). Default for new installs.
+  immersive;
 
   static PlayerLayoutStyle fromSetting(String value) => switch (value) {
     'arc' => arc,
     'linear' => linear,
     'card' || 'box' => card,
+    'immersive' => immersive,
     _ => classic,
   };
 }
@@ -697,20 +705,24 @@ mixin _StyledArt<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         ref.read(playbackProvider.notifier).seekRelative(left ? -10 : 10);
       },
       onDoubleTap: () {},
-      onHorizontalDragStart: (_) => _artDragDx = 0.0,
-      onHorizontalDragUpdate: (details) => _artDragDx += details.delta.dx,
-      onHorizontalDragEnd: (details) {
-        final v = details.primaryVelocity ?? 0;
-        final bool isNext = _artDragDx < -50 || v < -300;
-        final bool isPrev = _artDragDx > 50 || v > 300;
-        _artDragDx = 0.0;
-        if (!isNext && !isPrev) return;
-        AppHaptics.light();
-        final playback = ref.read(playbackProvider.notifier);
-        isNext ? playback.skipNext() : playback.skipPrevious(force: true);
-      },
-      onHorizontalDragCancel: () => _artDragDx = 0.0,
-      child: HoldForPlayerStyles(onLongPress: _onShowOptions, child: child),
+      // Sideways swipes skip; a mostly vertical pull goes to the player
+      // sheet, so the whole player comes down from the cover too.
+      child: ArtworkSwipe(
+        onStart: (_) => _artDragDx = 0.0,
+        onUpdate: (details) => _artDragDx += details.delta.dx,
+        onEnd: (details) {
+          final v = details.primaryVelocity ?? 0;
+          final bool isNext = _artDragDx < -50 || v < -300;
+          final bool isPrev = _artDragDx > 50 || v > 300;
+          _artDragDx = 0.0;
+          if (!isNext && !isPrev) return;
+          AppHaptics.light();
+          final playback = ref.read(playbackProvider.notifier);
+          isNext ? playback.skipNext() : playback.skipPrevious(force: true);
+        },
+        onCancel: () => _artDragDx = 0.0,
+        child: HoldForPlayerStyles(onLongPress: _onShowOptions, child: child),
+      ),
     ),
   );
 
@@ -746,14 +758,10 @@ class _StyledArtwork extends StatelessWidget {
       builder: (context, child) {
         final double t = animation.value;
         final double sigma = (1 - t) * 14;
+        // The blur only where live blur is allowed (not slower phones).
         return Opacity(
           opacity: t,
-          child: sigma < 0.3
-              ? child
-              : ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                  child: child,
-                ),
+          child: MaybeImageBlur(sigma: sigma, child: child!),
         );
       },
     ),
@@ -996,7 +1004,7 @@ class _PlayPauseButton extends ConsumerWidget {
     return _IconTap(
       semanticLabel: isPlaying ? l10n.pause : l10n.play,
       onTap: () {
-        AppHaptics.medium();
+        AppHaptics.playPause();
         ref.read(playbackProvider.notifier).togglePlay();
       },
       child: Stack(
@@ -1343,8 +1351,10 @@ final _showPlayerLyricsProvider = Provider<bool>(
 /// Colour of the active lyric line and the seek bar fill.
 /// - Classic: always the accent colour.
 /// - Styled players (card / arc / linear): accent when accent colors toggle is on.
-final _activeColorProvider = Provider<Color>(
-  (ref) => ref.watch(
+/// - 1.1: with the accent toggle on, the styled players take the accent
+///   from the song's cover (ArtworkPalette) once it is read.
+final _activeColorProvider = Provider<Color>((ref) {
+  final Color base = ref.watch(
     settingsProvider.select((s) {
       final style = PlayerLayoutStyle.fromSetting(s.playerStyle);
       if (style == PlayerLayoutStyle.classic) return s.accent;
@@ -1352,8 +1362,22 @@ final _activeColorProvider = Provider<Color>(
           ? s.accent
           : Colors.white;
     }),
-  ),
-);
+  );
+  final bool styledAccent = ref.watch(
+    settingsProvider.select(
+      (s) =>
+          PlayerLayoutStyle.fromSetting(s.playerStyle) !=
+              PlayerLayoutStyle.classic &&
+          (s.cardAccentColors || s.playerStyleAccent),
+    ),
+  );
+  if (!styledAccent) return base;
+  final String? art = ref.watch(
+    playbackProvider.select((p) => p.currentSong?.artPath),
+  );
+  if (art == null || art.isEmpty) return base;
+  return ref.watch(artworkPaletteProvider(art)).value?.accentDark ?? base;
+});
 
 final _playerLyricsProvider = Provider<({List<LyricLine> lines, bool synced})>((
   ref,
@@ -1513,7 +1537,8 @@ class _LyricsBlockState extends ConsumerState<_LyricsBlock> {
       }
       // Blur grows with the distance from the current line (none while
       // browsing or for plain lyrics, so every line can be read).
-      final double sigma = !synced || current || _browsing
+      final double sigma =
+          !synced || current || _browsing || !liveBlurAllowed(context, ref)
           ? 0
           : math.min(1.2 + (distance - 1) * 1.3, 7.0);
       return GestureDetector(
@@ -2184,7 +2209,7 @@ Rect styledLandscapeArtRect(
       415.885 * f.s,
       421 * f.s,
     ),
-    PlayerLayoutStyle.linear => Rect.fromLTWH(
+    PlayerLayoutStyle.linear || PlayerLayoutStyle.immersive => Rect.fromLTWH(
       f.left - 2.93 * f.s,
       (h - 412.856 * f.s) / 2,
       412.856 * f.s,
@@ -2310,7 +2335,7 @@ class _StyledLandscapeLayoutState extends ConsumerState<StyledLandscapeLayout>
                 next: const Offset(662, 334.5),
                 star: const Offset(760.5, 334.5),
               ),
-              PlayerLayoutStyle.linear => (
+              PlayerLayoutStyle.linear || PlayerLayoutStyle.immersive => (
                 prev: const Offset(810, 136.5),
                 play: const Offset(810, 202.5),
                 next: const Offset(810, 267.5),
@@ -2328,7 +2353,8 @@ class _StyledLandscapeLayoutState extends ConsumerState<StyledLandscapeLayout>
             : const Offset(810, 344);
         final Offset chevron = switch (style) {
           PlayerLayoutStyle.arc => const Offset(39, 37),
-          PlayerLayoutStyle.linear => const Offset(39, 39),
+          PlayerLayoutStyle.linear ||
+          PlayerLayoutStyle.immersive => const Offset(39, 39),
           PlayerLayoutStyle.card ||
           PlayerLayoutStyle.classic => const Offset(54, 45),
         };
@@ -2550,7 +2576,7 @@ class _StyledLandscapeLayoutState extends ConsumerState<StyledLandscapeLayout>
         ),
       ),
       // Fades out to the right into the background.
-      PlayerLayoutStyle.linear => ShaderMask(
+      PlayerLayoutStyle.linear || PlayerLayoutStyle.immersive => ShaderMask(
         blendMode: BlendMode.dstIn,
         shaderCallback: (rect) => const LinearGradient(
           colors: [Colors.white, Colors.transparent],

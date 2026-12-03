@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/core/providers/navigation_provider.dart';
 import 'package:nova_player/features/client/providers/client_nav_provider.dart';
 import 'package:nova_player/features/library/domain/models/models.dart';
@@ -248,26 +249,16 @@ void main() {
       );
     });
 
-    test('leaveClient returns to the offline tab the user came from', () {
+    test('gated: setItem(client) is ignored, leaveClient is a no-op', () {
+      expect(kClientEnabled, isFalse);
       final c = ProviderContainer();
       addTearDown(c.dispose);
       final nav = c.read(appNavigationProvider.notifier);
       nav.setItem(NavItem.songs);
       nav.setItem(NavItem.client);
-      expect(c.read(appNavigationProvider).activeItem, NavItem.client);
+      expect(c.read(appNavigationProvider).activeItem, NavItem.songs);
       nav.leaveClient();
       expect(c.read(appNavigationProvider).activeItem, NavItem.songs);
-
-      // From Home (whose history is empty) it lands on Home.
-      nav.setItem(NavItem.home);
-      nav.setItem(NavItem.client);
-      nav.leaveClient();
-      expect(c.read(appNavigationProvider).activeItem, NavItem.home);
-
-      // Outside Client it does nothing.
-      nav.setItem(NavItem.library);
-      nav.leaveClient();
-      expect(c.read(appNavigationProvider).activeItem, NavItem.library);
     });
 
     test('the Client page survives a trip to the offline bar', () {
@@ -291,10 +282,11 @@ void main() {
         tintOpacity: 0.3,
         cornerRadius: 18,
         offlineTabOrder: const [
-          OfflineTab.client,
           OfflineTab.home,
           OfflineTab.library,
           OfflineTab.replay,
+          // Gated off (1.1.0): a stored Client slot is migrated to the end.
+          OfflineTab.client,
         ],
       );
       expect(NavAppearance.fromJson(a.toJson()), a);

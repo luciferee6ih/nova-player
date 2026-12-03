@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/ui/widgets/common/app_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,9 +52,9 @@ class EmptyLibraryView extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.02),
+                    color: NovaInk.fg.withValues(alpha: 0.02),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.04),
+                      color: NovaInk.fg.withValues(alpha: 0.04),
                       width: 1.5,
                     ),
                   ),
@@ -72,7 +73,7 @@ class EmptyLibraryView extends ConsumerWidget {
                 style: AppFonts.jostStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: NovaInk.fg,
                   letterSpacing: 2,
                 ),
               ),
@@ -84,7 +85,7 @@ class EmptyLibraryView extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: AppFonts.jostStyle(
                   fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: NovaInk.fg.withValues(alpha: 0.4),
                   height: 1.5,
                 ),
               ),
@@ -122,7 +123,7 @@ class EmptyLibraryView extends ConsumerWidget {
                   style: AppFonts.jostStyle(
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
-                    color: Colors.white.withValues(alpha: 0.3),
+                    color: NovaInk.fg.withValues(alpha: 0.3),
                   ),
                 ),
               ],
@@ -163,10 +164,10 @@ class _EmptyActionButton extends StatelessWidget {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: isPrimary ? null : Colors.white.withValues(alpha: 0.03),
+        color: isPrimary ? null : NovaInk.fg.withValues(alpha: 0.03),
         border: isPrimary
             ? null
-            : Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
+            : Border.all(color: NovaInk.fg.withValues(alpha: 0.08), width: 1),
       ),
       child: Material(
         color: Colors.transparent,
@@ -178,7 +179,7 @@ class _EmptyActionButton extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: isPrimary ? Colors.black : Colors.white70,
+                color: isPrimary ? Colors.black : NovaInk.fg70,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -187,7 +188,7 @@ class _EmptyActionButton extends StatelessWidget {
                 style: AppFonts.jostStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: isPrimary ? Colors.black : Colors.white,
+                  color: isPrimary ? Colors.black : NovaInk.fg,
                   letterSpacing: 1,
                 ),
               ),

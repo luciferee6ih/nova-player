@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,7 +134,7 @@ class QueueView extends ConsumerWidget {
                                 ? Theme.of(
                                     context,
                                   ).colorScheme.primary.withValues(alpha: 0.5)
-                                : Colors.white.withValues(alpha: 0.02),
+                                : NovaInk.fg.withValues(alpha: 0.02),
                             borderRadius: BorderRadius.circular(
                               UiUtils.cardCorner(12),
                             ),

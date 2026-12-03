@@ -188,7 +188,7 @@ class _LyricsEditorBottomSheetState
   }
 
   void _togglePlayPause() {
-    AppHaptics.light();
+    AppHaptics.playPause();
     ref.read(playbackProvider.notifier).togglePlay();
   }
 

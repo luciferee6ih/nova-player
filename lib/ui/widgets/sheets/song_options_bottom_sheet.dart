@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/ui/widgets/common/queue_add_icon.dart';
 import 'package:nova_player/core/motion/app_routes.dart';
 import 'package:nova_player/core/utils/responsive.dart';
@@ -107,7 +109,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
         bool isDeleting = false;
         return StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            backgroundColor: const Color(0xFF1E1E1E),
+            backgroundColor: NovaInk.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
@@ -121,13 +123,13 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Text(
                   l10n.deleteSong,
-                  style: AppFonts.jostStyle(color: Colors.white),
+                  style: AppFonts.jostStyle(color: NovaInk.fg),
                 ),
               ],
             ),
             content: Text(
               l10n.deleteSongConfirm,
-              style: AppFonts.jostStyle(color: Colors.white60, height: 1.5),
+              style: AppFonts.jostStyle(color: NovaInk.fg54, height: 1.5),
             ),
             actions: [
               TextButton(
@@ -136,7 +138,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                     : () => Navigator.pop(dialogContext),
                 child: Text(
                   l10n.cancel,
-                  style: AppFonts.jostStyle(color: Colors.white54),
+                  style: AppFonts.jostStyle(color: NovaInk.fg54),
                 ),
               ),
               ElevatedButton(
@@ -163,7 +165,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                           SnackBar(
                             content: Text(
                               message,
-                              style: AppFonts.jostStyle(color: Colors.white),
+                              style: AppFonts.jostStyle(color: NovaInk.fg),
                             ),
                             backgroundColor: bgColor,
                             behavior: SnackBarBehavior.floating,
@@ -172,7 +174,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.redAccent,
-                  foregroundColor: Colors.white,
+                  foregroundColor: NovaInk.fg,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -221,14 +223,14 @@ class _SongOptionsSheetContent extends ConsumerWidget {
         ),
       ),
     );
-    final useBlur = settings.sheetShouldBlur;
+    final useBlur = settings.sheetShouldBlur && liveBlurAllowed(context, ref);
     final isPureBlack = settings.darkTheme;
     final accentColor = settings.accent;
 
     // Blur wins over Pure Black, as in AppBottomSheetContainer.
     final sheetBg = useBlur
         ? Colors.black.withValues(alpha: 0.6)
-        : (isPureBlack ? Colors.black : const Color(0xFF1E1E1E));
+        : (isPureBlack ? Colors.black : NovaInk.card);
 
     Widget sheetContent = Container(
       decoration: BoxDecoration(
@@ -244,7 +246,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: NovaInk.fg24,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -259,10 +261,10 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   placeholder: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white10,
+                      color: NovaInk.fg10,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(LucideIcons.music, color: Colors.white54),
+                    child: Icon(LucideIcons.music, color: NovaInk.fg54),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -275,7 +277,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                         style: AppFonts.jostStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: NovaInk.fg,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -285,7 +287,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                         artistAlbumLabel(song, l10n, showAlbum: showAlbum),
                         style: AppFonts.jostStyle(
                           fontSize: 12,
-                          color: Colors.white54,
+                          color: NovaInk.fg54,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -296,7 +298,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(color: Colors.white10, height: 1),
+          Divider(color: NovaInk.fg10, height: 1),
           Flexible(
             child: SingleChildScrollView(
               physics: const NovaScrollPhysics(),
@@ -363,7 +365,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                             : l10n.sleepTimer,
                         icon: LucideIcons.timer,
                         iconColor: isSleepTimerActive
-                            ? Colors.white70
+                            ? NovaInk.fg70
                             : accentColor,
                         onTap: () {
                           AppHaptics.light();
@@ -508,7 +510,7 @@ class _SongOptionsSheetContent extends ConsumerWidget {
                             return Divider(
                               height: 1,
                               thickness: 0.8,
-                              color: Colors.white.withValues(alpha: 0.04),
+                              color: NovaInk.fg.withValues(alpha: 0.04),
                               indent: 20,
                               endIndent: 20,
                             );
@@ -563,7 +565,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
     fontWeight: FontWeight.w500,
     fontSize: size,
     letterSpacing: -0.02 * size,
-    color: Colors.white,
+    color: NovaInk.fg,
   );
 
   static Widget _svg(String name, {Color? color, double? size}) =>
@@ -582,7 +584,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
     required Widget child,
     BoxBorder? border,
   }) => Material(
-    color: Colors.white.withValues(alpha: 0.05),
+    color: NovaInk.fg.withValues(alpha: 0.05),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),
       side: border is Border ? border.top : BorderSide.none,
@@ -671,7 +673,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
 
     // Play next takes the grid slot.
     final playNext = _gridTile(
-      const Icon(Icons.playlist_play_rounded, size: 16, color: Colors.white),
+      Icon(Icons.playlist_play_rounded, size: 16, color: NovaInk.fg),
       l10n.playNext,
       () {
         AppHaptics.light();
@@ -692,7 +694,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
         _svg(
           'star',
           size: 18,
-          color: Colors.white.withValues(alpha: song.isFavorite ? 1 : 0.3),
+          color: NovaInk.fg.withValues(alpha: song.isFavorite ? 1 : 0.3),
         ),
         song.isFavorite ? l10n.removeFromFavorites : l10n.addToFavorites,
         () {
@@ -715,7 +717,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
               Icon(
                 starred ? Icons.auto_awesome : Icons.auto_awesome_outlined,
                 size: 18,
-                color: starred ? kWeeklyStarColor : Colors.white,
+                color: starred ? kWeeklyStarColor : NovaInk.fg,
               ),
               starred ? l10n.weeklyStarRemove : l10n.weeklyStarAdd,
               () => toggleWeeklyStar(context, ref, track),
@@ -746,7 +748,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
       }),
       if (playlist != null)
         _rowTile(
-          const Icon(LucideIcons.listX, size: 18, color: Colors.white),
+          Icon(LucideIcons.listX, size: 18, color: NovaInk.fg),
           l10n.removeFromPlaylist,
           () async {
             AppHaptics.medium();
@@ -757,7 +759,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
         ),
       if (showEqualizerAndTechnicalInfoOptions)
         _rowTile(
-          const Icon(LucideIcons.activity, size: 18, color: Colors.white),
+          Icon(LucideIcons.activity, size: 18, color: NovaInk.fg),
           l10n.technicalInfoFrequency,
           () {
             AppHaptics.light();
@@ -776,9 +778,9 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
     final isWide =
         Responsive.isLandscape(MediaQuery.sizeOf(context)) || UiUtils.isDesktop;
 
-    final bool useBlur = ref.watch(
-      settingsProvider.select((s) => s.sheetShouldBlur),
-    );
+    final bool useBlur =
+        ref.watch(settingsProvider.select((s) => s.sheetShouldBlur)) &&
+        liveBlurAllowed(context, ref);
     Widget body = Container(
       decoration: BoxDecoration(
         color: useBlur
@@ -796,7 +798,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
               width: 53,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: NovaInk.fg.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(5),
               ),
             ),
@@ -828,7 +830,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
                               fontSize: 18,
                               height: 23 / 18,
                               letterSpacing: -0.36,
-                              color: Colors.white.withValues(alpha: alpha),
+                              color: NovaInk.fg.withValues(alpha: alpha),
                             ),
                           ),
                       ],
@@ -856,7 +858,7 @@ class _PlayerSongOptionsSheet extends _SongOptionsSheetContent {
             Container(
               height: 1,
               margin: const EdgeInsets.symmetric(horizontal: 30),
-              color: Colors.white.withValues(alpha: 0.02),
+              color: NovaInk.fg.withValues(alpha: 0.02),
             ),
             Flexible(
               child: SingleChildScrollView(

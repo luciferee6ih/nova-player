@@ -167,15 +167,12 @@ class _FontFamilyTile extends StatelessWidget {
         value: availableFonts.contains(family)
             ? family
             : AppFonts.stackSansText,
-        dropdownColor: const Color(0xFF1A1A1A),
+        dropdownColor: NovaInk.card,
         underline: const SizedBox(),
         items: availableFonts.map((font) {
           return DropdownMenuItem<String>(
             value: font,
-            child: Text(
-              font,
-              style: AppFonts.settingsStyle(color: Colors.white),
-            ),
+            child: Text(font, style: AppFonts.settingsStyle(color: NovaInk.fg)),
           );
         }).toList(),
         onChanged: (value) {
@@ -244,12 +241,12 @@ class _FontWeightTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? accentColor
-                          : Colors.white.withValues(alpha: 0.04),
+                          : NovaInk.fg.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected
                             ? Colors.transparent
-                            : Colors.white.withValues(alpha: 0.08),
+                            : NovaInk.fg.withValues(alpha: 0.08),
                         width: 1,
                       ),
                     ),
@@ -261,9 +258,9 @@ class _FontWeightTile extends StatelessWidget {
                                         accentColor,
                                       ) ==
                                       Brightness.dark
-                                  ? Colors.white
+                                  ? NovaInk.fg
                                   : Colors.black)
-                            : Colors.white70,
+                            : NovaInk.fg70,
                         // w100 is FontWeight.values[0].
                         fontWeight: FontWeight.values[(w ~/ 100) - 1],
                         fontSize: 14,

@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/cover_tint.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
@@ -37,7 +38,7 @@ class PremiumNavbar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final accentColor = settings.accent;
+    final accentColor = CoverTint.accentOf(context, settings.accent);
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     final useBlur = settings.enableDynamicTheming || settings.frostedNavbar;
     final l10n = AppLocalizations.of(context)!;
@@ -108,7 +109,7 @@ class PremiumNavbar extends ConsumerWidget {
             );
 
             VoidCallback tap(int index) => () {
-              AppHaptics.tick();
+              AppHaptics.tabSwitch();
               onTap(index);
             };
 

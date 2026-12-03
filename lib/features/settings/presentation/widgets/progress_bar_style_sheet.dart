@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:async';
 
@@ -105,7 +106,7 @@ class _ProgressBarStyleSheetState
                   child: Text(
                     l10n.progressBarStyle,
                     style: AppFonts.settingsStyle(
-                      color: Colors.white,
+                      color: NovaInk.fg,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -117,7 +118,7 @@ class _ProgressBarStyleSheetState
                   label: Text(l10n.resetToDefaults),
                   style: TextButton.styleFrom(
                     foregroundColor: accent,
-                    disabledForegroundColor: Colors.white24,
+                    disabledForegroundColor: NovaInk.fg24,
                   ),
                 ),
               ],
@@ -317,7 +318,7 @@ class _ProgressPreviewState extends State<_ProgressPreview>
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10, width: 0.5),
+        border: Border.all(color: NovaInk.fg10, width: 0.5),
       ),
       child: Row(
         children: [
@@ -340,7 +341,7 @@ class _ProgressPreviewState extends State<_ProgressPreview>
             },
             icon: Icon(
               _playing ? LucideIcons.pause : LucideIcons.play,
-              color: Colors.white,
+              color: NovaInk.fg,
               size: 20,
             ),
           ),

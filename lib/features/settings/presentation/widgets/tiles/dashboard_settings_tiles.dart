@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -112,7 +113,7 @@ class ReorderDashboardSectionsTile extends ConsumerWidget {
       leading: const Icon(LucideIcons.listOrdered),
       title: Text(l10n.reorderDashboardSections, style: _tileTitleStyle()),
       subtitle: Text(l10n.reorderHomeHint, style: _tileSubtitleStyle()),
-      trailing: const Icon(LucideIcons.chevronRightDir, color: Colors.white30),
+      trailing: Icon(LucideIcons.chevronRightDir, color: NovaInk.fg38),
       onTap: () {
         showReorderBottomSheet(context, ref, settings);
       },
@@ -121,7 +122,7 @@ class ReorderDashboardSectionsTile extends ConsumerWidget {
 }
 
 TextStyle _tileTitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white, fontWeight: FontWeight.w500);
+    AppFonts.settingsStyle(color: NovaInk.fg, fontWeight: FontWeight.w500);
 
 TextStyle _tileSubtitleStyle() =>
-    AppFonts.settingsStyle(color: Colors.white54, fontSize: 12);
+    AppFonts.settingsStyle(color: NovaInk.fg54, fontSize: 12);

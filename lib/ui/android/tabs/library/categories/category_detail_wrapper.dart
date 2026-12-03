@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:flutter/material.dart';
 import 'package:nova_player/features/settings/presentation/screens/account_view.dart'
     show headerProfilePhoto;
@@ -384,12 +385,12 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                   focusNode: _focus,
                   onChanged: (v) => _query.value = v,
                   textInputAction: TextInputAction.search,
-                  cursorColor: Colors.white,
-                  style: AppFonts.jostStyle(color: Colors.white, fontSize: 15),
+                  cursorColor: NovaInk.fg,
+                  style: AppFonts.jostStyle(color: NovaInk.fg, fontSize: 15),
                   decoration: InputDecoration.collapsed(
                     hintText: '${l10n.search} ${widget.label}',
                     hintStyle: AppFonts.jostStyle(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: NovaInk.fg.withValues(alpha: 0.5),
                       fontSize: 15,
                     ),
                   ),
@@ -412,7 +413,7 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
@@ -498,7 +499,7 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                 child: Icon(
                   _heroIcons[widget.title] ?? Icons.library_music_rounded,
                   size: 200,
-                  color: const Color(0xFF151515),
+                  color: NovaInk.card,
                   shadows: const [
                     Shadow(color: Colors.black54, blurRadius: 30),
                   ],
@@ -523,7 +524,7 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                             Text(
                               l10n.yourLibraryEyebrow,
                               style: AppFonts.jostStyle(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: NovaInk.fg.withValues(alpha: 0.5),
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                                 height: 1.05,
@@ -534,7 +535,7 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppFonts.jostStyle(
-                                color: Colors.white,
+                                color: NovaInk.fg,
                                 fontSize: 32,
                                 fontWeight: FontWeight.w700,
                                 height: 1.1,
@@ -545,7 +546,7 @@ class _CategoryScaffoldState extends ConsumerState<_CategoryScaffold> {
                               Text(
                                 stats,
                                 style: AppFonts.jostStyle(
-                                  color: Colors.white.withValues(alpha: 0.6),
+                                  color: NovaInk.fg.withValues(alpha: 0.6),
                                   fontSize: 15,
                                 ),
                               ),

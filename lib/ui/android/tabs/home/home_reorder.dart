@@ -71,7 +71,7 @@ extension _HomeReorder on _AndroidHomeTabState {
         child: Text(
           label,
           style: AppFonts.jostStyle(
-            color: Colors.white,
+            color: NovaInk.fg,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -83,7 +83,7 @@ extension _HomeReorder on _AndroidHomeTabState {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          button(l10n.cancel, Colors.white.withValues(alpha: 0.04), () {
+          button(l10n.cancel, NovaInk.fg.withValues(alpha: 0.04), () {
             AppHaptics.light();
             _cancelReorder();
           }),
@@ -96,7 +96,7 @@ extension _HomeReorder on _AndroidHomeTabState {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
+                    color: NovaInk.fg,
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -105,10 +105,7 @@ extension _HomeReorder on _AndroidHomeTabState {
                   l10n.reorderHomeDragHint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppFonts.jostStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
-                  ),
+                  style: AppFonts.jostStyle(color: NovaInk.fg54, fontSize: 12),
                 ),
               ],
             ),
@@ -144,7 +141,7 @@ extension _HomeReorder on _AndroidHomeTabState {
         imageUrl: url,
         width: 40,
         height: 40,
-        placeholder: Container(color: Colors.white10),
+        placeholder: Container(color: NovaInk.fg10),
       ),
     );
 

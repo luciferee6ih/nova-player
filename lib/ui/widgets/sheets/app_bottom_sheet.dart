@@ -1,3 +1,5 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
+import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,10 @@ class AppBottomSheetContainer extends ConsumerWidget {
   final bool useBlurBG;
   final bool? overrideUseBlur;
 
+  /// Sheets opened over the (always dark) player and its tools, whose
+  /// contents are drawn in white: keep the dark face in light mode too.
+  final bool alwaysDark;
+
   const AppBottomSheetContainer({
     super.key,
     required this.child,
@@ -21,6 +27,7 @@ class AppBottomSheetContainer extends ConsumerWidget {
     this.showDragHandle = true,
     this.useBlurBG = false,
     this.overrideUseBlur,
+    this.alwaysDark = false,
   });
 
   @override
@@ -30,7 +37,9 @@ class AppBottomSheetContainer extends ConsumerWidget {
     // user in settings at a time, depending on Dynamic Theming:
     // - When Dynamic Theming is ON: blur follows `!disableBlur`.
     // - When Dynamic Theming is OFF: blur follows `alwaysBlurSheets`.
-    final useBlur = overrideUseBlur ?? settings.sheetShouldBlur;
+    final useBlur =
+        (overrideUseBlur ?? settings.sheetShouldBlur) &&
+        liveBlurAllowed(context, ref);
 
     // On a landscape phone/tablet a bottom sheet stretched edge-to-edge
     // reads as a wall of controls - cap the content's width and center it,
@@ -49,7 +58,11 @@ class AppBottomSheetContainer extends ConsumerWidget {
     final sheetBody = Container(
       height: height,
       decoration: BoxDecoration(
-        color: useBlur
+        // Light theme: a white face (frosted when blurring), whatever the
+        // pure-black option says, so the dark ink on it stays readable.
+        color: NovaInk.isLight && !alwaysDark
+            ? (useBlur ? const Color(0xB8FFFFFF) : NovaInk.card)
+            : useBlur
             ? const Color.fromARGB(50, 0, 0, 0)
             : settings.darkTheme
             ? const Color.fromARGB(255, 0, 0, 0)
@@ -59,7 +72,7 @@ class AppBottomSheetContainer extends ConsumerWidget {
             // other non-OLED sheet/dialog in the app already uses, so
             // this widely-shared sheet shell (11+ call sites) is
             // visually consistent with the rest.
-            : const Color(0xFF1E1E1E),
+            : NovaInk.card,
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(30),
           topRight: Radius.circular(30),
@@ -78,7 +91,7 @@ class AppBottomSheetContainer extends ConsumerWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: alwaysDark ? Colors.white24 : NovaInk.fg24,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

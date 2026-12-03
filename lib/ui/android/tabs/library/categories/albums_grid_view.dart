@@ -1,3 +1,4 @@
+import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/motion/list_wave.dart';
 import 'package:nova_player/core/providers/collection_navigation.dart';
 import 'dart:math' as math;
@@ -121,7 +122,7 @@ class AlbumsGridView extends ConsumerWidget {
                         Text(
                           album.artist ?? l10n.unknownArtist,
                           style: AppFonts.jostStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: NovaInk.fg.withValues(alpha: 0.5),
                             fontSize: 13,
                           ),
                           maxLines: 1,
