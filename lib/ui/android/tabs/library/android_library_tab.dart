@@ -1,5 +1,6 @@
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nova_player/features/playlists/presentation/widgets/playlist_artwork.dart';
 import 'package:nova_player/ui/widgets/common/song_artwork.dart';
@@ -23,7 +24,6 @@ import 'package:nova_player/features/settings/presentation/providers/settings_no
 part 'library_pins.dart';
 
 // Panel = the dark rounded group; tile = the lighter card inside it.
-final _panelColor = Colors.white.withValues(alpha: 0.06);
 final _tileColor = Colors.white.withValues(alpha: 0.11);
 final _ghostColor = Colors.white.withValues(alpha: 0.16);
 
@@ -202,13 +202,13 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // 1.4: an inset grouped glass section (solid face, no blur: it
+    // scrolls).
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(GlassTokens.radiusCard),
+      shadow: false,
+      quality: GlassQuality.solid,
       padding: padding,
-      decoration: BoxDecoration(
-        color: _panelColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      clipBehavior: Clip.antiAlias,
       child: child,
     );
   }

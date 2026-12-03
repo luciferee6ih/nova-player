@@ -4,6 +4,7 @@
 // matched to YouTube) right before they play.
 
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/glass_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -42,11 +43,11 @@ class _ClientPlaylistPageState extends ConsumerState<ClientPlaylistPage> {
     String title,
     Future<ClientPlayResult> Function() start,
   ) async {
-    if (_loadingKey != null) return;
+    if (_loadingKey == key) return;
     AppHaptics.light();
     setState(() => _loadingKey = key);
     await runClientPlay(context, title, start);
-    if (mounted) setState(() => _loadingKey = null);
+    if (mounted && _loadingKey == key) setState(() => _loadingKey = null);
   }
 
   AsyncValue<List<ClientTrack>> _tracks() {
@@ -114,14 +115,16 @@ class _ClientPlaylistPageState extends ConsumerState<ClientPlaylistPage> {
               padding: EdgeInsetsDirectional.fromSTEB(8, top + 4, 8, 0),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: IconButton(
-                  key: const ValueKey('client_playlist_back'),
-                  tooltip: l10n.back,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  // Follows the text direction (points right in Persian).
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    color: Colors.white,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
+                  // The glyph follows the text direction (points right in
+                  // Persian).
+                  child: GlassIconButton(
+                    key: const ValueKey('client_playlist_back'),
+                    tooltip: l10n.back,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    iconSize: 19,
                   ),
                 ),
               ),
@@ -370,7 +373,7 @@ class _ClientMoodPageState extends ConsumerState<ClientMoodPage> {
   String? _loadingKey;
 
   Future<void> _play(String key, List<ClientTrack> tracks, int index) async {
-    if (_loadingKey != null) return;
+    if (_loadingKey == key) return;
     AppHaptics.light();
     setState(() => _loadingKey = key);
     await runClientPlay(
@@ -378,7 +381,7 @@ class _ClientMoodPageState extends ConsumerState<ClientMoodPage> {
       tracks[index].title,
       () => ref.read(clientPlaybackProvider).playTracks(tracks, index),
     );
-    if (mounted) setState(() => _loadingKey = null);
+    if (mounted && _loadingKey == key) setState(() => _loadingKey = null);
   }
 
   void _open(ClientPlaylist p) {
@@ -399,12 +402,17 @@ class _ClientMoodPageState extends ConsumerState<ClientMoodPage> {
           padding: EdgeInsetsDirectional.fromSTEB(8, top + 4, 16, 0),
           child: Row(
             children: [
-              IconButton(
-                tooltip: l10n.back,
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4),
+                child: GlassIconButton(
+                  key: const ValueKey('client_mood_back'),
+                  tooltip: l10n.back,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Icons.arrow_back_ios_new_rounded,
+                  iconSize: 19,
+                ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   widget.mood.title,

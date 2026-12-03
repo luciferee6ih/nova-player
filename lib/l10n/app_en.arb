@@ -2228,7 +2228,7 @@
   "@settingsPlayerStyleClassic": {
     "description": "Option label for NOVA's default player style"
   },
-  "settingsPlayerStyleBitChord": "NOVA v2",
+  "settingsPlayerStyleBitChord": "Liquid Glass",
   "@settingsPlayerStyleBitChord": {
     "description": "Option label for the NOVA v2 full-screen player"
   },
@@ -2817,7 +2817,7 @@
   "@settingsGlassBarsDesc": {
     "description": "NOVA v2"
   },
-  "settingsClassicPlayerNote": "The options below are for the classic player. They keep their values and apply when Player style is Classic.",
+  "settingsClassicPlayerNote": "Classic style with the Liquid Glass look is the glass player: the options below apply with the Classic look. They keep their values.",
   "@settingsClassicPlayerNote": {
     "description": "NOVA v2"
   },
@@ -2894,5 +2894,41 @@
   "creditMrtehranDesc": "Persian songs, artists, albums and playlists in the Client come from MrTehran, used with the permission of its developers.",
   "@creditMrtehranDesc": {
     "description": "NOVA v2"
-  }
+  },
+  "glassMode": "Liquid Glass",
+  "@glassMode": {
+    "description": "NOVA v2"
+  },
+  "glassModeDesc": "How glass bars, buttons and the player are drawn. Auto uses the lens on fast phones and a lighter blur on slower ones.",
+  "@glassModeDesc": {
+    "description": "NOVA v2"
+  },
+  "glassModeAuto": "Auto",
+  "@glassModeAuto": {
+    "description": "NOVA v2"
+  },
+  "glassModeLens": "Lens",
+  "@glassModeLens": {
+    "description": "NOVA v2"
+  },
+  "glassModeBlur": "Frosted",
+  "@glassModeBlur": {
+    "description": "NOVA v2"
+  },
+  "glassModeSolid": "Solid",
+  "@glassModeSolid": {
+    "description": "NOVA v2"
+  },
+  "navbarLiquid": "Liquid Glass",
+  "@navbarLiquid": {
+    "description": "NOVA v2"
+  },
+  "clientArtistEmpty": "Nothing from this artist to show yet.",
+  "@clientArtistEmpty": {
+    "description": "Client artist page with no songs or shelves"
+  },
+  "playerLook": "Player look",
+  "playerLookDesc": "Liquid Glass puts glass controls on every player style. Classic keeps the v1 look.",
+  "glassMiniPlayer": "Liquid Glass mini player",
+  "glassMiniPlayerDesc": "The mini player as a glass capsule. Off: the previous bar (Frosted music bar applies)."
 }

@@ -34,6 +34,11 @@ enum ClientPlayResult {
 
   /// The device is offline.
   offline,
+
+  /// A newer tap (another row, a radio, a station) started while this one
+  /// was still resolving; this one was dropped so it cannot replace the
+  /// newer queue when its slower network call finally returns.
+  superseded,
 }
 
 /// What the Client screen can put in the queue: an online track, or a song
@@ -193,6 +198,15 @@ class ClientPlayback {
 
   final Ref _ref;
 
+  /// Bumped by every user request that ends in a new queue. A request that
+  /// finishes its network work after a newer one started is dropped
+  /// (taps on two rows in a row, a radio still loading when a song is
+  /// tapped).
+  int _generation = 0;
+
+  int _begin() => ++_generation;
+  bool _stale(int generation) => generation != _generation;
+
   Future<bool> _refresh(Song song, {bool force = false}) async {
     final repo = _ref.read(streamRepositoryProvider);
     final quality = _ref.read(currentAudioQualityProvider);
@@ -233,7 +247,15 @@ class ClientPlayback {
     List<ClientQueueEntry> entries,
     int index, {
     bool preferMrtehran = false,
+  }) => _play(entries, index, _begin(), preferMrtehran: preferMrtehran);
+
+  Future<ClientPlayResult> _play(
+    List<ClientQueueEntry> entries,
+    int index,
+    int generation, {
+    bool preferMrtehran = false,
   }) async {
+    if (_stale(generation)) return ClientPlayResult.superseded;
     if (index < 0 || index >= entries.length) {
       return ClientPlayResult.notPlayable;
     }
@@ -246,6 +268,7 @@ class ClientPlayback {
     if (first == null && preferMrtehran && !tapped.track!.canPlayNow) {
       if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
       final direct = await matchOnMrtehran(tapped.track!);
+      if (_stale(generation)) return ClientPlayResult.superseded;
       if (direct != null) first = directSongFor(direct);
     }
     if (first == null) {
@@ -259,9 +282,11 @@ class ClientPlayback {
             );
         first = onlineSongFor(playable, streamUrl: stream.url.toString());
       } catch (e) {
+        if (_stale(generation)) return ClientPlayResult.superseded;
         debugPrint('client: cannot play ${tapped.track!.title}: $e');
         return ClientPlayResult.notPlayable;
       }
+      if (_stale(generation)) return ClientPlayResult.superseded;
     }
 
     final queue = <Song>[];
@@ -294,15 +319,26 @@ class ClientPlayback {
   Future<ClientPlayResult> playTracks(List<ClientTrack> tracks, int index) =>
       play([for (final t in tracks) ClientQueueEntry.online(t)], index);
 
+  Future<ClientPlayResult> _playTracks(
+    List<ClientTrack> tracks,
+    int index,
+    int generation,
+  ) => _play(
+    [for (final t in tracks) ClientQueueEntry.online(t)],
+    index,
+    generation,
+  );
+
   /// [track] found on MrTehran (one search), or null when MrTehran is not
   /// set up, fails, or has no convincing match.
   Future<ClientTrack?> matchOnMrtehran(ClientTrack track) async {
     final repo = _ref.read(mrtRepositoryProvider);
     if (repo == null) return null;
     try {
-      final q = [track.primaryArtist, track.title]
-          .where((s) => s.trim().isNotEmpty)
-          .join(' ');
+      final q = [
+        track.primaryArtist,
+        track.title,
+      ].where((s) => s.trim().isNotEmpty).join(' ');
       return pickMrtMatch(track, await mrtSongs(repo, q));
     } catch (e) {
       debugPrint('client: MrTehran lookup failed, using YouTube Music: $e');
@@ -322,7 +358,10 @@ class ClientPlayback {
 
   /// Starts a YouTube Music radio seeded by [seed] (matched first when it
   /// has no YouTube id). The seed itself leads the queue.
-  Future<ClientPlayResult> startRadio(ClientTrack seed) async {
+  Future<ClientPlayResult> startRadio(ClientTrack seed) =>
+      _startRadio(seed, _begin());
+
+  Future<ClientPlayResult> _startRadio(ClientTrack seed, int generation) async {
     if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
     List<ClientTrack> radio;
     try {
@@ -331,26 +370,29 @@ class ClientPlayback {
       debugPrint('client: radio for ${seed.title} failed: $e');
       radio = const [];
     }
+    if (_stale(generation)) return ClientPlayResult.superseded;
     if (radio.isEmpty) return ClientPlayResult.notPlayable;
     // The radio's first entry is the seed's own match when the seed had no
     // YouTube id; otherwise the seed leads. Then one copy of each song, at
     // most four per artist, never the same artist back to back.
     final head = seed.isPlayable ? seed : radio.first;
     final rest = radio.where((t) => t.ytVideoId != head.ytVideoId).toList();
-    return playTracks(shapeRadioQueue(head, rest), 0);
+    return _playTracks(shapeRadioQueue(head, rest), 0, generation);
   }
 
   /// A mood station: the YouTube Music songs for [query], then a radio
   /// from the first of them. When the radio is unavailable the search
   /// results themselves are the queue.
   Future<ClientPlayResult> startMoodStation(String query) async {
+    final generation = _begin();
     if (_ref.read(clientOfflineProvider)) return ClientPlayResult.offline;
     // Persian moods: MrTehran first, YouTube Music when it cannot answer.
     final mrt = _ref.read(mrtRepositoryProvider);
     if (mrt != null && isIranQuery(query)) {
       try {
         final found = await mrtSongs(mrt, query);
-        if (found.isNotEmpty) return await playTracks(found, 0);
+        if (_stale(generation)) return ClientPlayResult.superseded;
+        if (found.isNotEmpty) return await _playTracks(found, 0, generation);
       } catch (e) {
         debugPrint('client: MrTehran station "$query" failed: $e');
       }
@@ -362,11 +404,12 @@ class ClientPlayback {
       debugPrint('client: mood station "$query" failed: $e');
       return ClientPlayResult.notPlayable;
     }
+    if (_stale(generation)) return ClientPlayResult.superseded;
     songs = songs.where((t) => t.isPlayable).toList();
     if (songs.isEmpty) return ClientPlayResult.notPlayable;
-    final radio = await startRadio(songs.first);
+    final radio = await _startRadio(songs.first, generation);
     if (radio != ClientPlayResult.notPlayable) return radio;
-    return playTracks(songs, 0);
+    return _playTracks(songs, 0, generation);
   }
 
   /// Plays a Top-of-the-week list: `lc:` entries the user has on this phone
@@ -375,6 +418,7 @@ class ClientPlayback {
     List<TopWeekItem> items,
     int index,
   ) async {
+    final generation = _begin();
     Map<String, String>? localIndex;
     try {
       localIndex = await _ref.read(localStarIndexProvider.future);
@@ -382,13 +426,17 @@ class ClientPlayback {
       localIndex = null;
     }
     final songs = _ref.read(libraryProvider).songs;
-    return play([
-      for (final i in items)
-        if (_lookupLocal(localIndex, songs, i.trackId) case final Song local)
-          ClientQueueEntry.local(local)
-        else
-          ClientQueueEntry.online(trackForTopWeek(i)),
-    ], index);
+    return _play(
+      [
+        for (final i in items)
+          if (_lookupLocal(localIndex, songs, i.trackId) case final Song local)
+            ClientQueueEntry.local(local)
+          else
+            ClientQueueEntry.online(trackForTopWeek(i)),
+      ],
+      index,
+      generation,
+    );
   }
 }
 

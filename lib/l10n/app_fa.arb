@@ -1557,7 +1557,7 @@
   "@settingsPlayerStyleClassic": {
     "description": "نمای پیش‌فرض پخش‌کننده نوا"
   },
-  "settingsPlayerStyleBitChord": "نوا ۲",
+  "settingsPlayerStyleBitChord": "شیشه مایع",
   "@settingsPlayerStyleBitChord": {
     "description": "پخش‌کنندهٔ تمام‌صفحهٔ نوا ۲"
   },
@@ -1823,7 +1823,7 @@
   "playerMenuMoreOptions": "گزینه‌های بیشتر",
   "settingsGlassBars": "نوارهای شیشه‌ای",
   "settingsGlassBarsDesc": "شیشهٔ شفاف برای نوار اصلی و نوار کلاینت",
-  "settingsClassicPlayerNote": "گزینه‌های زیر برای پخش‌کنندهٔ کلاسیک است. مقدارشان حفظ می‌شود و وقتی سبک پخش‌کننده «کلاسیک» باشد اعمال می‌شوند.",
+  "settingsClassicPlayerNote": "سبک کلاسیک با ظاهر شیشه مایع همان پخش‌کنندهٔ شیشه‌ای است؛ گزینه‌های زیر با ظاهر کلاسیک اعمال می‌شوند و مقدارشان حفظ می‌شود.",
   "clientSourceMrtehran": "مسترتهران",
   "mrtShelfSlider": "ویژه",
   "mrtShelfNewTracks": "تازه‌ها",
@@ -1839,5 +1839,17 @@
   "mrtArtistSimilar": "هنرمندان مشابه",
   "mrtFollowers": "{count} دنبال‌کننده",
   "mrtSourceLabel": "از مسترتهران",
-  "creditMrtehranDesc": "آهنگ‌ها، هنرمندان، آلبوم‌ها و پلی‌لیست‌های فارسی بخش کلاینت از مسترتهران می‌آیند و با اجازهٔ سازندگانش استفاده می‌شوند."
+  "creditMrtehranDesc": "آهنگ‌ها، هنرمندان، آلبوم‌ها و پلی‌لیست‌های فارسی بخش کلاینت از مسترتهران می‌آیند و با اجازهٔ سازندگانش استفاده می‌شوند.",
+  "glassMode": "شیشه مایع",
+  "glassModeDesc": "نحوه نمایش نوارها، دکمه‌ها و پخش‌کننده شیشه‌ای. خودکار روی گوشی‌های سریع لنز و روی گوشی‌های کندتر محوی سبک‌تر را به کار می‌برد.",
+  "glassModeAuto": "خودکار",
+  "glassModeLens": "لنز",
+  "glassModeBlur": "مات",
+  "glassModeSolid": "ساده",
+  "navbarLiquid": "شیشه مایع",
+  "clientArtistEmpty": "هنوز چیزی از این هنرمند برای نمایش نیست.",
+  "playerLook": "ظاهر پخش‌کننده",
+  "playerLookDesc": "شیشه مایع روی هر سبک پخش‌کننده دکمه‌های شیشه‌ای می‌گذارد. کلاسیک همان ظاهر نسخهٔ ۱ است.",
+  "glassMiniPlayer": "مینی‌پلیر شیشه مایع",
+  "glassMiniPlayerDesc": "مینی‌پلیر به شکل کپسول شیشه‌ای. خاموش: نوار قبلی (گزینهٔ «نوار موسیقی مات» اعمال می‌شود)."
 }

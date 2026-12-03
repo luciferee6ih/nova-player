@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -62,26 +63,33 @@ class HomeRoundButton extends StatelessWidget {
     this.size = 41,
     this.color = const Color(0x1AFFFFFF),
     this.semanticLabel,
+    this.frosted = false,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final double size;
+
+  /// Kept for callers; 1.4 draws the button as Liquid Glass.
   final Color color;
   final String? semanticLabel;
+
+  /// See-through glass (Settings > Liquid Glass) for buttons floating over
+  /// art; otherwise the solid glass face, which costs no backdrop blur
+  /// (rows of buttons in scrolling lists).
+  final bool frosted;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: semanticLabel,
-    child: Material(
-      color: color,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: size,
+    child: GlassPressable(
+      onTap: onTap,
+      child: SizedBox.square(
+        dimension: size,
+        child: LiquidGlass.capsule(
+          shadow: false,
+          quality: frosted ? null : GlassQuality.solid,
           child: Center(child: child),
         ),
       ),
@@ -97,14 +105,14 @@ class HomeViewAllPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: const Color(0x1AFFFFFF),
-    shape: const StadiumBorder(),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 41,
+  Widget build(BuildContext context) => GlassPressable(
+    onTap: onTap,
+    semanticLabel: label,
+    child: SizedBox(
+      height: 41,
+      child: LiquidGlass.capsule(
+        shadow: false,
+        quality: GlassQuality.solid,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -118,7 +126,11 @@ class HomeViewAllPill extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(LucideIcons.arrowRightDir, size: 16, color: Colors.white),
+            const Icon(
+              LucideIcons.arrowRightDir,
+              size: 16,
+              color: Colors.white,
+            ),
           ],
         ),
       ),

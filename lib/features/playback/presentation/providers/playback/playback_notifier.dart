@@ -54,6 +54,12 @@ class Playback extends _$Playback {
   int _currentIndex = -1;
   bool _isTransitioning = false;
   int _loadGeneration = 0;
+
+  /// Counts play() calls (see play()).
+  int _playRequest = 0;
+
+  /// Online rows skipped in a row because they had no stream.
+  int _unplayableOnlineSkips = 0;
   bool _isTransitionArming = false;
   Duration? _pendingSeek;
   Timer? _bufferingDebounceTimer;
@@ -956,6 +962,10 @@ class Playback extends _$Playback {
     _silenceTimer?.cancel();
     _songCompletionTimer?.cancel();
     _pausedForRouteChange = false;
+    // Every play() call gets a number; one that is still waiting on the
+    // network (an online song being matched/resolved) when a newer call
+    // starts must not load afterwards and replace the newer song.
+    final int request = ++_playRequest;
     final settings = ref.read(settingsProvider);
     if (play && blockDuringCall && settings.audioFocus) {
       final onCall = await ref.read(audioServiceProvider).isOnCall();
@@ -971,13 +981,31 @@ class Playback extends _$Playback {
     // Online (Client) songs: make sure the signed stream URL is still
     // valid - it is re-resolved when it expired or was never resolved.
     if (OnlineStreamHook.isOnline(song)) {
-      if (!await OnlineStreamHook.ensureFresh(song)) {
+      final bool fresh = await OnlineStreamHook.ensureFresh(song);
+      if (request != _playRequest) return;
+      if (!fresh) {
         _showErrorSnackBar(
           'Playback failed: Unable to load or play "${song.title}".',
           (l10n) => l10n.playbackFailedCorrupted(song.title),
         );
+        // An online row with no stream (no match, removed video) must not
+        // stop the whole queue: move on to the next one, a few at most in
+        // a row so a queue of dead rows can't spin.
+        if (play &&
+            _unplayableOnlineSkips < 4 &&
+            _currentIndex >= 0 &&
+            _currentIndex + 1 < _playlist.length &&
+            identical(_playlist[_currentIndex], song)) {
+          _unplayableOnlineSkips++;
+          unawaited(skipNext(isManual: false));
+        } else {
+          _unplayableOnlineSkips = 0;
+        }
         return;
       }
+      _unplayableOnlineSkips = 0;
+    } else if (request != _playRequest) {
+      return;
     }
 
     final isUrl =

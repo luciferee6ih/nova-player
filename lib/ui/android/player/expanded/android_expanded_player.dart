@@ -252,16 +252,17 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
     // Beat Glass replaces the classic portrait background (the styled and
     // landscape layouts paint their own over it). Never in the style
     // picker's previews.
-    // NOVA v2 player (default): replaces the portrait body, never in the
-    // style picker's previews.
+    // Player look (Settings): Liquid Glass (default) or the v1 look. The
+    // chosen style (classic, arc, linear, card) always applies; the glass
+    // look of the classic style is the v2 glass player, and arc / linear /
+    // card get glass controls on their own layout. Previews show the same.
+    final bool glassLook = ref.watch(
+      novaFeatureSettingsProvider.select(
+        (s) => s.playerDesign == PlayerDesign.v2,
+      ),
+    );
     final bool v2Player =
-        widget.previewStyle == null &&
-        !landscape &&
-        ref.watch(
-          novaFeatureSettingsProvider.select(
-            (s) => s.playerDesign == PlayerDesign.v2,
-          ),
-        );
+        !landscape && glassLook && layoutStyle == PlayerLayoutStyle.classic;
     final bool beatGlass =
         widget.previewStyle == null &&
         !landscape &&
@@ -454,7 +455,10 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                         1.0,
                       );
                     }
-                    label = localizeNumber(songsRemaining, UiUtils.digitsOf(context));
+                    label = localizeNumber(
+                      songsRemaining,
+                      UiUtils.digitsOf(context),
+                    );
                   }
 
                   iconChild = SleepTimerClock(
@@ -1352,6 +1356,18 @@ class _AndroidExpandedPlayerState extends ConsumerState<AndroidExpandedPlayer>
                 playerRootKey: _playerRootKey,
                 enableSlide: enableSlide,
                 fadeWithSlide: fadeWithSlide,
+                glass: glassLook,
+                onCollapse: widget.previewStyle != null
+                    ? null
+                    : () {
+                        if (enableSlide) {
+                          ref
+                              .read(playerCollapseTriggerProvider.notifier)
+                              .bump();
+                        } else {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
                 onShowLyrics: () => _showLyrics(context),
                 onShowOptions: () => _showMoreOptionsBottomSheet(context, ref),
                 onShowQueue: () => showModalBottomSheet(

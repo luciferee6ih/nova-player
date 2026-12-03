@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/core/providers/navigation_provider.dart';
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
@@ -90,15 +91,20 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Material(
-      color: Colors.white.withValues(alpha: 0.11),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: 42,
-          // The photo sits inside the grey ring, like the icon.
+    // 1.4: a Liquid Glass circle (solid face: these sit in page headers
+    // and list rows, where a backdrop blur per button would cost frames).
+    final button = GlassPressable(
+      onTap: () {
+        AppHaptics.light();
+        onTap();
+      },
+      semanticLabel: tooltip,
+      child: SizedBox.square(
+        dimension: 42,
+        child: LiquidGlass.capsule(
+          shadow: false,
+          quality: GlassQuality.solid,
+          // The photo sits inside the ring, like the icon.
           child: child == null
               ? Icon(icon, color: Colors.white, size: 22)
               : Center(child: child),

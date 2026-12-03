@@ -21,58 +21,27 @@ class _SearchHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // 1.4: glass back button and the iOS 26 glass search field.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 10, 16, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 6),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(LucideIcons.arrowLeftDir, size: 22),
-            color: Colors.white,
+          GlassIconButton(
+            key: const ValueKey('search_back'),
+            icon: Icons.arrow_back_ios_new_rounded,
+            iconSize: 19,
             tooltip: l10n.back,
             onPressed: onBack,
           ),
+          const SizedBox(width: 10),
           Expanded(
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                textInputAction: TextInputAction.search,
-                onChanged: onChanged,
-                onSubmitted: onSubmitted,
-                style: AppFonts.jostStyle(color: Colors.white, fontSize: 15),
-                cursorColor: Theme.of(context).colorScheme.primary,
-                decoration: InputDecoration(
-                  hintText: l10n.searchLibraryHint,
-                  hintStyle: AppFonts.jostStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 15,
-                  ),
-                  prefixIcon: Icon(
-                    LucideIcons.search,
-                    size: 18,
-                    color: Colors.white.withValues(alpha: 0.6),
-                  ),
-                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: controller,
-                    builder: (context, value, _) => value.text.isEmpty
-                        ? const SizedBox.shrink()
-                        : IconButton(
-                            icon: const Icon(LucideIcons.x, size: 18),
-                            color: Colors.white70,
-                            tooltip: l10n.clear,
-                            onPressed: onClear,
-                          ),
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 13),
-                ),
-              ),
+            child: GlassSearchField(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: l10n.searchLibraryHint,
+              onChanged: onChanged,
+              onSubmitted: onSubmitted,
+              onClear: onClear,
             ),
           ),
         ],
@@ -162,7 +131,6 @@ class _KindChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colorScheme = Theme.of(context).colorScheme;
     final kinds = counts.keys.toList();
     return SizedBox(
       height: 46,
@@ -174,15 +142,15 @@ class _KindChips extends StatelessWidget {
         itemBuilder: (context, index) {
           final kind = kinds[index];
           final isSelected = kind == selected;
-          final foreground = isSelected ? colorScheme.onPrimary : Colors.white;
-          return Material(
-            color: isSelected
-                ? colorScheme.primary
-                : Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(18),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: isSelected ? null : () => onSelected(kind),
+          final foreground = isSelected ? Colors.black : Colors.white;
+          // Solid glass chips (no blur: the row scrolls), the selected one
+          // in NOVA green.
+          return GlassPressable(
+            onTap: isSelected ? null : () => onSelected(kind),
+            child: LiquidGlass.capsule(
+              shadow: false,
+              quality: GlassQuality.solid,
+              tint: isSelected ? GlassTokens.accent : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Row(

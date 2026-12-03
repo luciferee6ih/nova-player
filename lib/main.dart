@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:nova_player/features/client/data/spotify_prefs_store.dart';
 import 'package:nova_player/features/client/providers/spotify_connect_providers.dart';
 import 'package:nova_player/features/harmonic/data/harmonic_analysis_service.dart';
@@ -38,6 +40,8 @@ import 'core/services/window/window_geometry_listener.dart';
 import 'core/utils/ui_utils.dart';
 import 'package:nova_player/core/utils/l10n.dart';
 import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
+import 'package:nova_player/core/glass/glass_theme.dart';
 
 final dbInitializerProvider = FutureProvider<void>((ref) async {
   LoggerHelper.write('dbInitializerProvider: Initializing db and settings...');
@@ -219,6 +223,10 @@ void main(List<String> args) async {
     if (AppAmbitReporter.mustStartBeforeUi) reporterInit,
   ]);
   final beforeRunApp = startup.elapsedMilliseconds;
+  // The glass lens shader compiles off the first frame (Impeller only).
+  if (ui.ImageFilter.isShaderFilterSupported) {
+    unawaited(LiquidGlassShader.ensureLoaded());
+  }
 
   if (Platform.isAndroid) {
     // Draw under transparent system bars (Android 15+ forces this anyway);
@@ -342,30 +350,32 @@ class MyApp extends ConsumerWidget {
         title: 'NOVA Player',
         color: Colors.transparent,
         scrollBehavior: const NovaScrollBehavior(),
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: colorScheme,
-          fontFamily: fontFamily,
-          fontFamilyFallback: fontFallback,
-          textTheme: textTheme,
-          // Material 3 defaults snackbars to inverseSurface, a near-white
-          // block on this dark theme. Use a plain near-black instead. Their
-          // bottom inset clears the navbar / music bar (AndroidMainScreen).
-          snackBarTheme: SnackBarThemeData(
-            backgroundColor: Colors.black.withValues(alpha: 0.9),
-            contentTextStyle: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontFamily: fontFamily,
-              fontFamilyFallback: fontFallback,
-            ),
-            actionTextColor: colorScheme.primary,
-            closeIconColor: Colors.white70,
-            behavior: SnackBarBehavior.floating,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        theme: liquidGlassTheme(
+          ThemeData(
+            useMaterial3: true,
+            colorScheme: colorScheme,
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFallback,
+            textTheme: textTheme,
+            // Material 3 defaults snackbars to inverseSurface, a near-white
+            // block on this dark theme. Use a plain near-black instead. Their
+            // bottom inset clears the navbar / music bar (AndroidMainScreen).
+            snackBarTheme: SnackBarThemeData(
+              backgroundColor: Colors.black.withValues(alpha: 0.9),
+              contentTextStyle: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontFamily: fontFamily,
+                fontFamilyFallback: fontFallback,
+              ),
+              actionTextColor: colorScheme.primary,
+              closeIconColor: Colors.white70,
+              behavior: SnackBarBehavior.floating,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
             ),
           ),
         ),

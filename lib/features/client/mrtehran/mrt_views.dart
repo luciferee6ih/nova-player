@@ -4,6 +4,7 @@
 // normal queue with MrTehran's own audio URL.
 
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/glass_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -66,7 +67,7 @@ mixin _MrtPlayState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   String? loadingKey;
 
   Future<void> playList(String key, List<MrtTrack> list, int index) async {
-    if (loadingKey != null) return;
+    if (loadingKey == key) return;
     AppHaptics.light();
     setState(() => loadingKey = key);
     final tracks = [for (final t in list) t.toClientTrack()];
@@ -75,7 +76,7 @@ mixin _MrtPlayState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       list[index].title,
       () => ref.read(clientPlaybackProvider).playTracks(tracks, index),
     );
-    if (mounted) setState(() => loadingKey = null);
+    if (mounted && loadingKey == key) setState(() => loadingKey = null);
   }
 
   Widget trackRow(
@@ -467,6 +468,21 @@ class _MrtArtistScreenState extends ConsumerState<MrtArtistScreen>
             ),
           );
       }
+      if (page.topSongs.isEmpty &&
+          page.albums.isEmpty &&
+          page.singles.isEmpty &&
+          page.playlists.isEmpty &&
+          page.similar.isEmpty) {
+        body.add(
+          SliverToBoxAdapter(
+            key: const ValueKey('mrt_artist_empty'),
+            child: ClientInlineMessage(
+              icon: LucideIcons.music,
+              text: l10n.clientArtistEmpty,
+            ),
+          ),
+        );
+      }
     }
 
     final playable = page?.topSongs ?? const <MrtTrack>[];
@@ -502,16 +518,14 @@ class _MrtArtistScreenState extends ConsumerState<MrtArtistScreen>
                   ),
                 ),
                 PositionedDirectional(
-                  top: top + 4,
-                  start: 8,
-                  child: IconButton(
+                  top: top + 6,
+                  start: 12,
+                  child: GlassIconButton(
                     key: const ValueKey('mrt_artist_back'),
                     tooltip: l10n.back,
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: Colors.white,
-                    ),
+                    icon: Icons.arrow_back_ios_new_rounded,
+                    iconSize: 19,
                   ),
                 ),
                 PositionedDirectional(

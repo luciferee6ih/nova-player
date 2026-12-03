@@ -2,6 +2,7 @@ import 'package:nova_player/core/motion/pause_when_offscreen.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:nova_player/core/utils/motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -311,52 +312,65 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final row = Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            cursorColor: Colors.white,
+            style: AppFonts.settingsStyle(color: Colors.white, fontSize: 16),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: AppFonts.settingsStyle(
+                color: Colors.white.withValues(alpha: 0.1),
+                fontSize: 16,
+              ),
+              border: InputBorder.none,
+              isDense: true,
+            ),
+            onChanged: (_) => onChanged(),
+          ),
+        ),
+        IconButton(
+          onPressed: () {
+            if (controller.text.isEmpty) {
+              focusNode.requestFocus();
+            } else {
+              controller.clear();
+              onChanged();
+            }
+          },
+          icon: controller.text.isEmpty
+              ? SvgPicture.asset(SettingsIcons.search, width: 16, height: 15)
+              : Icon(
+                  LucideIcons.x,
+                  size: 18,
+                  color: Colors.white.withValues(alpha: 0.4),
+                ),
+        ),
+      ],
+    );
+    // 1.4 phones: a glass search capsule (solid face; it scrolls).
+    if (!UiUtils.isDesktop) {
+      return SizedBox(
+        height: 52,
+        child: LiquidGlass.capsule(
+          shadow: false,
+          quality: GlassQuality.solid,
+          padding: const EdgeInsetsDirectional.only(start: 21, end: 8),
+          child: row,
+        ),
+      );
+    }
     return Container(
       height: 55,
       padding: const EdgeInsets.only(left: 21, right: 8),
       decoration: BoxDecoration(
         color: SettingsCardTint.of(context, kSettingsCard),
-        borderRadius: BorderRadius.circular(UiUtils.isDesktop ? 10 : 15),
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              cursorColor: Colors.white,
-              style: AppFonts.settingsStyle(color: Colors.white, fontSize: 16),
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: AppFonts.settingsStyle(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  fontSize: 16,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-              ),
-              onChanged: (_) => onChanged(),
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              if (controller.text.isEmpty) {
-                focusNode.requestFocus();
-              } else {
-                controller.clear();
-                onChanged();
-              }
-            },
-            icon: controller.text.isEmpty
-                ? SvgPicture.asset(SettingsIcons.search, width: 16, height: 15)
-                : Icon(
-                    LucideIcons.x,
-                    size: 18,
-                    color: Colors.white.withValues(alpha: 0.4),
-                  ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }

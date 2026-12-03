@@ -2,6 +2,8 @@ import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/core/utils/desktop_paths.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/glass_components.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -424,21 +426,32 @@ class SettingsHeader extends StatelessWidget {
     return Row(
       children: [
         if (onBack != null) ...[
-          Semantics(
-            button: true,
-            label: material.backButtonTooltip,
-            child: InkWell(
-              onTap: onBack,
-              customBorder: const CircleBorder(),
-              child: SvgPicture.asset(
-                SettingsIcons.backButton,
-                width: 41,
-                height: 40,
-                // Points right in RTL (Persian, Arabic).
-                matchTextDirection: true,
+          if (!UiUtils.isDesktop)
+            // 1.4 phones: the iOS 26 glass back button (the chevron points
+            // right in RTL by itself).
+            GlassIconButton(
+              key: const ValueKey('settings_back'),
+              icon: Icons.arrow_back_ios_new_rounded,
+              iconSize: 19,
+              tooltip: material.backButtonTooltip,
+              onPressed: onBack,
+            )
+          else
+            Semantics(
+              button: true,
+              label: material.backButtonTooltip,
+              child: InkWell(
+                onTap: onBack,
+                customBorder: const CircleBorder(),
+                child: SvgPicture.asset(
+                  SettingsIcons.backButton,
+                  width: 41,
+                  height: 40,
+                  // Points right in RTL (Persian, Arabic).
+                  matchTextDirection: true,
+                ),
               ),
             ),
-          ),
           const SizedBox(width: 14),
         ],
         Expanded(
@@ -469,27 +482,46 @@ class SettingsGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0)
+            const Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: kSettingsDivider,
+            ),
+          child,
+        ],
+      ],
+    );
+    if (!UiUtils.isDesktop) return SettingsGlassCard(child: column);
     return Material(
       color: SettingsCardTint.of(context, kSettingsCard),
-      borderRadius: BorderRadius.circular(UiUtils.isDesktop ? 10 : 15),
+      borderRadius: BorderRadius.circular(10),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0)
-              const Divider(
-                height: 1,
-                indent: 16,
-                endIndent: 16,
-                color: kSettingsDivider,
-              ),
-            child,
-          ],
-        ],
-      ),
+      child: column,
     );
   }
+}
+
+/// 1.4 (phones): an iOS 26 inset grouped section on glass. The solid face
+/// (no backdrop blur: settings pages scroll) with its rim light; tile
+/// ripples still paint on it.
+class SettingsGlassCard extends StatelessWidget {
+  const SettingsGlassCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LiquidGlass(
+    borderRadius: BorderRadius.circular(GlassTokens.radiusCard),
+    shadow: false,
+    quality: GlassQuality.solid,
+    child: Material(type: MaterialType.transparency, child: child),
+  );
 }
 
 /// Icon + title/subtitle + chevron row that opens a settings sub-screen.
@@ -610,16 +642,14 @@ ThemeData settingsTheme(ThemeData base) => base.copyWith(
     thumbColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.disabled)
           ? const Color(0xFF2A2A2A)
-          : s.contains(WidgetState.selected)
-          ? Colors.white
-          : const Color(0xFF3A3A3A),
+          : Colors.white,
     ),
     trackColor: WidgetStateProperty.resolveWith(
       (s) => s.contains(WidgetState.selected)
           ? kNovaGreen.withValues(
               alpha: s.contains(WidgetState.disabled) ? 0.35 : 1,
             )
-          : Colors.white.withValues(alpha: 0.05),
+          : Colors.white.withValues(alpha: 0.16),
     ),
     trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     thumbIcon: const WidgetStatePropertyAll(null),

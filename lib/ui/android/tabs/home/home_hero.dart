@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
 import 'package:nova_player/ui/widgets/common/selected_avatar.dart';
@@ -795,15 +796,14 @@ class _HeaderRow extends ConsumerWidget {
       children: [
         // The design's round ▶▶ button, or the avatar picked in Settings.
         if (avatar == defaultAvatarAsset)
-          Container(
-            width: 42,
-            height: 42,
-            decoration: const BoxDecoration(
-              color: _fill,
-              shape: BoxShape.circle,
+          SizedBox.square(
+            dimension: 42,
+            child: LiquidGlass.capsule(
+              shadow: false,
+              child: Center(
+                child: Semantics(label: 'NOVA Player', child: HomeIcons.logo()),
+              ),
             ),
-            alignment: Alignment.center,
-            child: Semantics(label: 'NOVA Player', child: HomeIcons.logo()),
           )
         else
           const SizedBox(
@@ -814,6 +814,7 @@ class _HeaderRow extends ConsumerWidget {
         HomeRoundButton(
           size: 42,
           color: _fill,
+          frosted: true,
           semanticLabel: l10n.search,
           onTap: onSearch,
           child: HomeIcons.search(),
@@ -822,6 +823,7 @@ class _HeaderRow extends ConsumerWidget {
         HomeRoundButton(
           size: 42,
           color: _fill,
+          frosted: true,
           semanticLabel: l10n.account,
           onTap: onProfile,
           child: headerProfilePhoto(ref, 36) ?? HomeIcons.profile(),

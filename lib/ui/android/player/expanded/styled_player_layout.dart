@@ -1,6 +1,9 @@
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
 import 'dart:async';
+import 'package:nova_player/core/glass/glass_components.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -132,6 +135,14 @@ class StyledPlayerLayout extends ConsumerStatefulWidget {
   final VoidCallback onShowQueue;
   final VoidCallback onShowOptions;
 
+  /// Liquid Glass look (Settings > Player look): a green glass play
+  /// button and a glass collapse button over the art. The layout, art and
+  /// seek bar stay the style's own.
+  final bool glass;
+
+  /// Closes the player (the glass collapse button).
+  final VoidCallback? onCollapse;
+
   const StyledPlayerLayout({
     super.key,
     required this.style,
@@ -142,6 +153,8 @@ class StyledPlayerLayout extends ConsumerStatefulWidget {
     required this.onShowLyrics,
     required this.onShowQueue,
     required this.onShowOptions,
+    this.glass = false,
+    this.onCollapse,
   });
 
   @override
@@ -241,6 +254,27 @@ class _StyledPlayerLayoutState extends ConsumerState<StyledPlayerLayout>
                 ),
               ),
             ),
+
+            if (widget.glass && widget.onCollapse != null)
+              PositionedDirectional(
+                top: MediaQuery.paddingOf(context).top + 8,
+                start: 14,
+                child: fade(
+                  GlassIconButton(
+                    key: const ValueKey('styled_player_collapse'),
+                    icon: LucideIcons.chevronDown,
+                    iconSize: 24,
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    onPressed: () {
+                      AppHaptics.light();
+                      widget.onCollapse!();
+                    },
+                  ),
+                  FluidSectionMotion.topBar,
+                ),
+              ),
 
             // Lyrics block, or the big title when the song has none.
             Positioned(
@@ -374,7 +408,10 @@ class _StyledPlayerLayoutState extends ConsumerState<StyledPlayerLayout>
             centeredAt(
               cx,
               spec.playFromBottom,
-              fade(_PlayPauseButton(scale: s), FluidSectionMotion.transportRow),
+              fade(
+                _PlayPauseButton(scale: s, glass: widget.glass),
+                FluidSectionMotion.transportRow,
+              ),
             ),
             centeredAt(
               cx,
@@ -944,7 +981,10 @@ class _IconTapState extends State<_IconTap> {
 
 class _PlayPauseButton extends ConsumerWidget {
   final double scale;
-  const _PlayPauseButton({required this.scale});
+
+  /// Drawn on a green Liquid Glass circle with a black glyph.
+  final bool glass;
+  const _PlayPauseButton({required this.scale, this.glass = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -962,6 +1002,16 @@ class _PlayPauseButton extends ConsumerWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          if (glass)
+            SizedBox.square(
+              key: const ValueKey('styled_glass_play'),
+              dimension: 58 * scale,
+              child: LiquidGlass.capsule(
+                tint: GlassTokens.accent,
+                shadow: false,
+                child: const SizedBox.expand(),
+              ),
+            ),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
             transitionBuilder: (child, a) => ScaleTransition(
@@ -973,6 +1023,9 @@ class _PlayPauseButton extends ConsumerWidget {
               key: ValueKey(isPlaying),
               width: 19 * scale,
               height: 22 * scale,
+              colorFilter: glass
+                  ? const ColorFilter.mode(Colors.black, BlendMode.srcIn)
+                  : null,
             ),
           ),
           if (isBuffering)
@@ -2673,14 +2726,8 @@ class _LandscapeArcSeekBarState extends ConsumerState<_LandscapeArcSeekBar>
               ),
             ),
           ),
-          label(
-            UiUtils.clock(context, shown),
-            const Offset(107.5, 154.5),
-          ),
-          label(
-            UiUtils.clock(context, duration),
-            const Offset(106, -166.5),
-          ),
+          label(UiUtils.clock(context, shown), const Offset(107.5, 154.5)),
+          label(UiUtils.clock(context, duration), const Offset(106, -166.5)),
         ],
       ),
     );

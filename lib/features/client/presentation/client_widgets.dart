@@ -2,6 +2,7 @@
 // the playable track row.
 
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:nova_player/core/theme/app_fonts.dart';
 import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/core/utils/ui_utils.dart';
@@ -38,61 +39,67 @@ class ClientSourceSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // 1.4: a glass segmented track (solid face: it scrolls with the page)
+    // with the selected source in NOVA green.
+    return SizedBox(
       height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: const ShapeDecoration(
-        color: kClientSurface,
-        shape: StadiumBorder(side: BorderSide(color: Color(0x14FFFFFF))),
-      ),
-      child: Row(
-        children: [
-          for (int i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == selected,
-                child: GestureDetector(
-                  key: ValueKey('client_source_$i'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelected(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: i == selected ? kClientGreen : Colors.transparent,
-                    ),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icons[i],
-                          size: 16,
-                          color: i == selected ? Colors.black : Colors.white70,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            labels[i],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppFonts.jostStyle(
-                              color: i == selected
-                                  ? Colors.black
-                                  : Colors.white70,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+      child: LiquidGlass.capsule(
+        shadow: false,
+        quality: GlassQuality.solid,
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (int i = 0; i < labels.length; i++)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  child: GestureDetector(
+                    key: ValueKey('client_source_$i'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelected(i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      decoration: ShapeDecoration(
+                        shape: const StadiumBorder(),
+                        color: i == selected
+                            ? kClientGreen
+                            : Colors.transparent,
+                      ),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icons[i],
+                            size: 16,
+                            color: i == selected
+                                ? Colors.black
+                                : Colors.white70,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.jostStyle(
+                                color: i == selected
+                                    ? Colors.black
+                                    : Colors.white70,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -118,23 +125,14 @@ class ClientChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
+      // 1.4: solid glass chip (it scrolls), the selected one NOVA green.
+      child: GlassPressable(
         onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Container(
+        child: LiquidGlass.capsule(
+          shadow: false,
+          quality: GlassQuality.solid,
+          tint: selected ? kClientGreen : null,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: ShapeDecoration(
-            color: selected
-                ? kClientGreen.withValues(alpha: 0.16)
-                : kClientSurface,
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: selected
-                    ? kClientGreen
-                    : Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -142,14 +140,14 @@ class ClientChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 15,
-                  color: selected ? kClientGreen : Colors.white70,
+                  color: selected ? Colors.black : Colors.white70,
                 ),
                 const SizedBox(width: 6),
               ],
               Text(
                 label,
                 style: AppFonts.jostStyle(
-                  color: selected ? kClientGreen : Colors.white,
+                  color: selected ? Colors.black : Colors.white,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),

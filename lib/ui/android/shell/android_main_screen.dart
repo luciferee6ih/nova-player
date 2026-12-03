@@ -1,5 +1,6 @@
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'floating_glass_navbar.dart';
+import 'liquid_tab_bar.dart';
 import 'pill_navbar.dart';
 import 'client_navbar.dart';
 import 'package:nova_player/features/client/providers/client_nav_provider.dart';
@@ -111,6 +112,31 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
   bool _permissionsGranted = true;
 
   bool _navAtRoot = true;
+
+  /// Whether the Liquid Glass tab bar is shrunk (the page scrolled down).
+  final ValueNotifier<bool> _tabBarCollapsed = ValueNotifier(false);
+
+  /// Shrinks the tab bar while a page scrolls down and grows it back on the
+  /// way up or near the top (iOS 26). Vertical lists only; never rebuilds
+  /// the shell.
+  bool _onPageScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is ScrollUpdateNotification) {
+      final double delta = n.scrollDelta ?? 0;
+      final double pixels = n.metrics.pixels;
+      if (pixels <= n.metrics.minScrollExtent + 24) {
+        _tabBarCollapsed.value = false;
+      } else if (n.dragDetails != null || delta.abs() > 0.5) {
+        if (delta > 4 && pixels > 80) {
+          _tabBarCollapsed.value = true;
+        } else if (delta < -6) {
+          _tabBarCollapsed.value = false;
+        }
+      }
+    }
+    return false;
+  }
+
   late final _NavDepthObserver _navDepthObserver;
 
   void _setNavAtRoot(bool atRoot) {
@@ -249,6 +275,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tabFadeController.dispose();
+    _tabBarCollapsed.dispose();
     super.dispose();
   }
 
@@ -497,6 +524,7 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     );
     final bool glassNavbar = navbarStyle == NavbarStyle.floatingGlass;
     final bool pillNavbar = navbarStyle == NavbarStyle.pill;
+    final bool liquidNavbar = navbarStyle == NavbarStyle.liquid;
     // In the Client section the second (Client) bar replaces the offline
     // bar, whatever the offline bar's style; it has the pill's sizes.
     final bool clientMode = rootItem == NavItem.client;
@@ -507,8 +535,9 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
       reduceEffects: reduceEffects,
     );
     // The floating bars leave the page visible around them.
-    final bool floatingNavbar = glassNavbar || pillNavbar || clientMode;
-    final double navbarHeight = clientMode
+    final bool floatingNavbar =
+        glassNavbar || pillNavbar || liquidNavbar || clientMode;
+    final double navbarHeight = (clientMode || liquidNavbar)
         ? PillNavbarMetrics.totalHeight(
             compact: isShortWindow,
             systemBottom: MediaQuery.of(context).padding.bottom,
@@ -541,7 +570,17 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
 
     // Built once per real change; the slots below only move/fade it. Every
     // style has the Client tab, so Client is always reachable.
-    final Widget offlineNavbar = pillNavbar
+    final Widget offlineNavbar = liquidNavbar
+        ? LiquidTabBar.offline(
+            key: const ValueKey('liquid_navbar'),
+            l10n: l10n,
+            order: tabOrder,
+            currentIndex: navIndex,
+            onTap: onNavTap,
+            onSearch: onSearch,
+            collapsed: _tabBarCollapsed,
+          )
+        : pillNavbar
         ? PillNavbar(
             key: const ValueKey('pill_navbar'),
             currentIndex: navIndex,
@@ -572,14 +611,25 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
       offlineBar: offlineNavbar,
       // Only this Consumer rebuilds when the Client page changes.
       clientBar: Consumer(
-        builder: (context, ref, _) => ClientNavbar(
-          key: const ValueKey('client_navbar'),
-          current: ref.watch(clientTabProvider),
-          onTap: (tab) => ref.read(clientTabProvider.notifier).set(tab),
-          onBack: () => ref.read(appNavigationProvider.notifier).leaveClient(),
-          reduceEffects: reduceEffects,
-          look: barLook,
-        ),
+        builder: (context, ref, _) => liquidNavbar
+            ? LiquidTabBar.client(
+                key: const ValueKey('client_navbar'),
+                l10n: l10n,
+                current: ref.watch(clientTabProvider),
+                onTap: (tab) => ref.read(clientTabProvider.notifier).set(tab),
+                onBack: () =>
+                    ref.read(appNavigationProvider.notifier).leaveClient(),
+                collapsed: _tabBarCollapsed,
+              )
+            : ClientNavbar(
+                key: const ValueKey('client_navbar'),
+                current: ref.watch(clientTabProvider),
+                onTap: (tab) => ref.read(clientTabProvider.notifier).set(tab),
+                onBack: () =>
+                    ref.read(appNavigationProvider.notifier).leaveClient(),
+                reduceEffects: reduceEffects,
+                look: barLook,
+              ),
       ),
     );
 
@@ -804,29 +854,32 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                     child: _HiddenUnderFluidPlayer(
                       progress: expandProgress,
                       enabled: settings.enableSlideGesture,
-                      child: Navigator(
-                        key: navigatorKey,
-                        observers: [_navDepthObserver],
-                        onGenerateRoute: (settings) {
-                          return PageRouteBuilder(
-                            pageBuilder:
-                                (context, animation, secondaryAnimation) =>
-                                    _buildTabStack(),
-                            // The tab stack gets the same covered/uncovered parallax
-                            // as pushed pages, so popping back to it eases it in
-                            // instead of snapping it on in the last frame.
-                            transitionsBuilder:
-                                (
-                                  context,
-                                  animation,
-                                  secondaryAnimation,
-                                  child,
-                                ) => _coveredTransition(
-                                  secondaryAnimation,
-                                  child,
-                                ),
-                          );
-                        },
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onPageScroll,
+                        child: Navigator(
+                          key: navigatorKey,
+                          observers: [_navDepthObserver],
+                          onGenerateRoute: (settings) {
+                            return PageRouteBuilder(
+                              pageBuilder:
+                                  (context, animation, secondaryAnimation) =>
+                                      _buildTabStack(),
+                              // The tab stack gets the same covered/uncovered parallax
+                              // as pushed pages, so popping back to it eases it in
+                              // instead of snapping it on in the last frame.
+                              transitionsBuilder:
+                                  (
+                                    context,
+                                    animation,
+                                    secondaryAnimation,
+                                    child,
+                                  ) => _coveredTransition(
+                                    secondaryAnimation,
+                                    child,
+                                  ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

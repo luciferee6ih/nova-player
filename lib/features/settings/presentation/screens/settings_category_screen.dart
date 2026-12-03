@@ -124,10 +124,12 @@ class SettingsCategoryScreen extends ConsumerWidget {
           tiles: [
             if (Platform.isAndroid) const HighRefreshRateTile(),
             if (!UiUtils.isDesktop) ...[
+              const GlassModeTile(),
               const NavbarStyleTile(),
               const GlassBarsTile(),
               const NavCustomizeTile(),
               const PlayerDesignTile(),
+              const GlassMiniPlayerTile(),
               const ReduceEffectsTile(),
             ],
             const GroupArtistByAlbumTile(),
@@ -168,9 +170,11 @@ class SettingsCategoryScreen extends ConsumerWidget {
       ];
       collapsed = {l10n.themeGroupFonts, l10n.sectionHomeRows};
     } else if (categoryId == 'now_playing') {
-      // The v2 player (phones) draws its own layout and background.
+      // The glass look of the Classic style is the v2 glass player
+      // (phones), which draws its own layout and background.
       final v2Player =
           !UiUtils.isDesktop &&
+          (settings.playerStyle.isEmpty || settings.playerStyle == 'classic') &&
           ref.watch(
             novaFeatureSettingsProvider.select(
               (s) => s.playerDesign == PlayerDesign.v2,
@@ -621,6 +625,7 @@ const _androidOnlyTiles = <Type>{
   GlassBarsTile,
   ClassicPlayerNoteTile,
   PlayerDesignTile,
+  GlassMiniPlayerTile,
   ReduceEffectsTile,
   PlayerBackgroundStyleTile,
   StatusBarBlurTile,
@@ -756,6 +761,14 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!UiUtils.isDesktop) {
+      return SettingsGlassCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      );
+    }
     // Material (not a decorated Container) so tile ripples paint on the card.
     return Material(
       color: SettingsCardTint.of(context, kSettingsCard),

@@ -21,7 +21,11 @@ enum PlayerBackgroundStyle {
 
 /// The bottom navigation bar on phones.
 enum NavbarStyle {
-  /// NOVA v2 default: a solid dark pill (BitChord style) with a green
+  /// NOVA 1.4 default: the iOS 26 style floating Liquid Glass tab bar that
+  /// shrinks on scroll (drawn solid when glass is off or effects reduced).
+  liquid,
+
+  /// NOVA v2: a solid dark pill (BitChord style) with a green
   /// selected tab and a round Search button. Costs no blur at all.
   pill,
 
@@ -33,7 +37,28 @@ enum NavbarStyle {
 
   static NavbarStyle fromName(Object? name) => NavbarStyle.values.firstWhere(
     (s) => s.name == name,
-    orElse: () => NavbarStyle.pill,
+    orElse: () => NavbarStyle.liquid,
+  );
+}
+
+/// How Liquid Glass is drawn (Settings > Appearance > Glass).
+enum GlassMode {
+  /// Refraction lens on capable phones, lighter blur on slower ones, solid
+  /// when the user turned Reduce effects on.
+  auto,
+
+  /// Always the refraction lens (falls back to blur where unsupported).
+  lens,
+
+  /// Frosted blur only.
+  blur,
+
+  /// No see-through glass at all.
+  solid;
+
+  static GlassMode fromName(Object? name) => GlassMode.values.firstWhere(
+    (s) => s.name == name,
+    orElse: () => GlassMode.auto,
   );
 }
 
@@ -62,9 +87,19 @@ class NovaFeatureSettings {
     this.playerBackgroundStyle = PlayerBackgroundStyle.standard,
     this.reduceEffects,
     this.harmonicQueue = false,
-    this.navbarStyle = NavbarStyle.pill,
+    this.navbarStyle = NavbarStyle.liquid,
     this.playerDesign = PlayerDesign.v2,
+    this.glassMode = GlassMode.auto,
+    this.glassMiniPlayer = true,
   });
+
+  /// The mini player as a Liquid Glass capsule (1.4 default). Off: the
+  /// v1.3 bar, frosted only when "Frosted music bar" is on (or with the
+  /// dynamic theme's blur).
+  final bool glassMiniPlayer;
+
+  /// How glass surfaces are drawn.
+  final GlassMode glassMode;
 
   /// The style the user picked. Read [effectiveNavbarStyle] to draw it.
   final NavbarStyle navbarStyle;
@@ -99,6 +134,8 @@ class NovaFeatureSettings {
     bool? harmonicQueue,
     NavbarStyle? navbarStyle,
     PlayerDesign? playerDesign,
+    GlassMode? glassMode,
+    bool? glassMiniPlayer,
   }) => NovaFeatureSettings(
     playerBackgroundStyle: playerBackgroundStyle ?? this.playerBackgroundStyle,
     reduceEffects: identical(reduceEffects, _keep)
@@ -107,16 +144,20 @@ class NovaFeatureSettings {
     harmonicQueue: harmonicQueue ?? this.harmonicQueue,
     navbarStyle: navbarStyle ?? this.navbarStyle,
     playerDesign: playerDesign ?? this.playerDesign,
+    glassMode: glassMode ?? this.glassMode,
+    glassMiniPlayer: glassMiniPlayer ?? this.glassMiniPlayer,
   );
 
   Map<String, dynamic> toJson() => {
     'playerBackgroundStyle': playerBackgroundStyle.name,
     'reduceEffects': reduceEffects,
     'harmonicQueue': harmonicQueue,
-    // A new key: v1 stored 'navbarStyle' (glass by default), and v2 starts
-    // everyone on the pill bar.
-    'navbarStyleV2': navbarStyle.name,
+    // A new key each redesign: v1 stored 'navbarStyle', v2 'navbarStyleV2'
+    // (pill); 1.4 starts everyone on the Liquid Glass tab bar.
+    'navbarStyleV3': navbarStyle.name,
     'playerDesign': playerDesign.name,
+    'glassMode': glassMode.name,
+    'glassMiniPlayer': glassMiniPlayer,
   };
 
   factory NovaFeatureSettings.fromJson(Map<String, dynamic> json) =>
@@ -126,8 +167,18 @@ class NovaFeatureSettings {
         ),
         reduceEffects: json['reduceEffects'] as bool?,
         harmonicQueue: json['harmonicQueue'] as bool? ?? false,
-        navbarStyle: NavbarStyle.fromName(json['navbarStyleV2']),
+        // A bar the user picked on 1.2/1.3 other than that version's
+        // default pill is kept; the pill moves to the Liquid Glass bar.
+        navbarStyle: json['navbarStyleV3'] != null
+            ? NavbarStyle.fromName(json['navbarStyleV3'])
+            : switch (json['navbarStyleV2']) {
+                'floatingGlass' => NavbarStyle.floatingGlass,
+                'classic' => NavbarStyle.classic,
+                _ => NavbarStyle.liquid,
+              },
         playerDesign: PlayerDesign.fromName(json['playerDesign']),
+        glassMode: GlassMode.fromName(json['glassMode']),
+        glassMiniPlayer: json['glassMiniPlayer'] as bool? ?? true,
       );
 
   @override
@@ -137,7 +188,9 @@ class NovaFeatureSettings {
       other.reduceEffects == reduceEffects &&
       other.harmonicQueue == harmonicQueue &&
       other.navbarStyle == navbarStyle &&
-      other.playerDesign == playerDesign;
+      other.playerDesign == playerDesign &&
+      other.glassMode == glassMode &&
+      other.glassMiniPlayer == glassMiniPlayer;
 
   @override
   int get hashCode => Object.hash(
@@ -146,6 +199,8 @@ class NovaFeatureSettings {
     harmonicQueue,
     navbarStyle,
     playerDesign,
+    glassMode,
+    glassMiniPlayer,
   );
 }
 
@@ -191,6 +246,12 @@ class NovaFeatureSettingsNotifier extends Notifier<NovaFeatureSettings> {
 
   Future<void> setPlayerDesign(PlayerDesign design) =>
       _update((s) => s.copyWith(playerDesign: design));
+
+  Future<void> setGlassMode(GlassMode mode) =>
+      _update((s) => s.copyWith(glassMode: mode));
+
+  Future<void> setGlassMiniPlayer(bool value) =>
+      _update((s) => s.copyWith(glassMiniPlayer: value));
 
   Future<void> setHarmonicQueue(bool value) =>
       _update((s) => s.copyWith(harmonicQueue: value));

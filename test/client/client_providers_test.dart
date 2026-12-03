@@ -24,6 +24,17 @@ ClientTrack spTrack(String title, String id, {int secs = 200}) => ClientTrack(
 );
 
 class FakeYtm implements YtmCatalogSource {
+  /// Continuation pages by token (playlist paging tests).
+  final pages = <String, ClientPlaylist>{};
+  ClientPlaylist? firstPage;
+
+  @override
+  Future<ClientPlaylist> playlistContinuation(String token) async {
+    final page = pages[token];
+    if (page == null) throw Exception('no page $token');
+    return page;
+  }
+
   final searches = <String>[];
   final moodCalls = <ClientMood>[];
   bool failSearch = false;
@@ -74,7 +85,8 @@ class FakeYtm implements YtmCatalogSource {
   @override
   Future<ClientAlbum> album(String id) => throw UnimplementedError();
   @override
-  Future<ClientPlaylist> playlist(String id) => throw UnimplementedError();
+  Future<ClientPlaylist> playlist(String id) async =>
+      firstPage ?? (throw UnimplementedError());
   @override
   Future<ClientArtist> artist(String id) => throw UnimplementedError();
 }
@@ -132,6 +144,65 @@ Future<void> settle(ProviderContainer c) async {
 }
 
 void main() {
+  group('playlist paging', () {
+    ClientTrack t(String id) => ytTrack('T$id', 'vid$id');
+    ClientPlaylist page(List<String> ids, {String? next}) => ClientPlaylist(
+      title: 'P',
+      tracks: [for (final id in ids) t(id)],
+      continuation: next,
+      source: ClientSource.ytm,
+    );
+    CatalogRepository repoFor(FakeYtm ytm) => CatalogRepository(
+      ytm: ytm,
+      matcher: TrackMatcher(searchSongs: (_) async => const []),
+    );
+
+    test('follows every page and drops rows repeated across pages', () async {
+      final ytm = FakeYtm()
+        ..firstPage = page(['1', '2'], next: 'p2')
+        ..pages['p2'] = page(['2', '3'], next: 'p3')
+        ..pages['p3'] = page(['4']);
+      final all = await repoFor(ytm).playlistAllTracks('VLx');
+      expect(all.map((t) => t.ytVideoId), ['vid1', 'vid2', 'vid3', 'vid4']);
+    });
+
+    test('a failing later page keeps what was loaded', () async {
+      final ytm = FakeYtm()..firstPage = page(['1', '2'], next: 'missing');
+      final all = await repoFor(ytm).playlistAllTracks('VLx');
+      expect(all, hasLength(2));
+    });
+
+    test('stops when the page is closed (cancelled)', () async {
+      final ytm = FakeYtm()
+        ..firstPage = page(['1'], next: 'p2')
+        ..pages['p2'] = page(['2'], next: 'p3')
+        ..pages['p3'] = page(['3']);
+      final all = await repoFor(
+        ytm,
+      ).playlistAllTracks('VLx', cancelled: () => true);
+      expect(all.map((t) => t.ytVideoId), ['vid1']);
+    });
+
+    test(
+      'a token that repeats or a page with nothing new ends paging',
+      () async {
+        final ytm = FakeYtm()
+          ..firstPage = page(['1'], next: 'loop')
+          ..pages['loop'] = page(['1'], next: 'loop');
+        final all = await repoFor(ytm).playlistAllTracks('VLx');
+        expect(all, hasLength(1));
+      },
+    );
+
+    test('caps very long playlists', () async {
+      final ytm = FakeYtm()
+        ..firstPage = page([for (var i = 0; i < 100; i++) '$i'], next: 'p2')
+        ..pages['p2'] = page([for (var i = 100; i < 200; i++) '$i']);
+      final all = await repoFor(ytm).playlistAllTracks('VLx', maxTracks: 150);
+      expect(all, hasLength(150));
+    });
+  });
+
   test('search is debounced: rapid typing triggers one request', () async {
     final ytm = FakeYtm();
     final c = makeContainer(ytm: ytm);

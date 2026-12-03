@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.dart';
 
 import 'package:nova_player/core/utils/song_metadata.dart';
@@ -508,12 +509,28 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     // the panel's top edge ~500dp up the screen. The clip also limits hit
     // testing to the panel, so the transparent rest of the layer never
     // swallows touches meant for the screen behind it.
-    final bool isBlurActive = useBlur
-        ? !settings.disableBlur
-        : settings.frostedMusicBar;
-    final Color minimizedBgColor = isBlurActive
-        ? Colors.white.withValues(alpha: 0.05)
-        : Theme.of(context).colorScheme.surfaceContainer;
+    // 1.4: the mini player is a Liquid Glass capsule; Settings > Liquid
+    // Glass decides how it is drawn (Solid: no backdrop blur at all).
+    // Off (Settings > Liquid Glass mini player): the v1.3 bar, frosted
+    // per "Frosted music bar" / the dynamic theme's blur.
+    final bool glassMini = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.glassMiniPlayer),
+    );
+    final GlassQuality glassQuality = ref.watch(glassQualityProvider);
+    final GlassColors glassColors = GlassColors.of(context);
+    final bool isBlurActive = glassMini
+        ? glassQuality.seesThrough
+        : (useBlur ? !settings.disableBlur : settings.frostedMusicBar);
+    final double glassSigma = !glassMini
+        ? 3.0
+        : glassQuality == GlassQuality.lite
+        ? GlassTokens.blurSigmaLite
+        : GlassTokens.blurSigma;
+    final Color minimizedBgColor = glassMini
+        ? (isBlurActive ? glassColors.tint : glassColors.solid)
+        : (isBlurActive
+              ? Colors.white.withValues(alpha: 0.05)
+              : Theme.of(context).colorScheme.surfaceContainer);
     final Size windowSize = MediaQuery.sizeOf(context);
     final double musicDarkness = settings.musicDarkness.isNaN
         ? 0.62
@@ -952,7 +969,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                             borderRadius: BorderRadius.circular(cornerRadius),
                             border: Border.all(
                               color: Colors.white.withValues(
-                                alpha: 0.05 * (1.0 - p),
+                                alpha: p < 0.02 ? 0 : 0.05 * (1.0 - p),
                               ),
                               width: 1.2,
                             ),
@@ -1003,12 +1020,34 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                       if (!isBlurActive) return fill;
                                       return BackdropFilter(
                                         filter: ImageFilter.blur(
-                                          sigmaX: 3.0 * (1.0 - p),
-                                          sigmaY: 3.0 * (1.0 - p),
+                                          sigmaX: glassSigma * (1.0 - p),
+                                          sigmaY: glassSigma * (1.0 - p),
                                         ),
                                         child: fill,
                                       );
                                     }(),
+                                  ),
+
+                                // 1b. Liquid Glass rim light and sheen of the
+                                // resting capsule (painted once, cached; gone
+                                // as soon as the panel moves).
+                                if (glassMini && p < 0.02)
+                                  Positioned.fromRect(
+                                    key: const ValueKey('fluid_glass_rim'),
+                                    rect: panel,
+                                    child: IgnorePointer(
+                                      child: RepaintBoundary(
+                                        child: CustomPaint(
+                                          painter: GlassFacePainter(
+                                            borderRadius: BorderRadius.circular(
+                                              cornerRadius,
+                                            ),
+                                            colors: glassColors,
+                                            tinted: false,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
 
                                 // 2. Expanded background, pinned to the screen. Laid out

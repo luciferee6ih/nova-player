@@ -622,7 +622,8 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 200));
     await _settle(tester);
     expect(pill, findsOneWidget);
-    expect(find.text('نوا ۲'), findsOneWidget);
+    expect(find.text('ظاهر پخش‌کننده'), findsOneWidget);
+    expect(find.text('شیشه مایع'), findsWidgets);
     await _save(tester, boundary, 'v2_settings_appearance_fa.png');
   });
 }

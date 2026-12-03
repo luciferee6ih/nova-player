@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // v2: pill bar settings, trending parsing, Top-of-the-week tracks and the
 // online queue (stream URLs resolved lazily and refreshed when stale).
 
@@ -19,9 +21,14 @@ class _Resolver implements AudioStreamResolver {
   final List<String> calls = [];
   int _n = 0;
 
+  /// Videos whose resolution waits for this (slow network).
+  final Map<String, Future<void>> gates = {};
+
   @override
   Future<ResolvedStream> resolve(String videoId, AudioQuality quality) async {
     calls.add(videoId);
+    final gate = gates[videoId];
+    if (gate != null) await gate;
     _n++;
     return ResolvedStream(
       videoId: videoId,
@@ -81,15 +88,32 @@ void main() {
       );
     });
 
-    test('a v1 stored glass choice does not carry over to v2', () {
-      final s = NovaFeatureSettings.fromJson({'navbarStyle': 'floatingGlass'});
-      expect(s.navbarStyle, NavbarStyle.pill);
-      expect(s.playerDesign, PlayerDesign.v2);
-      final classic = NovaFeatureSettings.fromJson(
-        const NovaFeatureSettings(playerDesign: PlayerDesign.classic).toJson(),
-      );
-      expect(classic.playerDesign, PlayerDesign.classic);
-    });
+    test(
+      'older stored bar choices do not carry over to 1.4 (Liquid Glass)',
+      () {
+        final s = NovaFeatureSettings.fromJson({
+          'navbarStyle': 'floatingGlass',
+        });
+        expect(s.navbarStyle, NavbarStyle.liquid);
+        expect(
+          NovaFeatureSettings.fromJson({'navbarStyleV2': 'pill'}).navbarStyle,
+          NavbarStyle.liquid,
+        );
+        expect(
+          NovaFeatureSettings.fromJson(
+            const NovaFeatureSettings(navbarStyle: NavbarStyle.pill).toJson(),
+          ).navbarStyle,
+          NavbarStyle.pill,
+        );
+        expect(s.playerDesign, PlayerDesign.v2);
+        final classic = NovaFeatureSettings.fromJson(
+          const NovaFeatureSettings(
+            playerDesign: PlayerDesign.classic,
+          ).toJson(),
+        );
+        expect(classic.playerDesign, PlayerDesign.classic);
+      },
+    );
   });
 
   test('trending list: sorted by rank, malformed rows skipped', () {
@@ -176,6 +200,26 @@ void main() {
       expect(await OnlineStreamHook.ensureFresh(queue[1], force: true), isTrue);
       expect(queue[1].path, isNot(before));
     });
+
+    test(
+      'a slow earlier tap never replaces a newer one (wrong song bug)',
+      () async {
+        final slow = Completer<void>();
+        resolver.gates['a'] = slow.future;
+        final client = container.read(clientPlaybackProvider);
+        final first = client.playTracks([_yt('a', 'A'), _yt('b', 'B')], 0);
+        // The user taps another row while A is still resolving.
+        final second = await client.playTracks([
+          _yt('c', 'C'),
+          _yt('d', 'D'),
+        ], 0);
+        expect(second, ClientPlayResult.played);
+        slow.complete();
+        expect(await first, ClientPlayResult.superseded);
+        // The queue is the newer one.
+        expect(playback.queue!.map(OnlineStreamHook.videoIdOf), ['c', 'd']);
+      },
+    );
 
     test('local Top-of-the-week entries stay local files', () async {
       final local = Song()

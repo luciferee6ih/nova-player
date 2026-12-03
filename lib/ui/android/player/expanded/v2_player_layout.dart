@@ -12,6 +12,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nova_player/core/glass/glass_components.dart';
+import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/providers/player_expand_provider.dart';
 import 'package:nova_player/core/services/audio/online_stream_hook.dart';
@@ -39,6 +41,7 @@ import 'package:nova_player/ui/widgets/player/beat_glass/beat_glass_background.d
 import 'quality_details_sheet.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 
+import 'player_style_picker.dart';
 import 'position_reporter.dart';
 
 /// NOVA v2 green.
@@ -166,7 +169,12 @@ class _V2PlayerLayoutState extends ConsumerState<V2PlayerLayout> {
                             .set(rect),
                         child: GestureDetector(
                           onTap: widget.onShowLyrics,
-                          child: _Artwork(song: song, size: artSize),
+                          // Hold ~3 s on the art: the player style picker
+                          // (as on the classic and styled players).
+                          child: HoldForPlayerStyles(
+                            onLongPress: widget.onShowOptions,
+                            child: _Artwork(song: song, size: artSize),
+                          ),
                         ),
                       ),
                     ),
@@ -326,56 +334,53 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // iOS 26: glass buttons floating over the art, a grabber in the middle.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
       child: Row(
         children: [
-          IconButton(
+          GlassIconButton(
             key: const ValueKey('v2_player_collapse'),
             tooltip: collapseTooltip,
             onPressed: onCollapse,
-            icon: const Icon(
-              LucideIcons.chevronDown,
-              color: Colors.white,
-              size: 28,
-            ),
+            icon: LucideIcons.chevronDown,
+            iconSize: 24,
           ),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Container(
+                  width: 38,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Text(
-                  title,
+                  subtitle ?? title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppFonts.jostStyle(
-                    color: Colors.white,
-                    fontSize: 14,
+                    color: subtitle != null
+                        ? kV2Green
+                        : Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
+                    letterSpacing: 0.3,
                   ),
                 ),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    style: AppFonts.jostStyle(
-                      color: kV2Green,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
               ],
             ),
           ),
-          IconButton(
+          GlassIconButton(
             key: const ValueKey('v2_player_more'),
             tooltip: moreTooltip,
             onPressed: onMore,
-            icon: const Icon(
-              LucideIcons.ellipsis,
-              color: Colors.white,
-              size: 26,
-            ),
+            icon: LucideIcons.ellipsis,
+            iconSize: 22,
           ),
         ],
       ),
@@ -398,12 +403,15 @@ class _Artwork extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(UiUtils.artCorner(14)),
+          borderRadius: BorderRadius.circular(UiUtils.artCorner(22)),
+          // A soft, wide shade under the art (a tight dark one read as a
+          // hard edge on bright covers).
           boxShadow: const [
             BoxShadow(
-              color: Color(0x59000000),
-              blurRadius: 32,
-              offset: Offset(0, 10),
+              color: Color(0x38000000),
+              blurRadius: 56,
+              spreadRadius: -14,
+              offset: Offset(0, 22),
             ),
           ],
         ),
@@ -415,7 +423,7 @@ class _Artwork extends StatelessWidget {
           height: size,
           cacheWidth: cache,
           cacheHeight: cache,
-          borderRadius: BorderRadius.circular(UiUtils.artCorner(14)),
+          borderRadius: BorderRadius.circular(UiUtils.artCorner(22)),
         ),
       ),
     );
@@ -460,17 +468,38 @@ class _TitleRow extends ConsumerWidget {
             ],
           ),
         ),
-        WeeklyStarButton(
-          key: ValueKey(('v2_star', song.path)),
-          track: v2StarTrackFor(song),
-          size: 26,
-          dimension: 48,
-          idleColor: Colors.white.withValues(alpha: 0.8),
+        _GlassCircle(
+          child: WeeklyStarButton(
+            key: ValueKey(('v2_star', song.path)),
+            track: v2StarTrackFor(song),
+            size: 22,
+            dimension: 44,
+            idleColor: Colors.white.withValues(alpha: 0.85),
+          ),
         ),
-        if (!OnlineStreamHook.isOnline(song)) _FavoriteToggle(song: song),
+        if (!OnlineStreamHook.isOnline(song)) ...[
+          const SizedBox(width: 10),
+          _GlassCircle(child: _FavoriteToggle(song: song)),
+        ],
       ],
     );
   }
+}
+
+/// A 44 px Liquid Glass circle behind a player action.
+class _GlassCircle extends StatelessWidget {
+  const _GlassCircle({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 44,
+    child: LiquidGlass(
+      borderRadius: BorderRadius.circular(22),
+      shadow: false,
+      child: Center(child: child),
+    ),
+  );
 }
 
 /// Heart for library songs (online songs are not in the database).
@@ -548,7 +577,6 @@ class _V2SeekBarState extends ConsumerState<_V2SeekBar> {
               builder: (context, box) {
                 double at(Offset p) => (p.dx / box.maxWidth).clamp(0.0, 1.0);
                 final double x = box.maxWidth * f;
-                final double thumb = _drag != null ? 16 : 12;
                 return GestureDetector(
                   key: const ValueKey('v2_seek_bar'),
                   behavior: HitTestBehavior.opaque,
@@ -563,40 +591,28 @@ class _V2SeekBarState extends ConsumerState<_V2SeekBar> {
                       setState(() => _drag = at(d.localPosition)),
                   onHorizontalDragEnd: (_) => _end(),
                   onHorizontalDragCancel: _end,
-                  child: Stack(
-                    alignment: Alignment.centerLeft,
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                  // iOS 26: a white capsule that thickens under the
+                  // finger, no thumb.
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: GlassTokens.fast,
+                      curve: Curves.easeOutCubic,
+                      height: _drag != null ? 12 : 7,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      Container(
-                        height: 4,
-                        width: x,
-                        decoration: BoxDecoration(
-                          color: kV2Green,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      Positioned(
-                        left: (x - thumb / 2).clamp(
-                          -thumb / 2,
-                          box.maxWidth - thumb / 2,
-                        ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
                         child: Container(
-                          width: thumb,
-                          height: thumb,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+                          width: x,
+                          color: Colors.white.withValues(
+                            alpha: _drag != null ? 1 : 0.88,
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 );
               },
@@ -640,7 +656,7 @@ class _TransportRow extends ConsumerWidget {
         (s) => (s.isShuffle, s.repeatMode, s.isPlaying, s.isBuffering),
       ),
     );
-    final Color dim = Colors.white.withValues(alpha: 0.75);
+    final Color dim = Colors.white.withValues(alpha: 0.95);
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
@@ -656,7 +672,7 @@ class _TransportRow extends ConsumerWidget {
           IconButton(
             key: const ValueKey('v2_previous'),
             tooltip: l10n.previousLabel,
-            iconSize: 34,
+            iconSize: 44,
             onPressed: onPrevious,
             icon: Icon(Icons.skip_previous_rounded, color: dim),
           ),
@@ -666,35 +682,34 @@ class _TransportRow extends ConsumerWidget {
             child: GestureDetector(
               key: const ValueKey('v2_play_pause'),
               onTap: onPlayPause,
-              child: Container(
-                width: 70,
-                height: 70,
-                decoration: const BoxDecoration(
-                  color: kV2Green,
-                  shape: BoxShape.circle,
-                ),
-                child: buffering && playing
-                    ? const Padding(
-                        padding: EdgeInsets.all(22),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
+              child: SizedBox.square(
+                dimension: 74,
+                child: LiquidGlass(
+                  borderRadius: BorderRadius.circular(37),
+                  tint: kV2Green,
+                  child: buffering && playing
+                      ? const Padding(
+                          padding: EdgeInsets.all(22),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: Colors.black,
+                          ),
+                        )
+                      : Icon(
+                          playing
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
                           color: Colors.black,
+                          size: 42,
                         ),
-                      )
-                    : Icon(
-                        playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: Colors.black,
-                        size: 40,
-                      ),
+                ),
               ),
             ),
           ),
           IconButton(
             key: const ValueKey('v2_next'),
             tooltip: l10n.nextLabel,
-            iconSize: 34,
+            iconSize: 44,
             onPressed: onNext,
             icon: Icon(Icons.skip_next_rounded, color: dim),
           ),
@@ -773,25 +788,7 @@ class _UtilityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     Widget button(Key key, IconData icon, String label, VoidCallback onTap) =>
-        TextButton.icon(
-          key: key,
-          onPressed: () {
-            AppHaptics.light();
-            onTap();
-          },
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.white.withValues(alpha: 0.8),
-          ),
-          icon: Icon(icon, size: 18),
-          label: Text(
-            label,
-            style: AppFonts.jostStyle(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
+        GlassButton(key: key, icon: icon, label: label, onPressed: onTap);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

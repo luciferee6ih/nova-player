@@ -327,6 +327,12 @@ extension _SettingsSearch on _SettingsViewState {
           widget: const PlayerBackgroundStyleTile(),
         ),
         SettingsSearchItem(
+          title: l10n.glassMode,
+          subtitle: l10n.glassModeDesc,
+          category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
+          widget: const GlassModeTile(),
+        ),
+        SettingsSearchItem(
           title: l10n.navbarStyle,
           subtitle: l10n.navbarStyleV2Desc,
           category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
@@ -345,10 +351,16 @@ extension _SettingsSearch on _SettingsViewState {
           widget: const NavCustomizeTile(),
         ),
         SettingsSearchItem(
-          title: l10n.settingsPlayerStyle,
-          subtitle: l10n.playerDesignDesc,
+          title: l10n.playerLook,
+          subtitle: l10n.playerLookDesc,
           category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
           widget: const PlayerDesignTile(),
+        ),
+        SettingsSearchItem(
+          title: l10n.glassMiniPlayer,
+          subtitle: l10n.glassMiniPlayerDesc,
+          category: '${l10n.catPlayerInterface} · ${l10n.sectionDisplay}',
+          widget: const GlassMiniPlayerTile(),
         ),
         SettingsSearchItem(
           title: l10n.reduceEffects,

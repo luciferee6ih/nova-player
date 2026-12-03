@@ -78,8 +78,21 @@ final clientPlaylistTracksProvider = FutureProvider.autoDispose
         final album = await repo.album(key.id);
         return album.tracks;
       }
-      final playlist = await repo.playlist(key.id);
-      return playlist.tracks;
+      // Every page, not only the first ~100 rows; fetching stops when the
+      // page is closed (the provider is disposed).
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      return repo.playlistAllTracks(key.id, cancelled: () => disposed);
+    }, retry: (count, error) => null);
+
+/// A YouTube Music artist page (top songs, albums, singles, similar
+/// artists) by its browse id.
+final clientArtistProvider = FutureProvider.autoDispose
+    .family<ClientArtist, String>((ref, browseId) async {
+      if (ref.watch(clientOfflineProvider)) {
+        throw const ClientOfflineException();
+      }
+      return ref.watch(catalogRepositoryProvider).artist(browseId);
     }, retry: (count, error) => null);
 
 /// The shelves (mostly playlists) of a YouTube Music mood / genre page.

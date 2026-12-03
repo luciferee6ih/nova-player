@@ -18,6 +18,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:nova_player/core/glass/glass_components.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:nova_player/core/motion/nova_scroll_physics.dart';
@@ -46,6 +47,7 @@ import '../providers/spotify_connect_providers.dart';
 import '../trending/trending_providers.dart';
 import '../trending/trending_repository.dart';
 import 'client_play_feedback.dart';
+import 'client_artist_page.dart';
 import 'client_playlist_page.dart';
 import '../mrtehran/mrt_providers.dart';
 import '../mrtehran/mrt_repository.dart';
@@ -197,11 +199,13 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
     String title,
     Future<ClientPlayResult> Function() start,
   ) async {
-    if (_loadingKey != null) return;
+    // A newer tap takes over: ClientPlayback drops the older request, so
+    // the spinner moves to the row tapped last.
+    if (_loadingKey == key) return;
     AppHaptics.light();
     setState(() => _loadingKey = key);
     await runClientPlay(context, title, start);
-    if (mounted) setState(() => _loadingKey = null);
+    if (mounted && _loadingKey == key) setState(() => _loadingKey = null);
   }
 
   Future<void> _refresh() async {
@@ -663,6 +667,26 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
           SliverToBoxAdapter(child: ClientCardShelfSkeleton()),
         ];
       }
+      // Home reports a feed error under Quick picks; Explore has no other
+      // place to say its shelves failed.
+      if (feed.hasError && scope == 'explore') {
+        return [
+          SliverToBoxAdapter(
+            key: const ValueKey('client_explore_error'),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: ClientInlineMessage(
+                icon: LucideIcons.cloudOff,
+                text: feed.error is ClientOfflineException
+                    ? l10n.offlineClientNeedsConnection
+                    : l10n.onlineLoadFailed,
+                action: l10n.retry,
+                onAction: () => ref.invalidate(clientExploreProvider),
+              ),
+            ),
+          ),
+        ];
+      }
       return const [];
     }
     final skip = skipQuickPicks ? _quickPicksIndex(sections) : -1;
@@ -765,7 +789,12 @@ class _ClientHomeTabState extends ConsumerState<ClientHomeTab> {
         final asPlaylist = clientPlaylistForAlbum(a);
         if (asPlaylist != null) _openPlaylist(asPlaylist);
       case ClientArtist a:
-        _searchFor(a.name, a.name);
+        // Its YouTube Music page when it has one; else a search for it.
+        if ((a.ytBrowseId ?? '').isNotEmpty) {
+          _push(ClientArtistPage(artist: a));
+        } else {
+          _searchFor(a.name, a.name);
+        }
       case ClientMood m:
         _push(ClientMoodPage(mood: m));
     }
@@ -1843,32 +1872,36 @@ class _ClientTitleBar extends ConsumerWidget {
             ),
           ),
         ),
-        IconButton(
+        GlassIconButton(
           key: const ValueKey('client_search_button'),
           tooltip: l10n.search,
           onPressed: onSearch,
-          icon: const Icon(LucideIcons.search, color: Colors.white),
+          icon: LucideIcons.search,
+          iconSize: 20,
         ),
-        IconButton(
-          key: const ValueKey('client_account_button'),
-          tooltip: l10n.spotifyConnectTitle,
-          onPressed: onAccount,
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(LucideIcons.circleUserRound, color: Colors.white),
-              if (connected)
-                const PositionedDirectional(
-                  end: -1,
-                  bottom: -1,
-                  child: CircleAvatar(
-                    radius: 4.5,
-                    backgroundColor: kClientGreen,
-                  ),
+        const SizedBox(width: 8),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            GlassIconButton(
+              key: const ValueKey('client_account_button'),
+              tooltip: l10n.spotifyConnectTitle,
+              onPressed: onAccount,
+              icon: LucideIcons.circleUserRound,
+              iconSize: 21,
+            ),
+            // Signed in to Spotify.
+            if (connected)
+              const PositionedDirectional(
+                end: 2,
+                bottom: 2,
+                child: IgnorePointer(
+                  child: CircleAvatar(radius: 5, backgroundColor: kClientGreen),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -1892,50 +1925,14 @@ class _SearchField extends StatelessWidget {
   final VoidCallback onClear;
 
   @override
-  Widget build(BuildContext context) {
-    return TextField(
-      key: fieldKey,
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: onChanged,
-      textInputAction: TextInputAction.search,
-      style: AppFonts.jostStyle(color: Colors.white, fontSize: 15),
-      cursorColor: kClientGreen,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: AppFonts.jostStyle(color: Colors.white38, fontSize: 15),
-        prefixIcon: const Icon(
-          LucideIcons.search,
-          color: Colors.white54,
-          size: 20,
-        ),
-        suffixIcon: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => controller.text.isEmpty
-              ? const SizedBox.shrink()
-              : IconButton(
-                  onPressed: onClear,
-                  icon: const Icon(
-                    LucideIcons.x,
-                    color: Colors.white54,
-                    size: 18,
-                  ),
-                ),
-        ),
-        filled: true,
-        fillColor: kClientSurface,
-        contentPadding: const EdgeInsets.symmetric(vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(26),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(26),
-          borderSide: const BorderSide(color: kClientGreen, width: 1.2),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlassSearchField(
+    fieldKey: fieldKey,
+    controller: controller,
+    focusNode: focusNode,
+    hintText: hint,
+    onChanged: onChanged,
+    onClear: onClear,
+  );
 }
 
 class _SpotifyConnectCard extends StatelessWidget {

@@ -30,11 +30,27 @@ const List<Color> _rankColors = [
   Color(0xFFE0A458), // bronze
 ];
 
-class TopWeekScreen extends ConsumerWidget {
+class TopWeekScreen extends ConsumerStatefulWidget {
   const TopWeekScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TopWeekScreen> createState() => _TopWeekScreenState();
+}
+
+class _TopWeekScreenState extends ConsumerState<TopWeekScreen> {
+  /// Track id of the row whose stream is being resolved (spinner on it).
+  String? _loadingId;
+
+  Future<void> _tap(List<TopWeekItem> items, int index) async {
+    final id = items[index].trackId;
+    if (_loadingId == id) return;
+    setState(() => _loadingId = id);
+    await _play(context, ref, items, index);
+    if (mounted && _loadingId == id) setState(() => _loadingId = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(topWeekProvider);
     final colorScheme = Theme.of(context).colorScheme;
@@ -67,8 +83,10 @@ class TopWeekScreen extends ConsumerWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: _TopWeekRow(
+                key: ValueKey('top_week_row_${item.trackId}'),
                 item: item,
-                onTap: () => _play(context, ref, week.items, i - 1),
+                loading: _loadingId == item.trackId,
+                onTap: () => _tap(week.items, i - 1),
               ),
             );
           },
@@ -134,7 +152,7 @@ Future<void> _play(
       .read(clientPlaybackProvider)
       .playTopWeek(items, index);
   final message = switch (result) {
-    ClientPlayResult.played => null,
+    ClientPlayResult.played || ClientPlayResult.superseded => null,
     ClientPlayResult.offline => l10n.offlineClientNeedsConnection,
     ClientPlayResult.notPlayable => l10n.clientNotPlayable(items[index].title),
   };
@@ -169,9 +187,17 @@ class _WeekHeader extends StatelessWidget {
 }
 
 class _TopWeekRow extends StatelessWidget {
-  const _TopWeekRow({required this.item, required this.onTap});
+  const _TopWeekRow({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.loading = false,
+  });
   final TopWeekItem item;
   final VoidCallback onTap;
+
+  /// Its stream is being resolved: a spinner over the artwork.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +209,7 @@ class _TopWeekRow extends StatelessWidget {
     return RepaintBoundary(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: loading ? null : onTap,
         child: AnalyzeCard(
           padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 4, 8),
           radius: 16,
@@ -202,13 +228,42 @@ class _TopWeekRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              OptimizedImage(
-                imageUrl: item.artwork,
-                width: 46,
-                height: 46,
-                cacheWidth: (46 * dpr).round(),
-                cacheHeight: (46 * dpr).round(),
-                borderRadius: BorderRadius.circular(UiUtils.artCorner(11)),
+              SizedBox.square(
+                dimension: 46,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    OptimizedImage(
+                      imageUrl: item.artwork,
+                      width: 46,
+                      height: 46,
+                      cacheWidth: (46 * dpr).round(),
+                      cacheHeight: (46 * dpr).round(),
+                      borderRadius: BorderRadius.circular(
+                        UiUtils.artCorner(11),
+                      ),
+                    ),
+                    if (loading)
+                      DecoratedBox(
+                        key: const ValueKey('top_week_row_loading'),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(
+                            UiUtils.artCorner(11),
+                          ),
+                        ),
+                        child: const Center(
+                          child: SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: Color(0xFF1ED760),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

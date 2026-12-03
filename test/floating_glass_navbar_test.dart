@@ -311,9 +311,9 @@ void main() {
   });
 
   group('NovaFeatureSettings', () {
-    test('defaults: v2 pill navbar and player, glass off', () {
+    test('defaults: Liquid Glass navbar, v2 player, Beat Glass off', () {
       const s = NovaFeatureSettings();
-      expect(s.navbarStyle, NavbarStyle.pill);
+      expect(s.navbarStyle, NavbarStyle.liquid);
       expect(s.playerDesign, PlayerDesign.v2);
       expect(s.beatGlass, isFalse);
       expect(s.harmonicQueue, isFalse);

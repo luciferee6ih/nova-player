@@ -12,7 +12,7 @@ void showClientPlayResult(
   String title,
 ) {
   final message = switch (result) {
-    ClientPlayResult.played => null,
+    ClientPlayResult.played || ClientPlayResult.superseded => null,
     ClientPlayResult.offline => l10n.offlineClientNeedsConnection,
     ClientPlayResult.notPlayable => l10n.clientNotPlayable(title),
   };

@@ -4,7 +4,7 @@ description: "NOVA Player - A powerful offline music player."
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.3.0+5300
+version: 1.4.0+5400
 
 environment:
   sdk: ^3.11.0
@@ -129,6 +129,7 @@ flutter:
     - assets/images/about/
   shaders:
     - media/shaders/ambient_noise.frag
+    - shaders/liquid_glass.frag
   fonts:
     - family: Jost
       fonts:

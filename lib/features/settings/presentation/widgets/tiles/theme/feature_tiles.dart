@@ -87,12 +87,44 @@ class NavbarStyleTile extends ConsumerWidget {
           : l10n.navbarStyleV2Desc,
       current: current,
       options: [
+        (NavbarStyle.liquid, l10n.navbarLiquid),
         (NavbarStyle.pill, l10n.navbarPill),
         (NavbarStyle.floatingGlass, l10n.navbarFloatingGlass),
         (NavbarStyle.classic, l10n.navbarClassic),
       ],
       onSelected: (v) =>
           ref.read(novaFeatureSettingsProvider.notifier).setNavbarStyle(v),
+    );
+  }
+}
+
+/// Appearance > Liquid Glass: Auto (lens on capable phones, lighter blur
+/// on slower ones), Lens, Frosted or Solid.
+class GlassModeTile extends ConsumerWidget {
+  const GlassModeTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final current = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.glassMode),
+    );
+    return KeyedSubtree(
+      key: const ValueKey('settings_glass_mode'),
+      child: _ChoiceTile<GlassMode>(
+        icon: LucideIcons.gem,
+        title: l10n.glassMode,
+        subtitle: l10n.glassModeDesc,
+        current: current,
+        options: [
+          (GlassMode.auto, l10n.glassModeAuto),
+          (GlassMode.lens, l10n.glassModeLens),
+          (GlassMode.blur, l10n.glassModeBlur),
+          (GlassMode.solid, l10n.glassModeSolid),
+        ],
+        onSelected: (v) =>
+            ref.read(novaFeatureSettingsProvider.notifier).setGlassMode(v),
+      ),
     );
   }
 }
@@ -241,8 +273,8 @@ class PlayerDesignTile extends ConsumerWidget {
     );
     return _ChoiceTile<PlayerDesign>(
       icon: LucideIcons.disc3,
-      title: l10n.settingsPlayerStyle,
-      subtitle: l10n.playerDesignDesc,
+      title: l10n.playerLook,
+      subtitle: l10n.playerLookDesc,
       current: current,
       options: [
         (PlayerDesign.v2, l10n.settingsPlayerStyleBitChord),
@@ -250,6 +282,31 @@ class PlayerDesignTile extends ConsumerWidget {
       ],
       onSelected: (v) =>
           ref.read(novaFeatureSettingsProvider.notifier).setPlayerDesign(v),
+    );
+  }
+}
+
+/// Display > Liquid Glass mini player: the glass capsule (default) or the
+/// v1.3 bar, which follows "Frosted music bar" again.
+class GlassMiniPlayerTile extends ConsumerWidget {
+  const GlassMiniPlayerTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final value = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.glassMiniPlayer),
+    );
+    return SwitchListTile(
+      key: const ValueKey('settings_glass_mini_player'),
+      secondary: const Icon(LucideIcons.gem),
+      title: Text(l10n.glassMiniPlayer, style: _tileTitleStyle()),
+      subtitle: Text(l10n.glassMiniPlayerDesc, style: _tileSubtitleStyle()),
+      value: value,
+      onChanged: (v) {
+        AppHaptics.selection();
+        ref.read(novaFeatureSettingsProvider.notifier).setGlassMiniPlayer(v);
+      },
     );
   }
 }

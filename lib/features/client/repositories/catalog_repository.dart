@@ -19,6 +19,9 @@ abstract interface class YtmCatalogSource {
   Future<List<ClientTrack>> radio(String videoId);
   Future<ClientAlbum> album(String browseId);
   Future<ClientPlaylist> playlist(String browseId);
+
+  /// The next page of a playlist's tracks ([ClientPlaylist.continuation]).
+  Future<ClientPlaylist> playlistContinuation(String token);
   Future<ClientArtist> artist(String browseId);
 }
 
@@ -57,6 +60,9 @@ class YtmClientSource implements YtmCatalogSource {
   Future<ClientAlbum> album(String id) => client.album(id);
   @override
   Future<ClientPlaylist> playlist(String id) => client.playlist(id);
+  @override
+  Future<ClientPlaylist> playlistContinuation(String token) =>
+      client.playlistContinuation(token);
   @override
   Future<ClientArtist> artist(String id) => client.artist(id);
 }
@@ -153,6 +159,54 @@ class CatalogRepository {
   Future<List<ClientSection>> mood(ClientMood m) => ytm.mood(m);
   Future<ClientAlbum> album(String browseId) => ytm.album(browseId);
   Future<ClientPlaylist> playlist(String browseId) => ytm.playlist(browseId);
+
+  /// Every track of a YouTube Music playlist: the first page and then its
+  /// continuation pages (YouTube Music sends ~100 rows a page), up to
+  /// [maxTracks]. Rows repeated across pages are dropped (same video id).
+  /// Stops early, keeping what it has, when [cancelled] says the page that
+  /// asked has gone, or when a later page fails.
+  Future<List<ClientTrack>> playlistAllTracks(
+    String browseId, {
+    int maxTracks = 1000,
+    int maxPages = 12,
+    bool Function()? cancelled,
+  }) async {
+    final first = await ytm.playlist(browseId);
+    final seen = <String>{};
+    final out = <ClientTrack>[];
+    void add(Iterable<ClientTrack> tracks) {
+      for (final t in tracks) {
+        final key = t.ytVideoId ?? t.key;
+        if (seen.add(key)) out.add(t);
+      }
+    }
+
+    add(first.tracks);
+    var token = first.continuation;
+    var pages = 1;
+    final tokens = <String>{};
+    while (token != null &&
+        token.isNotEmpty &&
+        tokens.add(token) &&
+        out.length < maxTracks &&
+        pages < maxPages) {
+      if (cancelled?.call() ?? false) break;
+      final ClientPlaylist page;
+      try {
+        page = await ytm.playlistContinuation(token);
+      } catch (_) {
+        break;
+      }
+      pages++;
+      final before = out.length;
+      add(page.tracks);
+      // A page that adds nothing new would loop forever on a bad token.
+      if (out.length == before) break;
+      token = page.continuation;
+    }
+    return out.length > maxTracks ? out.sublist(0, maxTracks) : out;
+  }
+
   Future<ClientArtist> artist(String browseId) => ytm.artist(browseId);
 
   /// Radio seeded by [seed]; a Spotify-only seed is matched first.

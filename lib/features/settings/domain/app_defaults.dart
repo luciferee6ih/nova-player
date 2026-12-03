@@ -152,7 +152,10 @@ abstract final class AppDefaults {
   static const bool segmentedUtilityButtons = false;
   static const bool playerLyricLine = true;
   static const String playerLyricLineTransition = 'cube';
-  static const String playerStyle = 'arc';
+  // 1.4: Classic, which with the default Liquid Glass look is the glass
+  // player (the v1.2/1.3 default experience); arc, linear and card stay a
+  // choice in Settings > Now Playing.
+  static const String playerStyle = 'classic';
   static const bool playerStyleAccent = false;
   static const bool cardBlackBackground = false;
   static const bool cardAccentBackground = false;
