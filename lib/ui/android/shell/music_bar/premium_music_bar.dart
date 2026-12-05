@@ -4,6 +4,7 @@ import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
@@ -20,6 +21,7 @@ import 'package:nova_player/features/playback/presentation/providers/playback/pl
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
 import 'package:nova_player/ui/android/player/expanded/android_expanded_player.dart';
 import 'package:nova_player/ui/android/player/expanded/gesture_artwork.dart';
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
 import 'package:nova_player/ui/android/player/expanded/styled_player_layout.dart';
 import 'package:nova_player/ui/widgets/common/optimized_image.dart';
 import 'package:nova_player/core/utils/responsive.dart';
@@ -32,7 +34,10 @@ import 'package:nova_player/core/providers/player_expand_focus.dart';
 import 'package:nova_player/core/providers/player_expand_provider.dart';
 import 'package:nova_player/features/library/domain/models/models.dart';
 
+import 'cover_glow.dart';
 import 'fluid_player_motion.dart';
+import '../bar_dock_geometry.dart';
+import 'package:nova_player/core/glass/glass_cluster.dart';
 import '../../widgets/premium_section.dart';
 
 import 'package:nova_player/core/utils/l10n.dart';
@@ -41,7 +46,22 @@ import 'package:nova_player/core/services/haptics/app_haptics.dart';
 part 'mini_player_content.dart';
 
 class PremiumMusicBar extends ConsumerStatefulWidget {
-  const PremiumMusicBar({super.key, this.restingBottom = 0.0});
+  const PremiumMusicBar({
+    super.key,
+    this.restingBottom = 0.0,
+    this.dock,
+    this.backdropKey,
+  });
+
+  /// 1.1.2: the Liquid Glass tab bar's fold (0 = open, 1 = folded). While
+  /// it runs, this bar itself glides down and narrows into the folded
+  /// bar's middle piece: one element, transform and clip only (the panel
+  /// rect is lerped, the content is translated and uniformly scaled), no
+  /// second widget and no swap at either end. Null: never docks.
+  final Animation<double>? dock;
+
+  /// Shared with the tab bar so the bottom cluster reads the backdrop once.
+  final BackdropKey? backdropKey;
 
   /// Fluid Player only: gap between the collapsed mini bar and the bottom
   /// of the screen. The bar animates changes to it itself (so the host never
@@ -104,7 +124,14 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
   late final AnimationController _miniReveal;
   bool _sheetDrag = false;
   late final ValueNotifier<double> _sheetFraction;
-  late final ValueNotifier<double> _miniDock;
+
+  /// Liquid glass (1.1.2): where the resting / docking capsule's lens is,
+  /// set each frame by the panel builder; the lens repaints from it.
+  final ValueNotifier<RRect?> _miniGlassShape = ValueNotifier(null);
+  List<RRect> _miniGlassShapes() {
+    final RRect? r = _miniGlassShape.value;
+    return r == null ? const <RRect>[] : <RRect>[r];
+  }
 
   @override
   void initState() {
@@ -122,7 +149,6 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
           _miniHorizontalOffset = _miniHorizontalController.value;
         });
     _sheetFraction = ref.read(playerSheetDragProvider);
-    _miniDock = ref.read(playerMiniDockProvider);
     _sheet = AnimationController.unbounded(vsync: this, value: 0.0)
       ..addListener(_onSheetTick);
     _miniReveal = AnimationController(
@@ -239,7 +265,9 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
   }
 
   void _commitMiniSwipe({
-    required int direction, // -1 for next, 1 for prev
+    required bool next,
+    // -1: the bar leaves to the left, 1: to the right (the finger's way).
+    required int direction,
     required FluidPlayerGeometry geometry,
     required double velocityX,
   }) {
@@ -247,7 +275,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     if (Motion.reducedOf(context)) {
       _miniHorizontalOffset = 0.0;
       _miniHorizontalController.value = 0.0;
-      if (direction < 0) {
+      if (next) {
         ref.read(playbackProvider.notifier).skipNext();
       } else {
         ref.read(playbackProvider.notifier).skipPrevious(force: true);
@@ -258,15 +286,18 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     final double exitTarget = direction < 0
         ? -geometry.miniWidth
         : geometry.miniWidth;
+    // Done once the bar is off its slot to the pixel: with the default
+    // sub-pixel tolerance the track only changed ~1.1 s after release.
     final sim = SpringSimulation(
       fluidPlayerSpring,
       _miniHorizontalOffset,
       exitTarget,
       velocityX,
+      tolerance: const Tolerance(distance: 0.5, velocity: 20),
     );
     _miniHorizontalController.animateWith(sim).then((_) {
       if (!mounted) return;
-      if (direction < 0) {
+      if (next) {
         ref.read(playbackProvider.notifier).skipNext();
       } else {
         ref.read(playbackProvider.notifier).skipPrevious(force: true);
@@ -307,6 +338,11 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
       }
     });
   }
+
+  /// Appearance > Swipe to skip (1.1.2, off by default).
+  bool get _swipeSkipOn => ref.read(novaFeatureSettingsProvider).miniSwipeSkip;
+
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
 
   void _onSheetTick() {
     final double h = MediaQuery.sizeOf(context).height;
@@ -374,6 +410,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     _entrance.dispose();
     _dragController.dispose();
     _miniHorizontalController.dispose();
+    _miniGlassShape.dispose();
     _restController.dispose();
     _dismissController.dispose();
     _barX.dispose();
@@ -451,8 +488,10 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
       animation: _entrance,
       child: body,
       builder: (context, child) {
-        final double v = _entrance.value;
-        if (v >= 1 || !hasSong) return child!;
+        // Same tree once in (opacity 1, no offset): returning the bare
+        // child remounted the whole bar, expanded player included, as the
+        // entrance ended (1.1.2).
+        final double v = !hasSong ? 1.0 : _entrance.value;
         return Opacity(
           opacity: v,
           child: Transform.translate(
@@ -535,13 +574,14 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               ref.read(playbackProvider.notifier).clearQueue();
             } else if (dy < -70 && dy.abs() > dx.abs()) {
               _pushExpandedPlayer(context, settings);
-            } else if (dx.abs() > dy.abs()) {
-              if (dx > 70) {
-                _triggerHaptic();
-                ref.read(playbackProvider.notifier).skipPrevious();
-              } else if (dx < -70) {
-                _triggerHaptic();
+            } else if (dx.abs() > dy.abs() && _swipeSkipOn && dx.abs() > 70) {
+              // Appearance > Swipe to skip (1.1.2); next lies against the
+              // reading direction.
+              _triggerHaptic();
+              if ((dx < 0) != _rtl) {
                 ref.read(playbackProvider.notifier).skipNext();
+              } else {
+                ref.read(playbackProvider.notifier).skipPrevious();
               }
             }
 
@@ -576,7 +616,8 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
             builder: (context, child) {
               final double ox = _barX.value;
               final double oy = _barY.value;
-              if (ox == 0.0 && oy == 0.0) return child!;
+              // Always a Transform (identity at rest): swapping in the bare
+              // child remounted the bar on every drag (1.1.2).
               final double tiltX = (ox / 190).clamp(-0.2, 0.2);
               final double tiltY = (oy / 150).clamp(-0.1, 0.1);
 
@@ -646,6 +687,10 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
     );
     final GlassQuality glassQuality = ref.watch(glassQualityProvider);
     final GlassColors glassColors = GlassColors.of(context);
+    // 1.1.2: the refraction lens instead of the frost (Appearance > Liquid
+    // glass), and the cover glow under the bar (Appearance > Cover glow).
+    final bool liquidMini = glassMini && ref.watch(liquidGlassActiveProvider);
+    final ui.Image? coverGlow = ref.watch(miniCoverGlowProvider);
     // The v1.3 bar's frost is live blur too: never on slower phones.
     final bool isBlurActive = glassMini
         ? glassQuality.seesThrough
@@ -662,6 +707,13 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               ? NovaInk.fg.withValues(alpha: 0.05)
               : Theme.of(context).colorScheme.surfaceContainer);
     final Size windowSize = MediaQuery.sizeOf(context);
+    // Where the panel docks in the folded Liquid Glass tab bar (1.1.2).
+    final Rect dockTo = dockedMiniToRect(
+      screen: windowSize,
+      systemBottom: MediaQuery.paddingOf(context).bottom,
+      compact: Responsive.isShort(windowSize),
+      rtl: Directionality.of(context) == TextDirection.rtl,
+    );
     final double musicDarkness = settings.musicDarkness.isNaN
         ? 0.62
         : settings.musicDarkness;
@@ -755,6 +807,45 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
         ),
       ),
     );
+    // 1.1.2 docking layers (see 3. below): the song info opens the player,
+    // the play button plays/pauses; each takes only its own section's taps.
+    final Widget miniInfo = GestureDetector(
+      behavior: HitTestBehavior.deferToChild,
+      onTapUp: (_) {
+        if (_isDragging) return;
+        _pushExpandedPlayer(context, settings);
+      },
+      child: RepaintBoundary(
+        child: _buildMiniPlayerContent(
+          song,
+          isPlaying,
+          barBlur,
+          Colors.transparent,
+          0.0,
+          settings,
+          part: _MiniPart.info,
+        ),
+      ),
+    );
+    final Widget miniPlay = GestureDetector(
+      behavior: HitTestBehavior.deferToChild,
+      onTapUp: (_) {
+        if (_isDragging) return;
+        AppHaptics.playPause();
+        ref.read(playbackProvider.notifier).togglePlay();
+      },
+      child: RepaintBoundary(
+        child: _buildMiniPlayerContent(
+          song,
+          isPlaying,
+          barBlur,
+          Colors.transparent,
+          0.0,
+          settings,
+          part: _MiniPart.play,
+        ),
+      ),
+    );
     const Widget expandedPlayer = RepaintBoundary(
       child: AndroidExpandedPlayer(),
     );
@@ -817,11 +908,25 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
           ),
         );
     final bool isImmersive = styledArt;
+    final Rect insetArt = expandedSlotRect.deflate(
+      GestureArtworkWithFeedback.inset(isPlaying: isPlaying),
+    );
+    // Shrink cover on pause (1.1.2): the flying art lands on the shrunk
+    // cover, not where the full one would be.
+    final bool shrunk =
+        !isPlaying &&
+        ref.watch(
+          novaFeatureSettingsProvider.select((s) => s.pauseCoverShrink),
+        );
     final Rect expandedArtRect = isImmersive
         ? expandedSlotRect
-        : expandedSlotRect.deflate(
-            GestureArtworkWithFeedback.inset(isPlaying: isPlaying),
-          );
+        : (shrunk
+              ? Rect.fromCenter(
+                  center: insetArt.center,
+                  width: insetArt.width * kPauseShrinkScale,
+                  height: insetArt.height * kPauseShrinkScale,
+                )
+              : insetArt);
 
     // Laid out once at the expanded size; the morph only scales it (a
     // Transform), so no per-frame relayout. Decoded at exactly the width
@@ -887,7 +992,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
             if (_accumulatedDx.abs() > kTouchSlop ||
                 _accumulatedDy.abs() > kTouchSlop) {
               if (_accumulatedDx.abs() > _accumulatedDy.abs() &&
-                  (isCollapsed || isExpanded)) {
+                  ((isCollapsed && _swipeSkipOn) || isExpanded)) {
                 _dragAxis = _FluidDragAxis.horizontal;
                 if (isCollapsed) {
                   _miniHorizontalOffset = _accumulatedDx;
@@ -928,8 +1033,11 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
 
             if (isCollapsed) {
               final double finger = _miniHorizontalOffset + details.delta.dx;
+              // Next lies against the reading direction: a swipe to the
+              // left in LTR, to the right in RTL.
+              final bool towardNext = (finger < 0) != _rtl;
               final bool isBlocked =
-                  (finger < 0 && !hasNext) || (finger > 0 && !hasPrev);
+                  finger != 0 && (towardNext ? !hasNext : !hasPrev);
               final double travelLimit = _geometry(windowSize).miniWidth * 0.25;
 
               _miniHorizontalOffset = FluidHorizontalSwipe.computeOffset(
@@ -1003,15 +1111,14 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                 velocityX: vx,
               );
 
-              if (projected < -threshold && hasNext) {
+              final int side = projected < -threshold
+                  ? -1
+                  : (projected > threshold ? 1 : 0);
+              final bool next = (side < 0) != _rtl;
+              if (side != 0 && (next ? hasNext : hasPrev)) {
                 _commitMiniSwipe(
-                  direction: -1,
-                  geometry: geometry,
-                  velocityX: vx,
-                );
-              } else if (projected > threshold && hasPrev) {
-                _commitMiniSwipe(
-                  direction: 1,
+                  next: next,
+                  direction: side,
                   geometry: geometry,
                   velocityX: vx,
                 );
@@ -1071,7 +1178,6 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
           animation: _dismissController,
           builder: (context, child) {
             final double t = _dismissController.value;
-            if (t == 0.0) return child!;
             return Opacity(
               opacity: 1.0 - Curves.easeIn.transform(t),
               child: child,
@@ -1085,6 +1191,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               _miniHorizontalController,
               _sheet,
               _miniReveal,
+              ?widget.dock,
             ]),
             builder: (context, _) {
               final double r = _dragController.value;
@@ -1098,12 +1205,40 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                   : geometry.stretchOf(r);
               final double lift = stretch > 0 ? stretch : 0.0;
               final double hOffset = _miniHorizontalOffset * (1.0 - p);
-              final Rect panel = geometry.panelRect(
+              final Rect undocked = geometry.panelRect(
                 p,
                 stretch: stretch,
                 horizontalOffset: hOffset,
               );
-              final double cornerRadius = FluidPlayerGeometry.panelRadiusAt(p);
+              // 1.1.2: docking into the folded tab bar. The same panel
+              // glides and narrows (lerped rect, clip only) and its content
+              // rides it at a uniform scale; nothing else is shown instead.
+              final double dd =
+                  (widget.dock?.value ?? 0.0).clamp(0.0, 1.0) * (1.0 - p);
+              final Rect panel = dd <= 0
+                  ? undocked
+                  : dockedMiniRect(
+                      undocked,
+                      dockTo.shift(Offset(hOffset, stretch < 0 ? -stretch : 0)),
+                      dd,
+                    );
+              final double contentScale = dd <= 0
+                  ? 1.0
+                  : dockedMiniContentScale(undocked, dockTo, dd);
+              // Maps a rect riding the undocked panel onto the docked one.
+              Rect onPanel(Rect r) => dd <= 0
+                  ? r
+                  : Rect.fromLTWH(
+                      panel.left + (r.left - undocked.left) * contentScale,
+                      panel.top + (r.top - undocked.top) * contentScale,
+                      r.width * contentScale,
+                      r.height * contentScale,
+                    );
+              final double cornerRadius = lerpDouble(
+                FluidPlayerGeometry.panelRadiusAt(p),
+                panel.height / 2,
+                dd,
+              )!;
               // The open sheet pulled down: rounded top corners grow in
               // over the first 24 px.
               final double sheetY = _sheet.value;
@@ -1130,30 +1265,37 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                   // Shadow + hairline border of the panel. Fades out in the
                   // first 20% so the blurred shadow isn't redrawn across a
                   // screen-sized rect for the whole motion.
-                  if (p < kFluidHandoff)
-                    Positioned.fromRect(
-                      rect: panel,
+                  // 1.1.2 Appearance > Cover glow: the cover's own colours,
+                  // blurred once per cover (a cached image), glowing under
+                  // the resting bar. Painted, never blurred live.
+                  if (coverGlow != null && p < kFluidHandoff)
+                    Positioned.fill(
+                      key: const ValueKey('mini_cover_glow'),
                       child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(cornerRadius),
-                            border: Border.all(
-                              color: NovaInk.fg.withValues(
-                                alpha: p < 0.02 ? 0 : 0.05 * (1.0 - p),
-                              ),
-                              width: 1.2,
+                        child: CustomPaint(
+                          painter: CoverGlowPainter(
+                            image: coverGlow,
+                            rect: panel,
+                            opacity: (1.0 - p * 4.0).clamp(0.0, 1.0),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (p < kFluidHandoff)
+                    // Painted at the panel's place: moving it is a repaint,
+                    // never a layout (1.1.2).
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: _PanelEdgePainter(
+                            rrect: RRect.fromRectAndRadius(
+                              panel,
+                              Radius.circular(cornerRadius),
                             ),
-                            boxShadow: shadowAlpha > 0
-                                ? [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: shadowAlpha,
-                                      ),
-                                      blurRadius: 15,
-                                      spreadRadius: 2,
-                                    ),
-                                  ]
-                                : null,
+                            border: NovaInk.fg.withValues(
+                              alpha: p < 0.02 ? 0 : 0.05 * (1.0 - p),
+                            ),
+                            shadow: Colors.black.withValues(alpha: shadowAlpha),
                           ),
                         ),
                       ),
@@ -1182,6 +1324,40 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                   Positioned.fill(
                                     key: const ValueKey('fluid_bg_minimized'),
                                     child: () {
+                                      if (liquidMini) {
+                                        // Liquid glass (1.1.2): the lens over
+                                        // the resting / docking capsule, the
+                                        // backdrop shared with the tab bar;
+                                        // a plain fill takes over once the
+                                        // panel opens.
+                                        _miniGlassShape.value = p < 0.05
+                                            ? panelRRect
+                                            : null;
+                                        return Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            GlassCluster(
+                                              key: const ValueKey(
+                                                'mini_liquid_glass',
+                                              ),
+                                              shapes: _miniGlassShapes,
+                                              repaint: _miniGlassShape,
+                                              backdropKey: widget.backdropKey,
+                                              shadow: false,
+                                            ),
+                                            ColoredBox(
+                                              color: glassColors.solid
+                                                  .withValues(
+                                                    alpha:
+                                                        glassColors.solid.a *
+                                                        ((p - 0.05) / 0.3)
+                                                            .clamp(0.0, 1.0) *
+                                                        (1.0 - p),
+                                                  ),
+                                            ),
+                                          ],
+                                        );
+                                      }
                                       final Widget fill = ColoredBox(
                                         color: minimizedBgColor.withValues(
                                           alpha: minimizedBgColor.a * (1.0 - p),
@@ -1189,6 +1365,7 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                       );
                                       if (!isBlurActive) return fill;
                                       return BackdropFilter(
+                                        backdropGroupKey: widget.backdropKey,
                                         filter: ImageFilter.blur(
                                           sigmaX: glassSigma * (1.0 - p),
                                           sigmaY: glassSigma * (1.0 - p),
@@ -1201,19 +1378,15 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                 // 1b. Liquid Glass rim light and sheen of the
                                 // resting capsule (painted once, cached; gone
                                 // as soon as the panel moves).
-                                if (glassMini && p < 0.02)
-                                  Positioned.fromRect(
+                                if (glassMini && !liquidMini && p < 0.02)
+                                  Positioned.fill(
                                     key: const ValueKey('fluid_glass_rim'),
-                                    rect: panel,
                                     child: IgnorePointer(
                                       child: RepaintBoundary(
                                         child: CustomPaint(
-                                          painter: GlassFacePainter(
-                                            borderRadius: BorderRadius.circular(
-                                              cornerRadius,
-                                            ),
+                                          painter: _PanelFacePainter(
+                                            rrect: panelRRect,
                                             colors: glassColors,
-                                            tinted: false,
                                           ),
                                         ),
                                       ),
@@ -1243,30 +1416,104 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                 ),
 
                                 // 3. Mini bar content, riding the panel's top-left corner.
-                                Positioned(
-                                  key: const ValueKey('fluid_mini'),
-                                  left: 0,
-                                  top: 0,
-                                  width: geometry.miniWidth,
-                                  height: FluidPlayerGeometry.miniHeight,
-                                  child: Transform.translate(
-                                    offset: geometry.miniOrigin(
-                                      p,
-                                      stretch: stretch,
-                                      horizontalOffset: hOffset,
+                                // Dockable (1.1.2): two layers of the same row, the
+                                // song info riding the panel's start and the play
+                                // button its end, both at the panel's uniform scale;
+                                // the info is clipped where the button begins. At
+                                // rest the two line up into the usual bar.
+                                if (widget.dock == null)
+                                  Positioned(
+                                    key: const ValueKey('fluid_mini'),
+                                    left: 0,
+                                    top: 0,
+                                    width: geometry.miniWidth,
+                                    height: FluidPlayerGeometry.miniHeight,
+                                    child: Transform.translate(
+                                      offset: panel.topLeft,
+                                      child: _fluidLayer(
+                                        visible: p < 0.34,
+                                        tickers: p < 0.34,
+                                        child: Opacity(
+                                          opacity:
+                                              (1.0 - p * 3.0).clamp(0.0, 1.0) *
+                                              miniReveal,
+                                          child: miniContent,
+                                        ),
+                                      ),
                                     ),
-                                    child: _fluidLayer(
-                                      visible: p < 0.34,
-                                      tickers: p < 0.34,
-                                      child: Opacity(
-                                        opacity:
-                                            (1.0 - p * 3.0).clamp(0.0, 1.0) *
-                                            miniReveal,
-                                        child: miniContent,
+                                  )
+                                else ...[
+                                  Positioned(
+                                    key: const ValueKey('fluid_mini'),
+                                    left: 0,
+                                    top: 0,
+                                    width: geometry.miniWidth,
+                                    height: FluidPlayerGeometry.miniHeight,
+                                    child: Transform(
+                                      transform:
+                                          Matrix4.translationValues(
+                                            panel.left,
+                                            panel.top,
+                                            0,
+                                          )..scaleByDouble(
+                                            contentScale,
+                                            contentScale,
+                                            1,
+                                            1,
+                                          ),
+                                      child: _fluidLayer(
+                                        visible: p < 0.34,
+                                        tickers: p < 0.34,
+                                        child: Opacity(
+                                          opacity:
+                                              (1.0 - p * 3.0).clamp(0.0, 1.0) *
+                                              miniReveal,
+                                          child: ClipRect(
+                                            clipper: _InfoClip(
+                                              panel.width / contentScale -
+                                                  miniPlayWidth(
+                                                    geometry.miniWidth,
+                                                  ),
+                                            ),
+                                            child: miniInfo,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                  Positioned(
+                                    key: const ValueKey('fluid_mini_play'),
+                                    left: 0,
+                                    top: 0,
+                                    width: geometry.miniWidth,
+                                    height: FluidPlayerGeometry.miniHeight,
+                                    child: Transform(
+                                      transform:
+                                          Matrix4.translationValues(
+                                            panel.right -
+                                                geometry.miniWidth *
+                                                    contentScale,
+                                            panel.top,
+                                            0,
+                                          )..scaleByDouble(
+                                            contentScale,
+                                            contentScale,
+                                            1,
+                                            1,
+                                          ),
+                                      child: _fluidLayer(
+                                        visible: p < 0.34,
+                                        tickers: p < 0.34,
+                                        child: Opacity(
+                                          opacity:
+                                              (1.0 - p * 3.0).clamp(0.0, 1.0) *
+                                              miniReveal,
+                                          child: miniPlay,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
 
                                 // 4. Expanded player, pinned to the screen. Kept mounted
                                 // while collapsed so expanding never builds it, decodes
@@ -1309,37 +1556,58 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
                                       final double miniTop = isCompact
                                           ? 8.0
                                           : 11.0;
-                                      final Offset origin = geometry.miniOrigin(
-                                        p,
-                                        stretch: stretch,
-                                        horizontalOffset: hOffset,
+                                      final Offset origin = undocked.topLeft;
+                                      // Laid out once; moved (and scaled while
+                                      // docking) by a transform.
+                                      final Rect at = onPanel(
+                                        Rect.fromLTWH(
+                                          origin.dx + 12.0,
+                                          origin.dy + miniTop,
+                                          miniSize,
+                                          miniSize,
+                                        ),
                                       );
                                       return Positioned(
                                         key: const ValueKey('fluid_morph_art'),
-                                        left: origin.dx + 12.0,
-                                        top: origin.dy + miniTop,
+                                        left: 0,
+                                        top: 0,
                                         width: miniSize,
                                         height: miniSize,
                                         child: IgnorePointer(
                                           child: Opacity(
                                             opacity: miniFade,
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    isCompact ? 26.0 : 32.0,
+                                            child: Transform(
+                                              transform:
+                                                  Matrix4.translationValues(
+                                                    at.left,
+                                                    at.top,
+                                                    0,
+                                                  )..scaleByDouble(
+                                                    at.width / miniSize,
+                                                    at.width / miniSize,
+                                                    1,
+                                                    1,
                                                   ),
-                                              child: morphImage!,
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      isCompact ? 26.0 : 32.0,
+                                                    ),
+                                                child: morphImage!,
+                                              ),
                                             ),
                                           ),
                                         ),
                                       );
                                     }
-                                    final Rect art = geometry.morphArtRect(
-                                      p,
-                                      expandedArtRect,
-                                      stretch: stretch,
-                                      horizontalOffset: hOffset,
-                                      compact: isCompact,
+                                    final Rect art = onPanel(
+                                      geometry.morphArtRect(
+                                        p,
+                                        expandedArtRect,
+                                        stretch: stretch,
+                                        horizontalOffset: hOffset,
+                                        compact: isCompact,
+                                      ),
                                     );
                                     final double artDimension =
                                         expandedArtRect.width;
@@ -1431,10 +1699,8 @@ class PremiumMusicBarState extends ConsumerState<PremiumMusicBar>
               // gone into the docked pill when the tab bar is collapsed), so
               // closing never leaves a gap (1.1.1).
               final Rect restPanel = geometry.panelRect(0.0);
-              final double dockedAway = (1.0 - _miniDock.value * 1.6).clamp(
-                0.0,
-                1.0,
-              );
+              final double dockedAway =
+                  (1.0 - (widget.dock?.value ?? 0.0) * 1.6).clamp(0.0, 1.0);
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1579,4 +1845,59 @@ class _RenderCatchShield extends RenderProxyBox {
     }
     return super.hitTest(result, position: position);
   }
+}
+
+/// The panel's hairline border and drop shadow, painted where the panel is
+/// (1.1.2: was a box laid out at the panel's rect every frame).
+class _PanelEdgePainter extends CustomPainter {
+  _PanelEdgePainter({
+    required this.rrect,
+    required this.border,
+    required this.shadow,
+  });
+
+  final RRect rrect;
+  final Color border;
+  final Color shadow;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (shadow.a > 0) {
+      canvas.drawRRect(
+        rrect.inflate(2),
+        Paint()
+          ..color = shadow
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.5),
+      );
+    }
+    if (border.a > 0) {
+      canvas.drawRRect(
+        rrect.deflate(0.6),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = border,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PanelEdgePainter old) =>
+      old.rrect != rrect || old.border != border || old.shadow != shadow;
+}
+
+/// The glass capsule's sheen and rim light at the panel's place.
+class _PanelFacePainter extends CustomPainter {
+  _PanelFacePainter({required this.rrect, required this.colors});
+
+  final RRect rrect;
+  final GlassColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      GlassFacePainter.paintFace(canvas, rrect, colors, tinted: false);
+
+  @override
+  bool shouldRepaint(_PanelFacePainter old) =>
+      old.rrect != rrect || old.colors != colors;
 }

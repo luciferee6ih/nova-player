@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:isar_community/isar.dart';
@@ -342,11 +343,21 @@ class Settings extends _$Settings {
   /// value`) directly.
   Future<void> _update(AppSettings Function(AppSettings clone) mutate) async {
     final newState = mutate(_clone(state));
-    await DbService.isar.writeTxn(() async {
-      await DbService.isar.appSettings.put(newState);
-    });
+    final persist = debugPersist;
+    if (persist != null) {
+      await persist(newState);
+    } else {
+      await DbService.isar.writeTxn(() async {
+        await DbService.isar.appSettings.put(newState);
+      });
+    }
     state = newState;
   }
+
+  /// Tests: stands in for the Isar write, so every settings control can be
+  /// exercised without a database (1.1.2 controls audit).
+  @visibleForTesting
+  static Future<void> Function(AppSettings settings)? debugPersist;
 
   /// Field-by-field copy of [AppSettings] - every field must be listed here
   /// explicitly. Isar model objects aren't immutable/copyWith-friendly, so

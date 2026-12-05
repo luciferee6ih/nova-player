@@ -41,9 +41,10 @@ abstract final class NovaMotion {
   /// Between two resting places.
   static const Curve standard = Cubic(0.2, 0.0, 0.0, 1.0);
 
-  /// The bar fold: a critically damped spring's shape (quick, settles
-  /// without a wobble), both ways.
-  static const Curve fold = Cubic(0.22, 0.95, 0.28, 1.0);
+  /// The bar fold, both ways: starts from rest and glides to a soft stop,
+  /// no overshoot. (1.1.2: the old spring-shaped curve began at its top
+  /// speed, ~16 px in the first frame, which read as a jump.)
+  static const Curve fold = Cubic(0.3, 0.0, 0.15, 1.0);
 
   /// Spring for sheets that follow a finger and are let go.
   static final SpringDescription sheetSpring =

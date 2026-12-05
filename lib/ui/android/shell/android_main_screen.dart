@@ -6,7 +6,6 @@ import 'liquid_tab_bar.dart';
 import 'pill_navbar.dart';
 import 'client_navbar.dart';
 import 'package:nova_player/features/client/config/client_gate.dart';
-import 'package:nova_player/ui/android/shell/music_bar/docked_mini_player.dart';
 import 'package:nova_player/core/glass/glass_tokens.dart';
 import 'package:nova_player/features/client/providers/client_nav_provider.dart';
 import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
@@ -126,29 +125,24 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
   double _scrollRun = 0;
 
   /// Folds the tab bar while a page scrolls down and opens it on the way up
-  /// or near the top (iOS 26). Direction with hysteresis (1.1.1): it takes
-  /// a run of 28 px down to fold and 36 px up to open, so a jittery finger
-  /// or a fling's last pixels never flip it back and forth. The fold itself
-  /// is one timed animation (see [_dock]), not tied to the pixels. Vertical
-  /// lists only; never rebuilds the shell.
+  /// or near the top (iOS 26). The decision is [tabBarFoldDecision] (pure,
+  /// tested): direction with hysteresis, quicker for a fast scroll, and
+  /// nothing while the list is past its ends (an overscroll bounce runs
+  /// backwards and used to open the bar again at the bottom of a list).
+  /// The fold itself is one timed animation (see [_dock]), not tied to the
+  /// pixels. Vertical lists only; never rebuilds the shell.
   bool _onPageScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical || n.depth > 1) return false;
     if (n is ScrollUpdateNotification) {
-      final double delta = n.scrollDelta ?? 0;
-      final double pixels = n.metrics.pixels;
-      if (pixels <= n.metrics.minScrollExtent + 24) {
-        _scrollRun = 0;
-        _tabBarCollapsed.value = false;
-        return false;
-      }
-      if (delta == 0) return false;
-      if ((delta > 0) != (_scrollRun > 0)) _scrollRun = 0;
-      _scrollRun += delta;
-      if (_scrollRun > 28 && pixels > 80) {
-        _tabBarCollapsed.value = true;
-      } else if (_scrollRun < -36) {
-        _tabBarCollapsed.value = false;
-      }
+      final FoldStep step = tabBarFoldDecision(
+        run: _scrollRun,
+        delta: n.scrollDelta ?? 0,
+        pixels: n.metrics.pixels,
+        min: n.metrics.minScrollExtent,
+        max: n.metrics.maxScrollExtent,
+      );
+      _scrollRun = step.run;
+      if (step.collapsed != null) _tabBarCollapsed.value = step.collapsed!;
     }
     return false;
   }
@@ -163,9 +157,9 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     duration: NovaMotion.barFold,
   );
 
-  void _mirrorDock() {
-    ref.read(playerMiniDockProvider).value = _dock.value;
-  }
+  /// One backdrop read for the whole bottom cluster: the tab bar's glass
+  /// and the mini player share it (1.1.2).
+  final BackdropKey _clusterKey = BackdropKey();
 
   void _onCollapsedForDock() {
     final bool c = _tabBarCollapsed.value;
@@ -256,7 +250,6 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
     super.initState();
     _navDepthObserver = _NavDepthObserver(onAtRootChanged: _setNavAtRoot);
     _tabBarCollapsed.addListener(_onCollapsedForDock);
-    _dock.addListener(_mirrorDock);
     WidgetsBinding.instance.addObserver(this);
     _checkAndroidPermissions();
     _tabFadeController =
@@ -637,11 +630,13 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
             onSearch: onSearch,
             collapsed: _tabBarCollapsed,
             collapseAnimation: _dock,
-            // With a song, scrolling folds the bar into three pieces with
-            // the mini player in the middle.
-            dockedCenter: song != null && !showSupportUsSheet
-                ? DockedMiniPlayer(onOpen: () => _tabBarCollapsed.value = false)
-                : null,
+            // With a song, scrolling folds the bar into three pieces and
+            // the mini player itself glides into the middle (Fluid Player).
+            dockMini:
+                song != null &&
+                !showSupportUsSheet &&
+                settings.enableSlideGesture,
+            backdropKey: _clusterKey,
           )
         : pillNavbar
         ? PillNavbar(
@@ -1085,20 +1080,22 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                                 offstage:
                                     MediaQuery.of(context).viewInsets.bottom >
                                     0,
-                                child: _DockedAway(
+                                child: PremiumMusicBar(
+                                  key: const ValueKey('music_bar'),
+                                  restingBottom: _navAtRoot
+                                      ? (navbarHeight + 4.0)
+                                      : (16.0 +
+                                            MediaQuery.of(
+                                              context,
+                                            ).padding.bottom),
+                                  // The bar docks itself into the folded
+                                  // tab bar (one element, see PremiumMusicBar).
                                   dock: liquidNavbar && !clientMode
                                       ? _dock
                                       : null,
-                                  progress: expandProgress,
-                                  child: PremiumMusicBar(
-                                    key: const ValueKey('music_bar'),
-                                    restingBottom: _navAtRoot
-                                        ? (navbarHeight + 4.0)
-                                        : (16.0 +
-                                              MediaQuery.of(
-                                                context,
-                                              ).padding.bottom),
-                                  ),
+                                  backdropKey: liquidNavbar
+                                      ? _clusterKey
+                                      : null,
                                 ),
                               ),
                             ),
@@ -1142,12 +1139,8 @@ class _AndroidMainScreenState extends ConsumerState<AndroidMainScreen>
                               ? 0.0
                               : 1.0,
                           duration: const Duration(milliseconds: 200),
-                          child: _DockedAway(
-                            dock: liquidNavbar && !clientMode ? _dock : null,
-                            progress: expandProgress,
-                            child: const PremiumMusicBar(
-                              key: ValueKey('music_bar'),
-                            ),
+                          child: const PremiumMusicBar(
+                            key: ValueKey('music_bar'),
                           ),
                         ),
                       ),
@@ -1313,113 +1306,4 @@ class _HiddenUnderFluidPlayer extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// The mini player docking into the folded tab bar (1.1.1): with the fold
-/// (one controller), the bar at rest above the tab bar moves and shrinks
-/// onto the middle piece's place, fading into it, like a shared element;
-/// on the way back it grows out of it. Transform and opacity only, and
-/// never while the player is open. Only this wrapper reruns per frame.
-class _DockedAway extends StatelessWidget {
-  const _DockedAway({
-    required this.dock,
-    required this.progress,
-    required this.child,
-  });
-
-  final Animation<double>? dock;
-  final ValueListenable<double> progress;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final Animation<double>? d = dock;
-    if (d == null) return child;
-    final Size screen = MediaQuery.sizeOf(context);
-    final double systemBottom = MediaQuery.paddingOf(context).bottom;
-    final bool compact = Responsive.isShort(screen);
-    final Rect from = dockedMiniFromRect(
-      screen: screen,
-      systemBottom: systemBottom,
-      compact: compact,
-    );
-    final Rect to = dockedMiniToRect(
-      screen: screen,
-      systemBottom: systemBottom,
-      compact: compact,
-      rtl: Directionality.of(context) == TextDirection.rtl,
-    );
-    return AnimatedBuilder(
-      animation: Listenable.merge([d, progress]),
-      child: child,
-      builder: (context, child) {
-        final double p = progress.value;
-        final double f = p > 0.001 ? 0.0 : d.value.clamp(0.0, 1.0);
-        if (f == 0) return child!;
-        final double sx = 1 + (to.width / from.width - 1) * f;
-        final double sy = 1 + (to.height / from.height - 1) * f;
-        final Offset shift = (to.center - from.center) * f;
-        // Gone by the time the piece has taken over (the piece fades in
-        // over the second half; see LiquidTabBar).
-        final double opacity = (1 - (f - 0.35) / 0.4).clamp(0.0, 1.0);
-        return IgnorePointer(
-          ignoring: f > 0.5,
-          child: Opacity(
-            opacity: opacity,
-            child: Transform(
-              transform: Matrix4.identity()
-                ..translateByDouble(
-                  shift.dx + from.center.dx,
-                  shift.dy + from.center.dy,
-                  0,
-                  1,
-                )
-                ..scaleByDouble(sx, sy, 1, 1)
-                ..translateByDouble(-from.center.dx, -from.center.dy, 0, 1),
-              child: child,
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Where the mini player rests above the Liquid Glass tab bar.
-Rect dockedMiniFromRect({
-  required Size screen,
-  required double systemBottom,
-  required bool compact,
-}) {
-  final double navbar = PillNavbarMetrics.totalHeight(
-    compact: compact,
-    systemBottom: systemBottom,
-  );
-  final double bottom = screen.height - (navbar + 4.0);
-  return Rect.fromLTRB(
-    FluidPlayerGeometry.miniMargin,
-    bottom - FluidPlayerGeometry.miniHeight,
-    screen.width - FluidPlayerGeometry.miniMargin,
-    bottom,
-  );
-}
-
-/// The folded tab bar's middle piece (see LiquidTabBar._docked).
-Rect dockedMiniToRect({
-  required Size screen,
-  required double systemBottom,
-  required bool compact,
-  required bool rtl,
-}) {
-  const double m = PillNavbarMetrics.horizontalMargin;
-  const double g = PillNavbarMetrics.gap;
-  final double h = liquidDockedHeight(compact: compact);
-  final double bottom =
-      screen.height -
-      (PillNavbarMetrics.bottomMargin(compact: compact) + systemBottom);
-  final double w = screen.width - 2 * m;
-  final double start = h + g;
-  final double width = (w - start - (h + g)).clamp(1.0, w);
-  final double left = rtl ? m + w - start - width : m + start;
-  return Rect.fromLTWH(left, bottom - h, width, h);
 }

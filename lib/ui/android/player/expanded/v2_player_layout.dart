@@ -6,6 +6,8 @@
 // the shell: drag to close, Fluid Player expand/collapse, back handling).
 // Settings > Appearance > Player style switches back to the classic player.
 
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
+import 'package:nova_player/ui/widgets/player/seek_wave.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -175,7 +177,9 @@ class _V2PlayerLayoutState extends ConsumerState<V2PlayerLayout> {
                           // (as on the classic and styled players).
                           child: HoldForPlayerStyles(
                             onLongPress: widget.onShowOptions,
-                            child: _Artwork(song: song, size: artSize),
+                            child: PauseShrink(
+                              child: _Artwork(song: song, size: artSize),
+                            ),
                           ),
                         ),
                       ),
@@ -596,22 +600,30 @@ class _V2SeekBarState extends ConsumerState<_V2SeekBar> {
                   onHorizontalDragCancel: _end,
                   // iOS 26: a white capsule that thickens under the
                   // finger, no thumb.
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: GlassTokens.fast,
-                      curve: Curves.easeOutCubic,
-                      height: _drag != null ? 12 : 7,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: x,
-                          color: Colors.white.withValues(
-                            alpha: _drag != null ? 1 : 0.88,
+                  child: SeekWave(
+                    fraction: f,
+                    fill: Colors.white.withValues(
+                      alpha: _drag != null ? 1 : 0.88,
+                    ),
+                    track: Colors.white.withValues(alpha: 0.22),
+                    thickness: _drag != null ? 12 : 7,
+                    flat: Center(
+                      child: AnimatedContainer(
+                        duration: GlassTokens.fast,
+                        curve: Curves.easeOutCubic,
+                        height: _drag != null ? 12 : 7,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            width: x,
+                            color: Colors.white.withValues(
+                              alpha: _drag != null ? 1 : 0.88,
+                            ),
                           ),
                         ),
                       ),

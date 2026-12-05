@@ -49,6 +49,10 @@ import 'package:nova_player/features/playback/presentation/providers/playback/pl
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/features/settings/domain/app_defaults.dart';
 import 'package:nova_player/features/settings/presentation/providers/settings_notifier.dart';
+import 'package:nova_player/features/settings/domain/progress_bar_style.dart';
+import 'package:nova_player/ui/widgets/player/premium_progress_bar.dart';
+import 'package:nova_player/ui/widgets/player/seek_wave.dart';
+import 'package:nova_player/features/settings/presentation/widgets/tiles/theme/theme_settings_tiles.dart';
 import 'package:nova_player/features/stars/data/star_models.dart';
 import 'package:nova_player/features/stars/data/stars_repository.dart';
 import 'package:nova_player/features/stars/presentation/top_week_screen.dart';
@@ -66,7 +70,6 @@ import 'package:nova_player/core/theme/light_scheme.dart';
 import 'package:nova_player/core/theme/nova_ink.dart';
 import 'package:nova_player/features/client/config/client_gate.dart';
 import 'package:nova_player/ui/android/player/expanded/immersive_player_layout.dart';
-import 'package:nova_player/ui/android/shell/music_bar/docked_mini_player.dart';
 
 import 'package:nova_player/features/client/mrtehran/mrt_models.dart';
 import 'package:nova_player/features/client/mrtehran/mrt_providers.dart';
@@ -78,6 +81,11 @@ import 'package:nova_player/features/client/providers/client_nav_provider.dart';
 import 'package:nova_player/features/client/providers/client_pages_providers.dart';
 import 'package:nova_player/features/client/sources/spotify_client.dart';
 import 'package:nova_player/features/settings/presentation/screens/settings_view/settings_view.dart';
+import 'package:nova_player/core/glass/glass_cluster.dart';
+import 'package:nova_player/core/motion/nova_motion.dart';
+import 'package:nova_player/core/services/storage/local_json_store.dart';
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
+import 'package:nova_player/ui/android/shell/music_bar/fluid_player_motion.dart';
 import 'package:nova_player/features/settings/presentation/widgets/nav_customizer_sheet.dart';
 import 'package:nova_player/ui/android/shell/client_navbar.dart';
 import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';
@@ -93,6 +101,8 @@ import 'package:nova_player/ui/android/player/expanded/player_lyric_line.dart';
 import 'package:nova_player/ui/android/widgets/library_skeletons.dart';
 import 'package:nova_player/ui/widgets/common/app_skeleton.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+
+part 'v112_part.dart';
 
 const _shotDirEnv = 'NOVA_SHOT_DIR';
 
@@ -236,10 +246,15 @@ final List<Song> _songs = [
 ];
 
 class _FakeSettings extends Settings {
-  _FakeSettings([this.playerStyle = 'classic']);
+  _FakeSettings([this.playerStyle = 'classic', this.tweak]);
   final String playerStyle;
+  final void Function(AppSettings)? tweak;
   @override
-  AppSettings build() => AppSettings()..playerStyle = playerStyle;
+  AppSettings build() {
+    final s = AppSettings()..playerStyle = playerStyle;
+    tweak?.call(s);
+    return s;
+  }
 }
 
 class _FakeFeatures extends NovaFeatureSettingsNotifier {
@@ -320,6 +335,13 @@ class _FakeLibrary extends Library {
     songs: _songs,
     totalSongCount: _songs.length,
   );
+
+  // No database in tests (the app opens it in main before runApp).
+  @override
+  Future<void> scanSavedFolders({
+    bool showVisualIndicator = true,
+    bool fullStorageDiscovery = false,
+  }) async {}
 }
 
 class _FakeConnect extends SpotifyConnectNotifier {
@@ -468,15 +490,19 @@ Song _onlineSong() {
 
 List<Override> _overrides({
   PlaybackState? playback,
+  _FakePlayback? player,
   NovaFeatureSettings features = const NovaFeatureSettings(),
   bool base = true,
   String playerStyle = 'classic',
+  void Function(AppSettings)? settingsTweak,
 }) => [
-  settingsProvider.overrideWith(() => _FakeSettings(playerStyle)),
+  settingsProvider.overrideWith(
+    () => _FakeSettings(playerStyle, settingsTweak),
+  ),
   novaFeatureSettingsProvider.overrideWith(() => _FakeFeatures(features)),
   crossmixSettingsProvider.overrideWith(_FakeCrossmix.new),
   playbackProvider.overrideWith(
-    () => _FakePlayback(playback ?? PlaybackState()),
+    () => player ?? _FakePlayback(playback ?? PlaybackState()),
   ),
   libraryProvider.overrideWith(_FakeLibrary.new),
   dashboardRecentlyPlayedProvider.overrideWith(
@@ -1835,6 +1861,7 @@ void main() {
   }
 
   v15Tests(() => hasPersianFont, phone);
+  v112Tests(() => hasPersianFont, phone);
 }
 
 void _noop() {}
@@ -1878,7 +1905,7 @@ Widget _v15Home({ValueNotifier<bool>? collapsed, bool docked = true}) =>
                 onTap: (_) {},
                 onSearch: () {},
                 collapsed: collapsed,
-                dockedCenter: docked ? const DockedMiniPlayer() : null,
+                dockMini: docked,
               ),
             ),
           ],
@@ -1893,11 +1920,15 @@ List<Override> _v15Overrides({
   ),
   PlaybackState? playback,
   LyricsState? lyrics,
+  _FakePlayback? player,
+  void Function(AppSettings)? settingsTweak,
 }) => [
   ..._overrides(
     playerStyle: playerStyle,
     features: features,
     playback: playback ?? _playing(_songs[0]),
+    player: player,
+    settingsTweak: settingsTweak,
   ),
   favoritesProvider.overrideWith((ref) => const AsyncData(<Song>[])),
   if (lyrics != null) lyricsProvider.overrideWith(() => _FakeLyrics(lyrics)),
@@ -1934,7 +1965,6 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
         overrides: _v15Overrides(),
       );
       expect(NovaInk.isLight, light);
-      expect(find.byKey(const ValueKey('liquid_docked_piece')), findsNothing);
       // Client is hidden in 1.1.0: no tab, no Home card.
       expect(find.text('کلاینت'), findsNothing);
       expect(find.byKey(const ValueKey('home_client_card')), findsNothing);
@@ -1963,26 +1993,26 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
       );
       collapsed.value = true;
       await _settle(tester);
-      final docked = find.byKey(const ValueKey('liquid_docked_piece'));
-      expect(docked, findsOneWidget);
-      expect(
-        find.descendant(of: docked, matching: find.byType(DockedMiniPlayer)),
-        findsOneWidget,
-      );
-      // RTL (Persian): search on the left, the current tab on the right,
-      // the docked mini player between them, all inside the screen.
+      // 1.1.2: the bar leaves a gap in the middle for the mini player
+      // (the music bar itself glides there; it isn't part of this harness).
+      // RTL (Persian): search on the left, the current tab on the right.
       final double search = tester
           .getCenter(find.byKey(const ValueKey('liquid_nav_search')))
           .dx;
-      final double mini = tester.getCenter(docked).dx;
       final double tab = tester
           .getCenter(find.byKey(const ValueKey('liquid_current_tab')))
           .dx;
-      expect(search, lessThan(mini));
-      expect(mini, lessThan(tab));
-      final Rect dockRect = tester.getRect(docked);
-      expect(dockRect.left, greaterThanOrEqualTo(0));
-      expect(dockRect.right, lessThanOrEqualTo(1080 / 2.75));
+      expect(search, lessThan(tab));
+      final Size screen =
+          tester.view.physicalSize / tester.view.devicePixelRatio;
+      final Rect gap = dockedMiniToRect(
+        screen: screen,
+        systemBottom: 0,
+        compact: false,
+        rtl: true,
+      );
+      expect(gap.left, greaterThan(search));
+      expect(gap.right, lessThan(tab));
       if (!hasFont()) return;
       await _save(tester, boundary, 'home_scrolled_$theme.png');
     });
@@ -2330,9 +2360,7 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
   // the mini bar is on screen in every frame from the release on (drawn
   // under the sheet while it leaves), and the player is closed within a
   // few frames, not after a spring's second-long tail.
-  testWidgets('v111 drag-close: the mini bar is there at once', (
-    tester,
-  ) async {
+  testWidgets('v111 drag-close: the mini bar is there at once', (tester) async {
     phone(tester);
     final boundary = GlobalKey();
     await _pumpApp(
@@ -2431,17 +2459,23 @@ void v15Tests(bool Function() hasFont, void Function(WidgetTester) phone) {
       boundary,
       overrides: _v15Overrides(),
     );
-    final tabs = find.byKey(const ValueKey('liquid_tabs_piece'));
-    final double full = tester.getSize(tabs).width;
+    // 1.1.2: the tab row is laid out once; the visible capsule is the
+    // first shape of the bar's glass cluster.
+    double tabsWidth() => tester
+        .widget<GlassCluster>(find.byKey(const ValueKey('liquid_bar_glass')))
+        .shapes()
+        .first
+        .width;
+    final double full = tabsWidth();
     collapsed.value = true;
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 110));
-    final double mid = tester.getSize(tabs).width;
+    final double mid = tabsWidth();
     expect(mid, lessThan(full));
     expect(mid, greaterThan(60));
     if (hasFont()) await _save(tester, boundary, 'home_mid_collapse_dark.png');
     await _settle(tester);
-    expect(tester.getSize(tabs).width, lessThan(mid));
+    expect(tabsWidth(), lessThan(mid));
   });
 
   testWidgets('v111 settings appearance: dark, no Theme option', (

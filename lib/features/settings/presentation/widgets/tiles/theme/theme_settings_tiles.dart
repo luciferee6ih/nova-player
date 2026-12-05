@@ -26,6 +26,7 @@ import 'package:nova_player/features/settings/domain/artwork_visualizer_style.da
 import 'package:nova_player/core/services/haptics/app_haptics.dart';
 import 'package:nova_player/ui/android/player/expanded/player_style_picker.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
+import 'package:nova_player/core/glass/glass_quality.dart';
 import 'package:nova_player/core/services/app_icon_service.dart';
 import 'package:nova_player/core/theme/nova_colors.dart';
 import 'package:nova_player/ui/navigation/nav_appearance_provider.dart';

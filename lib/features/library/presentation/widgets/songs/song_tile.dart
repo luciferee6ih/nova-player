@@ -430,7 +430,8 @@ class _SongTileBouncyTapState extends State<_SongTileBouncyTap>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          if (_controller.value == 0.0) return child!;
+          // Always the same tree (scale 1 at rest): swapping in the bare
+          // child remounted the whole row on every press (1.1.2).
           return Transform.scale(scale: _scaleAnimation.value, child: child);
         },
         child: widget.child,

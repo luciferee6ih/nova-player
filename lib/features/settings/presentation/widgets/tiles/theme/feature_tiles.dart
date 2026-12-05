@@ -522,3 +522,80 @@ class AppCoverTintTile extends StatelessWidget {
     write: (n, v) => n.setAppCoverTint(v),
   );
 }
+
+/// Appearance > Liquid glass (1.1.2, off by default): the bottom cluster
+/// refracts what is behind it. Says when this phone can't draw it, and
+/// suggests leaving it off on slower phones.
+class LiquidGlassTile extends ConsumerWidget {
+  const LiquidGlassTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final bool value = ref.watch(
+      novaFeatureSettingsProvider.select((s) => s.liquidGlassBar),
+    );
+    final bool slow = ref.watch(deviceLowEndProvider);
+    final String subtitle = !glassShaderFiltersSupported
+        ? '${l10n.liquidGlassBarDesc}. ${l10n.liquidGlassBarUnsupported}'
+        : slow
+        ? '${l10n.liquidGlassBarDesc}. ${l10n.liquidGlassBarSlow}'
+        : l10n.liquidGlassBarDesc;
+    return SwitchListTile(
+      key: const ValueKey('settings_liquid_glass'),
+      secondary: const Icon(LucideIcons.aperture),
+      title: Text(l10n.liquidGlassBar, style: _tileTitleStyle()),
+      subtitle: Text(subtitle, style: _tileSubtitleStyle()),
+      value: value,
+      onChanged: (v) {
+        AppHaptics.selection();
+        ref.read(novaFeatureSettingsProvider.notifier).setLiquidGlassBar(v);
+      },
+    );
+  }
+}
+
+/// Appearance > Swipe the mini player to skip (1.1.2, off by default).
+class MiniSwipeSkipTile extends StatelessWidget {
+  const MiniSwipeSkipTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_mini_swipe_skip'),
+    icon: LucideIcons.arrowLeftRight,
+    title: (l) => l.miniSwipeSkip,
+    subtitle: (l) => l.miniSwipeSkipDesc,
+    read: (s) => s.miniSwipeSkip,
+    write: (n, v) => n.setMiniSwipeSkip(v),
+  );
+}
+
+/// Appearance > Cover glow under the mini player (1.1.2, off by default).
+class MiniCoverGlowTile extends StatelessWidget {
+  const MiniCoverGlowTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_mini_cover_glow'),
+    icon: LucideIcons.sunMedium,
+    title: (l) => l.miniCoverGlow,
+    subtitle: (l) => l.miniCoverGlowDesc,
+    read: (s) => s.miniCoverGlow,
+    write: (n, v) => n.setMiniCoverGlow(v),
+  );
+}
+
+/// Appearance > Shrink cover on pause (1.1.2, off by default).
+class PauseCoverShrinkTile extends StatelessWidget {
+  const PauseCoverShrinkTile({super.key});
+
+  @override
+  Widget build(BuildContext context) => _FeatureSwitchTile(
+    key: const ValueKey('settings_pause_cover_shrink'),
+    icon: LucideIcons.shrink,
+    title: (l) => l.pauseCoverShrink,
+    subtitle: (l) => l.pauseCoverShrinkDesc,
+    read: (s) => s.pauseCoverShrink,
+    write: (n, v) => n.setPauseCoverShrink(v),
+  );
+}

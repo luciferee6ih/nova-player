@@ -1,3 +1,4 @@
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
 import 'package:nova_player/core/gestures/artwork_swipe.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
 import 'dart:ui' show ImageFilter;
@@ -327,9 +328,9 @@ class _GestureArtworkWithFeedbackState
                 child: child,
               );
             },
-            child: ForegroundAlbumArt(
+            child: PauseShrink(
               key: ValueKey<String>(widget.song.path),
-              song: widget.song,
+              child: ForegroundAlbumArt(song: widget.song),
             ),
           ),
         ),

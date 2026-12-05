@@ -3022,5 +3022,45 @@
   "playerVolumeMax": "Full volume",
   "@playerVolumeMax": {
     "description": "NOVA v2"
+  },
+  "liquidGlassBar": "Liquid glass lens",
+  "@liquidGlassBar": {
+    "description": "NOVA v2"
+  },
+  "liquidGlassBarDesc": "The tab bar, Search and the mini player bend what's behind them like a lens, tinted by the cover",
+  "@liquidGlassBarDesc": {
+    "description": "NOVA v2"
+  },
+  "liquidGlassBarSlow": "Not recommended on this phone: it may cost smoothness",
+  "@liquidGlassBarSlow": {
+    "description": "NOVA v2"
+  },
+  "liquidGlassBarUnsupported": "This phone's graphics engine can't draw the lens; the normal glass is shown",
+  "@liquidGlassBarUnsupported": {
+    "description": "NOVA v2"
+  },
+  "miniSwipeSkip": "Swipe the mini player to skip",
+  "@miniSwipeSkip": {
+    "description": "NOVA v2"
+  },
+  "miniSwipeSkipDesc": "Swipe it sideways for the next or previous song",
+  "@miniSwipeSkipDesc": {
+    "description": "NOVA v2"
+  },
+  "miniCoverGlow": "Cover glow",
+  "@miniCoverGlow": {
+    "description": "NOVA v2"
+  },
+  "miniCoverGlowDesc": "A soft glow in the cover's colours under the mini player",
+  "@miniCoverGlowDesc": {
+    "description": "NOVA v2"
+  },
+  "pauseCoverShrink": "Shrink cover on pause",
+  "@pauseCoverShrink": {
+    "description": "NOVA v2"
+  },
+  "pauseCoverShrinkDesc": "In the player the cover settles a little smaller while paused",
+  "@pauseCoverShrinkDesc": {
+    "description": "NOVA v2"
   }
 }

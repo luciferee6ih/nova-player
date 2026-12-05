@@ -2,6 +2,45 @@
 
 All notable changes to NOVA Player.
 
+## [1.1.2] - 2026-12
+
+### New (all off by default, Settings > Appearance)
+- Liquid glass lens: the tab bar, search and mini player bend what is behind them like a lens and take the cover's colour. Falls back to the normal glass on phones whose graphics engine cannot draw the lens, if the effect fails to load, and always with Reduce effects.
+- Swipe the mini player left or right for the next or previous song (direction follows the language, right to left in Persian).
+- Cover glow: a soft glow in the cover's colour under the mini player.
+- Shrink cover on pause: in the player the cover settles slightly smaller while paused and springs back on play.
+
+### Restored
+- The wavy seek bar from 1.0 is back in every player style (Immersive, NOVA v2, Linear, Card, Arc, Classic), on by default, and Settings > Now playing > Progress bar style is listed for every style (it was only shown with Classic). Wave on/off, height, length, speed, from the start and keep while paused apply to all styles; thickness and thumb options apply to the Classic bar and the lyrics screen.
+
+### Improved
+- The mini player and the folded tab bar are one element: the bar folds and unfolds in one motion that starts from rest, with no jump at either end, and the player behind the mini bar is no longer rebuilt at each fold.
+- Folding on scroll waits for a short, deliberate scroll (a flick decides at once) and ignores the bounce at the end of a list.
+- Home rows, song rows, lyric lines and the mini player's entrance no longer rebuild themselves when their animation ends.
+
+### Fixed
+- Mini player showed an empty space when a song has no cover.
+- After a swipe to skip, the song changes as soon as the bar leaves (it waited about a second).
+
+### فارسی
+**تازه (همه به‌طور پیش‌فرض خاموش، تنظیمات > ظاهر)**
+- عدسی شیشهٔ مایع: نوار تب‌ها، جست‌وجو و پخش‌کنندهٔ کوچک مثل عدسی پشتِ خود را خم می‌کنند و رنگ کاور را می‌گیرند. روی گوشی‌هایی که موتور گرافیکی‌شان عدسی را نمی‌کشد، اگر جلوه بارگیری نشود، و همیشه با «کاهش جلوه‌ها»، شیشهٔ معمولی نشان داده می‌شود.
+- کشیدن پخش‌کنندهٔ کوچک به چپ و راست برای آهنگ بعدی یا قبلی (جهت با زبان برنامه هماهنگ است).
+- درخشش کاور: درخششی نرم به رنگ کاور زیر پخش‌کنندهٔ کوچک.
+- کوچک شدن کاور هنگام توقف: در پخش‌کننده کاور هنگام توقف کمی کوچک‌تر می‌شود و با پخش برمی‌گردد.
+
+**بازگردانده شد**
+- نوار پیشرفت موج‌دارِ نسخهٔ ۱.۰ در همهٔ سبک‌های پخش‌کننده (فراگیر، NOVA v2، خطی، کارت، کمان، کلاسیک) برگشت و به‌طور پیش‌فرض روشن است؛ «تنظیمات > در حال پخش > سبک نوار پیشرفت» برای همهٔ سبک‌ها نمایش داده می‌شود (قبلاً فقط با کلاسیک). روشن/خاموش موج، ارتفاع، طول، سرعت، از ابتدا و حفظ هنگام توقف روی همهٔ سبک‌ها اعمال می‌شود؛ ضخامت و دستگیره برای نوار کلاسیک و صفحهٔ متن آهنگ است.
+
+**بهبود**
+- پخش‌کنندهٔ کوچک و نوار تبِ جمع‌شده یک عنصرند: جمع و باز شدن نوار یک حرکت است که از حالت سکون شروع می‌شود، بدون پرش در ابتدا و انتها، و پخش‌کنندهٔ پشت نوار در هر بار جمع شدن از نو ساخته نمی‌شود.
+- جمع شدن نوار هنگام اسکرول منتظر یک اسکرول کوتاه و عمدی می‌ماند (کشیدن سریع فوراً تصمیم می‌گیرد) و برگشتِ انتهای فهرست را نادیده می‌گیرد.
+- ردیف‌های خانه، ردیف آهنگ‌ها، خطوط متن آهنگ و ورود پخش‌کنندهٔ کوچک دیگر در پایان انیمیشن از نو ساخته نمی‌شوند.
+
+**رفع اشکال**
+- پخش‌کنندهٔ کوچک برای آهنگ بدون کاور جای خالی نشان می‌داد.
+- پس از کشیدن برای رد کردن، آهنگ همان لحظه‌ای که نوار کنار می‌رود عوض می‌شود (حدود یک ثانیه منتظر می‌ماند).
+
 ## [1.1.1] - 2026-12
 
 ### Changed

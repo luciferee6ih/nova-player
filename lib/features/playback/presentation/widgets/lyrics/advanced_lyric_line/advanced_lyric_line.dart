@@ -283,12 +283,16 @@ class AdvancedLyricLine extends ConsumerWidget {
                 duration: animDuration,
                 curve: curve,
                 child: childWidget,
-                builder: (context, glow, child) => glow <= 0
-                    ? child!
-                    : DefaultTextStyle.merge(
-                        style: TextStyle(shadows: [_glow(activeColor, glow)]),
-                        child: child!,
-                      ),
+                // Same tree lit or not (1.1.2): swapping in the bare child
+                // remounted the line each time it lit up or went out.
+                builder: (context, glow, child) => DefaultTextStyle.merge(
+                  style: TextStyle(
+                    shadows: glow <= 0
+                        ? const <Shadow>[]
+                        : [_glow(activeColor, glow)],
+                  ),
+                  child: child!,
+                ),
               ),
             ),
           ),

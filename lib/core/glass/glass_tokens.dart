@@ -46,6 +46,11 @@ abstract final class GlassTokens {
   static const double lensBend = 14;
   static const double lensSplit = 0.18;
 
+  /// Liquid glass (1.1.2, bottom cluster): magnification of what is seen
+  /// through it and the light frost under the lens.
+  static const double liquidZoom = 1.06;
+  static const double liquidBlurSigma = 2;
+
   // Rim light.
   static const double rimStrength = 0.55;
   static const double rimWidth = 1.4;

@@ -129,7 +129,8 @@ class _WaveItemState extends State<WaveItem> {
         final double t = ((controller.value - start * (1.0 - share)) / share)
             .clamp(0.0, 1.0)
             .toDouble();
-        if (t >= 1.0) return child!;
+        // Same tree when done (opacity 1, no offset): returning the bare
+        // child here remounted every row as its entrance ended (1.1.2).
         final double eased = Curves.easeOutCubic.transform(t);
         return Opacity(
           opacity: eased,

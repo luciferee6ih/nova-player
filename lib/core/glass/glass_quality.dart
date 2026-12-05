@@ -49,6 +49,10 @@ GlassQuality resolveGlassQuality({
 @visibleForTesting
 bool? debugShaderFilterSupported;
 
+/// Whether shader image filters work here (Impeller), with the test
+/// override applied.
+bool get glassShaderFiltersSupported => _shaderSupported;
+
 bool get _shaderSupported {
   final override = debugShaderFilterSupported;
   if (override != null) return override;

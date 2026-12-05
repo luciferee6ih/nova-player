@@ -108,6 +108,10 @@ class NovaFeatureSettings {
     this.immersiveCoverTint = true,
     this.immersiveLyricLine = true,
     this.appCoverTint = false,
+    this.liquidGlassBar = false,
+    this.miniSwipeSkip = false,
+    this.miniCoverGlow = false,
+    this.pauseCoverShrink = false,
   });
 
   /// System / Light / Dark (1.5; default follows the phone).
@@ -120,10 +124,24 @@ class NovaFeatureSettings {
   /// Immersive Now Playing: the current synced lyric line under the cover.
   final bool immersiveLyricLine;
 
-
   /// App-wide cover tint: buttons, the tab bar accent and the mini player
   /// follow the current song's palette (off by default).
   final bool appCoverTint;
+
+  /// 1.1.2 Appearance > Liquid glass: the tab bar, Search button and mini
+  /// player refract what is behind them (lens shader, cover-tinted). Off
+  /// by default; suggested off on slower phones.
+  final bool liquidGlassBar;
+
+  /// 1.1.2: swipe the mini player sideways to skip (off by default).
+  final bool miniSwipeSkip;
+
+  /// 1.1.2: a soft glow in the cover's colours under the mini player
+  /// (pre-blurred once per cover; off by default).
+  final bool miniCoverGlow;
+
+  /// 1.1.2: the full player's cover shrinks a little while paused.
+  final bool pauseCoverShrink;
 
   /// Flutter's frame-time overlay (hidden developer option in About).
   final bool performanceOverlay;
@@ -176,6 +194,10 @@ class NovaFeatureSettings {
     bool? immersiveCoverTint,
     bool? immersiveLyricLine,
     bool? appCoverTint,
+    bool? liquidGlassBar,
+    bool? miniSwipeSkip,
+    bool? miniCoverGlow,
+    bool? pauseCoverShrink,
   }) => NovaFeatureSettings(
     playerBackgroundStyle: playerBackgroundStyle ?? this.playerBackgroundStyle,
     reduceEffects: identical(reduceEffects, _keep)
@@ -191,6 +213,10 @@ class NovaFeatureSettings {
     immersiveCoverTint: immersiveCoverTint ?? this.immersiveCoverTint,
     immersiveLyricLine: immersiveLyricLine ?? this.immersiveLyricLine,
     appCoverTint: appCoverTint ?? this.appCoverTint,
+    liquidGlassBar: liquidGlassBar ?? this.liquidGlassBar,
+    miniSwipeSkip: miniSwipeSkip ?? this.miniSwipeSkip,
+    miniCoverGlow: miniCoverGlow ?? this.miniCoverGlow,
+    pauseCoverShrink: pauseCoverShrink ?? this.pauseCoverShrink,
   );
 
   Map<String, dynamic> toJson() => {
@@ -208,6 +234,10 @@ class NovaFeatureSettings {
     'immersiveCoverTint': immersiveCoverTint,
     'immersiveLyricLine': immersiveLyricLine,
     'appCoverTint': appCoverTint,
+    'liquidGlassBar': liquidGlassBar,
+    'miniSwipeSkip': miniSwipeSkip,
+    'miniCoverGlow': miniCoverGlow,
+    'pauseCoverShrink': pauseCoverShrink,
   };
 
   factory NovaFeatureSettings.fromJson(Map<String, dynamic> json) =>
@@ -234,6 +264,10 @@ class NovaFeatureSettings {
         immersiveCoverTint: json['immersiveCoverTint'] as bool? ?? true,
         immersiveLyricLine: json['immersiveLyricLine'] as bool? ?? true,
         appCoverTint: json['appCoverTint'] as bool? ?? false,
+        liquidGlassBar: json['liquidGlassBar'] as bool? ?? false,
+        miniSwipeSkip: json['miniSwipeSkip'] as bool? ?? false,
+        miniCoverGlow: json['miniCoverGlow'] as bool? ?? false,
+        pauseCoverShrink: json['pauseCoverShrink'] as bool? ?? false,
       );
 
   @override
@@ -250,7 +284,11 @@ class NovaFeatureSettings {
       other.performanceOverlay == performanceOverlay &&
       other.immersiveCoverTint == immersiveCoverTint &&
       other.immersiveLyricLine == immersiveLyricLine &&
-      other.appCoverTint == appCoverTint;
+      other.appCoverTint == appCoverTint &&
+      other.liquidGlassBar == liquidGlassBar &&
+      other.miniSwipeSkip == miniSwipeSkip &&
+      other.miniCoverGlow == miniCoverGlow &&
+      other.pauseCoverShrink == pauseCoverShrink;
 
   @override
   int get hashCode => Object.hash(
@@ -266,6 +304,10 @@ class NovaFeatureSettings {
     immersiveCoverTint,
     immersiveLyricLine,
     appCoverTint,
+    liquidGlassBar,
+    miniSwipeSkip,
+    miniCoverGlow,
+    pauseCoverShrink,
   );
 }
 
@@ -338,6 +380,18 @@ class NovaFeatureSettingsNotifier extends Notifier<NovaFeatureSettings> {
 
   Future<void> setAppCoverTint(bool value) =>
       _update((s) => s.copyWith(appCoverTint: value));
+
+  Future<void> setLiquidGlassBar(bool value) =>
+      _update((s) => s.copyWith(liquidGlassBar: value));
+
+  Future<void> setMiniSwipeSkip(bool value) =>
+      _update((s) => s.copyWith(miniSwipeSkip: value));
+
+  Future<void> setMiniCoverGlow(bool value) =>
+      _update((s) => s.copyWith(miniCoverGlow: value));
+
+  Future<void> setPauseCoverShrink(bool value) =>
+      _update((s) => s.copyWith(pauseCoverShrink: value));
 
   /// Always notifies (a new instance), so a device-class change reaches
   /// every select on reduceEffectsActive even though the stored values are

@@ -1,3 +1,5 @@
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
+import 'package:nova_player/ui/widgets/player/seek_wave.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
 import 'package:nova_player/ui/android/player/expanded/player_lyric_line.dart';
 // NOVA 1.1 "Immersive" Now Playing (the fifth player style, default for new
@@ -167,11 +169,14 @@ class _ImmersivePlayerLayoutState extends ConsumerState<ImmersivePlayerLayout> {
                   onTap: widget.onShowLyrics,
                   child: HoldForPlayerStyles(
                     onLongPress: widget.onShowOptions,
-                    child: RepaintBoundary(
-                      child: _FadedCover(
-                        key: ValueKey(('immersive_art', song.artPath)),
-                        artPath: song.artPath,
-                        tint: palette?.wash(light),
+                    child: PauseShrink(
+                      radius: 28,
+                      child: RepaintBoundary(
+                        child: _FadedCover(
+                          key: ValueKey(('immersive_art', song.artPath)),
+                          artPath: song.artPath,
+                          tint: palette?.wash(light),
+                        ),
                       ),
                     ),
                   ),
@@ -880,12 +885,20 @@ class _SeekBarState extends ConsumerState<_SeekBar> {
                   child: TweenAnimationBuilder<Color?>(
                     tween: ColorTween(end: widget.accent),
                     duration: kPaletteFade,
-                    builder: (context, fill, _) => CustomPaint(
-                      painter: _ThinBarPainter(
-                        fraction: f,
-                        active: _drag != null,
-                        fill: fill ?? widget.accent,
-                        track: widget.ink.withValues(alpha: 0.22),
+                    builder: (context, fill, _) => SeekWave(
+                      fraction: f,
+                      fill: (fill ?? widget.accent).withValues(
+                        alpha: _drag != null ? 1 : 0.9,
+                      ),
+                      track: widget.ink.withValues(alpha: 0.22),
+                      thickness: _drag != null ? 9 : 5,
+                      flat: CustomPaint(
+                        painter: _ThinBarPainter(
+                          fraction: f,
+                          active: _drag != null,
+                          fill: fill ?? widget.accent,
+                          track: widget.ink.withValues(alpha: 0.22),
+                        ),
                       ),
                     ),
                   ),

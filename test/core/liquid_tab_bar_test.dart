@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nova_player/core/glass/glass_cluster.dart';
 import 'package:nova_player/core/glass/glass_components.dart';
 import 'package:nova_player/core/glass/liquid_glass.dart';
 import 'package:nova_player/l10n/app_localizations.dart';
@@ -89,16 +90,28 @@ void main() {
     expect(tapped, 2);
     expect(searched, 1);
 
-    final double before = t.getSize(find.byType(LiquidGlass).at(0)).height;
+    // 1.1.2: laid out once; the fold moves the glass capsule (the first
+    // GlassCluster shape) and fades the labels instead of relayouting.
+    double capsule() => t
+        .widget<GlassCluster>(find.byKey(const ValueKey('liquid_bar_glass')))
+        .shapes()
+        .first
+        .height;
+    bool labelVisible(String text) => find
+        .ancestor(of: find.text(text), matching: find.byType(FadeTransition))
+        .evaluate()
+        .every((e) => (e.widget as FadeTransition).opacity.value > 0);
+    final double before = capsule();
     collapsed.value = true;
     await t.pumpAndSettle();
-    final double after = t.getSize(find.byType(LiquidGlass).at(0)).height;
+    final double after = capsule();
     expect(after, lessThan(before));
     // Labels fade away while shrunk.
-    expect(find.text('Home'), findsNothing);
+    expect(labelVisible('Home'), isFalse);
     collapsed.value = false;
     await t.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
+    expect(labelVisible('Home'), isTrue);
     expect(t.takeException(), isNull);
   });
 

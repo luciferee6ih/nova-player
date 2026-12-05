@@ -249,7 +249,7 @@ extension _SettingsSearch on _SettingsViewState {
             '${l10n.progressBarStyleDesc} · ${l10n.flatProgressBar} · '
             '${l10n.progressWaveHeight} · ${l10n.progressWaveLength} · '
             '${l10n.progressBarThickness} · ${l10n.progressThumb}',
-        category: '${l10n.nowPlaying} · ${l10n.sectionClassicLayout}',
+        category: '${l10n.nowPlaying} · ${l10n.sectionPlayer}',
         widget: const ProgressBarStyleTile(),
       ),
       SettingsSearchItem(

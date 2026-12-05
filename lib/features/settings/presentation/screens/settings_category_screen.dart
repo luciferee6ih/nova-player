@@ -129,6 +129,10 @@ class SettingsCategoryScreen extends ConsumerWidget {
             if (!UiUtils.isDesktop) ...[
               if (kLightThemeEnabled) const ThemeModeTile(),
               const AppCoverTintTile(),
+              const LiquidGlassTile(),
+              const MiniSwipeSkipTile(),
+              const MiniCoverGlowTile(),
+              const PauseCoverShrinkTile(),
               const GlassModeTile(),
               const NavbarStyleTile(),
               const GlassBarsTile(),
@@ -211,6 +215,9 @@ class SettingsCategoryScreen extends ConsumerWidget {
             if (!UiUtils.isDesktop) const PlayerDesignTile(),
             if (v2Player) const ClassicPlayerNoteTile(),
             if (!UiUtils.isDesktop) const PlayerStyleTile(),
+            // 1.1.2: the wavy seek bar applies to every player style, so
+            // its settings are listed for all of them (was Classic only).
+            if (!UiUtils.isDesktop) const ProgressBarStyleTile(),
             if (classic) ...[
               if (!beatGlass &&
                   !settings.enableDynamicTheming &&
@@ -233,7 +240,6 @@ class SettingsCategoryScreen extends ConsumerWidget {
                 const SegmentedUtilityButtonsTile(),
               ),
               if (UiUtils.isDesktop) const FlatProgressBarTile(),
-              const ProgressBarStyleTile(),
               const PlainTimestampsTile(),
               const ArtworkVisualizerTile(),
               const ShowQualityBadgeTile(),

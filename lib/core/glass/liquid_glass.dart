@@ -331,11 +331,31 @@ class GlassFacePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Rect rect = Offset.zero & size;
     final RRect rrect = borderRadius
         .resolve(TextDirection.ltr)
-        .toRRect(rect)
+        .toRRect(Offset.zero & size)
         .scaleRadii();
+    paintFace(
+      canvas,
+      rrect,
+      colors,
+      solid: solid,
+      tinted: tinted,
+      rim: rim && !rimInShader,
+    );
+  }
+
+  /// The face of one glass piece [rrect]: fill (solid or tint), the top
+  /// sheen and the rim light. Shared with GlassCluster.
+  static void paintFace(
+    Canvas canvas,
+    RRect rrect,
+    GlassColors colors, {
+    bool solid = false,
+    bool tinted = true,
+    bool rim = true,
+  }) {
+    final Rect rect = rrect.outerRect;
     if (solid) {
       canvas.drawRRect(rrect, Paint()..color = colors.solid);
     } else if (tinted) {
@@ -351,7 +371,7 @@ class GlassFacePainter extends CustomPainter {
           colors: [colors.sheen, colors.sheen.withValues(alpha: 0)],
         ).createShader(rect),
     );
-    if (rim && !rimInShader) {
+    if (rim) {
       final double w = GlassTokens.rimWidth;
       canvas.drawRRect(
         rrect.deflate(w / 2),

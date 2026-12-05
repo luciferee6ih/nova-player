@@ -317,10 +317,7 @@ void main() {
           onSearch: () {},
           collapsed: ValueNotifier(false),
           collapseAnimation: fold,
-          dockedCenter: const ColoredBox(
-            key: ValueKey('test_docked'),
-            color: Colors.red,
-          ),
+          dockMini: true,
         ),
       ),
     );
@@ -342,50 +339,30 @@ void main() {
           ),
         );
         final tabs = find.byKey(const ValueKey('liquid_tabs_piece'));
-        final double fullW = tester.getSize(tabs).width;
-        expect(find.byKey(const ValueKey('liquid_docked_piece')), findsNothing);
-
-        // Folding: an intermediate frame exists (width between the ends).
+        final Rect open = tester.getRect(tabs);
+        // 1.1.2: the pieces are laid out once; the fold only moves paint.
         fold.animateTo(1, curve: NovaMotion.fold);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 120));
-        final double midW = tester.getSize(tabs).width;
         expect(fold.value, inExclusiveRange(0.0, 1.0));
-        expect(midW, lessThan(fullW));
+        expect(tester.getRect(tabs), open);
         await tester.pumpAndSettle();
-        final double foldedW = tester.getSize(tabs).width;
-        expect(midW, greaterThan(foldedW));
-        expect(foldedW, liquidDockedHeight(compact: false));
-        final docked = find.byKey(const ValueKey('liquid_docked_piece'));
-        expect(docked, findsOneWidget);
-        expect(find.byKey(const ValueKey('liquid_current_tab')), findsOneWidget);
-        // Current tab at the start, search at the end, the mini player
-        // between, mirrored in RTL.
-        final double tabX = tester.getCenter(tabs).dx;
-        final double miniX = tester.getCenter(docked).dx;
+        expect(tester.getRect(tabs), open);
+        // Current tab at the start, search at the end, mirrored in RTL.
+        final double tabX = tester
+            .getCenter(find.byKey(const ValueKey('liquid_current_tab')))
+            .dx;
         final double searchX = tester
             .getCenter(find.byKey(const ValueKey('liquid_nav_search')))
             .dx;
         if (rtl) {
-          expect(tabX, greaterThan(miniX));
-          expect(miniX, greaterThan(searchX));
+          expect(tabX, greaterThan(searchX));
         } else {
-          expect(tabX, lessThan(miniX));
-          expect(miniX, lessThan(searchX));
+          expect(tabX, lessThan(searchX));
         }
-
-        // Opening back: never wider than full (no overshoot), ends full.
         fold.animateTo(0, curve: NovaMotion.fold);
-        double widest = 0;
-        for (int i = 0; i < 30; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-          final double w = tester.getSize(tabs).width;
-          if (w > widest) widest = w;
-        }
         await tester.pumpAndSettle();
-        expect(widest, lessThanOrEqualTo(fullW + 0.01));
-        expect(tester.getSize(tabs).width, closeTo(fullW, 0.01));
-        expect(find.byKey(const ValueKey('liquid_docked_piece')), findsNothing);
+        expect(tester.getRect(tabs), open);
       });
     }
 

@@ -1,3 +1,5 @@
+import 'package:nova_player/ui/android/player/expanded/pause_shrink.dart';
+import 'package:nova_player/ui/widgets/player/seek_wave.dart';
 import 'package:nova_player/core/gestures/artwork_swipe.dart';
 import 'package:nova_player/core/perf/live_blur.dart';
 import 'package:nova_player/features/settings/data/nova_feature_settings.dart';
@@ -9,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -765,10 +768,9 @@ class _StyledArtwork extends StatelessWidget {
         );
       },
     ),
-    child: _StyledArtworkImage(
+    child: PauseShrink(
       key: ValueKey(song.id),
-      song: song,
-      style: style,
+      child: _StyledArtworkImage(song: song, style: style),
     ),
   );
 }
@@ -776,11 +778,7 @@ class _StyledArtwork extends StatelessWidget {
 class _StyledArtworkImage extends ConsumerWidget {
   final Song song;
   final PlayerLayoutStyle style;
-  const _StyledArtworkImage({
-    super.key,
-    required this.song,
-    required this.style,
-  });
+  const _StyledArtworkImage({required this.song, required this.style});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1999,17 +1997,37 @@ class _ArcSeekBarState extends ConsumerState<_ArcSeekBar>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: _ArcPainter(
-                color: ref.watch(_activeColorProvider),
-                center: _center,
-                rx: _rx * sx,
-                ry: _ry * s,
-                stroke: 6.5 * s,
-                fraction: f,
-                startDeg: _startDeg,
-                endDeg: _endDeg,
+          SeekWave(
+            fraction: f,
+            fill: ref.watch(_activeColorProvider),
+            track: const Color(0xFFD9D9D9).withValues(alpha: 0.1),
+            thickness: 6.5 * s,
+            // Called in SeekWave's build: read (fill: above watches it).
+            painter: (amplitude, waveLength, phase) => _ArcPainter(
+              color: ref.read(_activeColorProvider),
+              center: _center,
+              rx: _rx * sx,
+              ry: _ry * s,
+              stroke: 6.5 * s,
+              fraction: f,
+              startDeg: _startDeg,
+              endDeg: _endDeg,
+              amplitude: amplitude,
+              waveLength: waveLength,
+              phase: phase,
+            ),
+            flat: RepaintBoundary(
+              child: CustomPaint(
+                painter: _ArcPainter(
+                  color: ref.watch(_activeColorProvider),
+                  center: _center,
+                  rx: _rx * sx,
+                  ry: _ry * s,
+                  stroke: 6.5 * s,
+                  fraction: f,
+                  startDeg: _startDeg,
+                  endDeg: _endDeg,
+                ),
               ),
             ),
           ),
@@ -2033,7 +2051,12 @@ class _ArcPainter extends CustomPainter {
   final Offset center;
   final double rx, ry, stroke, fraction, startDeg, endDeg;
   final Color color;
-  const _ArcPainter({
+
+  /// Wave across the played part (Progress bar style); 0 = smooth arc.
+  final double amplitude;
+  final double waveLength;
+  final ValueListenable<double>? phase;
+  _ArcPainter({
     required this.color,
     required this.center,
     required this.rx,
@@ -2042,7 +2065,10 @@ class _ArcPainter extends CustomPainter {
     required this.fraction,
     required this.startDeg,
     required this.endDeg,
-  });
+    this.amplitude = 0,
+    this.waveLength = 45,
+    this.phase,
+  }) : super(repaint: phase);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2061,7 +2087,36 @@ class _ArcPainter extends CustomPainter {
       false,
       paint..color = const Color(0xFFD9D9D9).withValues(alpha: 0.1),
     );
-    if (fraction > 0) {
+    if (fraction > 0 && amplitude > 0.01) {
+      // The played part as a wave across the ellipse: each point is pushed
+      // out along the ellipse's normal by sin(distance along the arc).
+      final double k = 2 * math.pi / waveLength;
+      final double shift = (phase?.value ?? 0) * 2 * math.pi;
+      final double a0 = startDeg * toRad;
+      final double total = -sweep * fraction;
+      final int n = math.max(2, (total.abs() * math.max(rx, ry) / 1.5).ceil());
+      final Path path = Path();
+      double dist = 0;
+      Offset? prev;
+      for (int i = 0; i <= n; i++) {
+        final double t = a0 + total * i / n;
+        final double c = math.cos(t), sn = math.sin(t);
+        final Offset onArc = center + Offset(rx * c, ry * sn);
+        if (prev != null) dist += (onArc - prev).distance;
+        prev = onArc;
+        // Normal of the ellipse at t.
+        final Offset nrm = Offset(ry * c, rx * sn);
+        final double len = nrm.distance;
+        final Offset pt =
+            onArc + nrm / len * (amplitude * math.sin(dist * k - shift));
+        if (i == 0) {
+          path.moveTo(pt.dx, pt.dy);
+        } else {
+          path.lineTo(pt.dx, pt.dy);
+        }
+      }
+      canvas.drawPath(path, paint..color = color);
+    } else if (fraction > 0) {
       canvas.drawArc(
         rect,
         startDeg * toRad,
@@ -2086,7 +2141,10 @@ class _ArcPainter extends CustomPainter {
       old.color != color ||
       old.center != center ||
       old.rx != rx ||
-      old.ry != ry;
+      old.ry != ry ||
+      old.amplitude != amplitude ||
+      old.waveLength != waveLength ||
+      old.phase != phase;
 }
 
 /// Linear style: elapsed time, a straight bar and the total time.
@@ -2133,20 +2191,26 @@ class _LinearSeekRowState extends ConsumerState<_LinearSeekRow>
                       scrubUpdate(at(d.localPosition)),
                   onHorizontalDragEnd: (_) => scrubEnd(),
                   onHorizontalDragCancel: scrubEnd,
-                  child: Center(
-                    child: Container(
-                      height: 8 * s,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4 * s),
-                      ),
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: math.max(f, 0.0001),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: ref.watch(_activeColorProvider),
-                            borderRadius: BorderRadius.circular(4 * s),
+                  child: SeekWave(
+                    fraction: f,
+                    fill: ref.watch(_activeColorProvider),
+                    track: Colors.white.withValues(alpha: 0.15),
+                    thickness: 8 * s,
+                    flat: Center(
+                      child: Container(
+                        height: 8 * s,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4 * s),
+                        ),
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: math.max(f, 0.0001),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: ref.watch(_activeColorProvider),
+                              borderRadius: BorderRadius.circular(4 * s),
+                            ),
                           ),
                         ),
                       ),
@@ -2738,17 +2802,37 @@ class _LandscapeArcSeekBarState extends ConsumerState<_LandscapeArcSeekBar>
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: _ArcPainter(
-                color: ref.watch(_activeColorProvider),
-                center: c,
-                rx: _rx * s,
-                ry: _ry * s,
-                stroke: 6.5 * s,
-                fraction: f,
-                startDeg: _startDeg,
-                endDeg: _endDeg,
+          SeekWave(
+            fraction: f,
+            fill: ref.watch(_activeColorProvider),
+            track: const Color(0xFFD9D9D9).withValues(alpha: 0.1),
+            thickness: 6.5 * s,
+            // Called in SeekWave's build: read (fill: above watches it).
+            painter: (amplitude, waveLength, phase) => _ArcPainter(
+              color: ref.read(_activeColorProvider),
+              center: c,
+              rx: _rx * s,
+              ry: _ry * s,
+              stroke: 6.5 * s,
+              fraction: f,
+              startDeg: _startDeg,
+              endDeg: _endDeg,
+              amplitude: amplitude,
+              waveLength: waveLength,
+              phase: phase,
+            ),
+            flat: RepaintBoundary(
+              child: CustomPaint(
+                painter: _ArcPainter(
+                  color: ref.watch(_activeColorProvider),
+                  center: c,
+                  rx: _rx * s,
+                  ry: _ry * s,
+                  stroke: 6.5 * s,
+                  fraction: f,
+                  startDeg: _startDeg,
+                  endDeg: _endDeg,
+                ),
               ),
             ),
           ),

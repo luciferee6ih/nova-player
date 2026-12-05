@@ -1886,5 +1886,15 @@
   "outputHearingAid": "سمعک",
   "outputDock": "پایه",
   "playerVolumeMin": "بی‌صدا",
-  "playerVolumeMax": "حداکثر صدا"
+  "playerVolumeMax": "حداکثر صدا",
+  "liquidGlassBar": "عدسی شیشهٔ مایع",
+  "liquidGlassBarDesc": "نوار تب‌ها، جست‌وجو و پخش‌کنندهٔ کوچک مثل عدسی پشتِ خود را خم می‌کنند و رنگ کاور را می‌گیرند",
+  "liquidGlassBarSlow": "روی این گوشی پیشنهاد نمی‌شود: ممکن است روانی را کم کند",
+  "liquidGlassBarUnsupported": "موتور گرافیکی این گوشی عدسی را نمی‌کشد؛ شیشهٔ معمولی نشان داده می‌شود",
+  "miniSwipeSkip": "کشیدن پخش‌کنندهٔ کوچک برای رد کردن",
+  "miniSwipeSkipDesc": "برای آهنگ بعدی یا قبلی آن را به چپ و راست بکشید",
+  "miniCoverGlow": "درخشش کاور",
+  "miniCoverGlowDesc": "درخششی نرم به رنگ کاور زیر پخش‌کنندهٔ کوچک",
+  "pauseCoverShrink": "کوچک شدن کاور هنگام توقف",
+  "pauseCoverShrinkDesc": "در پخش‌کننده، کاور هنگام توقف کمی کوچک‌تر می‌شود"
 }
